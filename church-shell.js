@@ -52,7 +52,12 @@
   // attach these two scripts; check the actual DOM to avoid duplicate beacons.
   function mountNativeVisitSummary() {
     if (!document.querySelector('footer[data-ekodi-service-footer]')) return;
-    if (window.__EKODI_USER_UI_FOOTER_BOOTED) return;
+    if (/^\/ekodichurch\/(?:admin|my)(?:\/|$)/.test(location.pathname)) return;
+    // The shared footer summary and beacon only run on a declared public
+    // surface; Church pages must declare it or the footer stays blank.
+    const html = document.documentElement;
+    if (!html.dataset.ekodiShellSurface && !html.dataset.ekodiUserSurface) html.dataset.ekodiShellSurface = 'public';
+    if (window.__EKODI_USER_UI_FOOTER_BOOTED) { window.EKODIUserUIFooter?.refresh?.(); return; }
     if (document.querySelector('script[src*="/shell/user-ui-footer.js"]')) return;
     const beacon = document.createElement('script');
     beacon.src = 'https://ekodi.kr/shell/native-visit-beacon.js';
