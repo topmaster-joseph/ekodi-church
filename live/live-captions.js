@@ -85,3 +85,36 @@
   setOptions(null);
   void poll();
 })();
+
+// Studio panel: show whether interpretation subtitles are running instead of
+// per-language "voice track" chips that stay "준비 중" forever.
+(() => {
+  'use strict';
+  const box = document.querySelector('.interpretation-box');
+  if (!box) return;
+  const LABELS = { en: 'English', zh: '中文', ja: '日本語', vi: 'Tiếng Việt', mn: 'Монгол', ko: '한국어' };
+  const title = box.querySelector('.interpretation-title');
+  if (title) title.textContent = '실시간 통역 자막';
+  const chips = document.getElementById('languageChips');
+  if (chips) chips.hidden = true;
+  const status = document.createElement('p');
+  status.className = 'live-caption-studio-status';
+  status.setAttribute('role', 'status');
+  const link = document.createElement('a');
+  link.className = 'live-caption-studio-link';
+  link.href = '/live/church/?mode=studio';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = '통역 자막 시작·종료 ↗';
+  box.append(status, link);
+  async function poll() {
+    try {
+      const res = await fetch('/api/realtime/captions?tenant=ekodichurch&lang=original&after=0', { cache: 'no-store', credentials: 'same-origin' });
+      const session = res.ok ? (await res.json()).session : null;
+      status.textContent = session ? `통역 자막 진행 중 · ${(session.targetLangs || []).map(c => LABELS[c] || c).join(', ')}` : '통역 자막 꺼짐 · 필요하면 아래에서 시작하세요.';
+      status.dataset.state = session ? 'on' : 'off';
+    } catch { status.textContent = '통역 자막 상태를 확인하는 중입니다.'; }
+    finally { setTimeout(poll, document.hidden ? 15000 : 8000); }
+  }
+  void poll();
+})();
