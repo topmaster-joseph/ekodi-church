@@ -5,27 +5,30 @@ const get=p=>readFileSync(new URL('../worship/2026-11-29/'+p,import.meta.url),'u
 const html=get('index.html'),js=get('worship.js'),packet=JSON.parse(get('materials.json'));
 const registry='고린도전서 15:1–11';
 
-test('November 29 draft uses the approved EKODI common reading (1 Cor 15:1–11) and marks unregistered December days',()=>{
+test('November 29 draft uses the approved EKODI common reading (1 Cor 15:1–11) and continues December daily readings in 1 Corinthians',()=>{
   const common=JSON.parse(readFileSync(new URL('../worship/2026-11-29/materials.json',import.meta.url),'utf8'));
   assert.equal(packet.date,'2026-11-29');assert.equal(packet.scripture,registry);
   assert.equal(packet.title,'내가 받은 복음을 전하다');assert.equal(packet.stage,'draft');assert.equal(packet.broadcastSafe,true);
   assert.equal(packet.occasion,'대림절 첫째 주일');
-  assert.equal(packet.devotion.length,7);assert.deepEqual(packet.devotion[0],['11/29',registry]);assert.deepEqual(packet.devotion[1],['11/30','고린도전서 15:12–22']);assert.deepEqual(packet.devotion[6],['12/05','확인필요']);
+  assert.equal(packet.devotion.length,7);assert.deepEqual(packet.devotion[0],['11/29',registry]);assert.deepEqual(packet.devotion[1],['11/30','고린도전서 15:12–22']);assert.deepEqual(packet.devotion[2],['12/01','고린도전서 15:23–34']);assert.deepEqual(packet.devotion[6],['12/05','고린도전서 16:13–24']);
   assert.equal(packet.lectionary.status,'needs-verification');assert.equal(common.lectionary.readings.length,4);
   assert.match(html,/고린도전서 15:1–11/);assert.doesNotMatch(html,/고린도전서 12:1–11|공동의 유익을 위한 은사|2026-11-22|추수감사/);
   assert.doesNotMatch(get('prayer/index.html'),/2026-11-22/);
 });
 
-test('Twenty-eight 16:9 text slides, score pages withheld, isolated presenter channel',()=>{
-  assert.equal(packet.slides.length,28);assert.equal((js.match(/"title":/g)||[]).length,28);
+test('Thirty-one 16:9 text slides follow the changed worship order (11/22 format), score pages withheld, isolated presenter channel',()=>{
+  assert.equal(packet.slides.length,31);assert.equal((js.match(/"title":/g)||[]).length,31);
+  assert.deepEqual(packet.slides.slice(1,10).map(s=>s.kicker),['경배찬양','예배부름','입례찬송','공동고백','Community Confession','회개찬송','대표기도','말씀봉독','말씀찬송']);
+  assert.deepEqual(packet.slides[3].lines,['예수 우리 왕이여','다같이']);assert.equal(packet.slides[24].title,'Sending Hymn *');assert.deepEqual(packet.slides[24].lines,['주의 은혜라','다같이']);
+  assert.ok(!packet.slides.some(s=>/Song of Offering|헌신찬양/.test(s.title+s.kicker)));
   assert.ok(packet.slides.every(s=>!s.image&&s.title&&Array.isArray(s.lines)));
   assert.deepEqual(packet.slideSource.omittedPages,[3,4,5,6,7,8,11,12,16,20,32,35,36]);
   assert.equal(packet.slideSource.sourcePages,46);assert.equal(packet.slideSource.publishedPages,33);
-  assert.equal(packet.slides[7].lines[0],registry);assert.equal(packet.slides[20].title,'이번 주 매일묵상 · 11/29–12/05');
-  assert.equal(packet.slides[9].title,'내가 받은 복음을\n전하다');assert.deepEqual(packet.slides[9].lines,['2026.11.29 · 고린도전서 15:1–11']);
+  assert.equal(packet.slides[8].lines[0],registry);assert.equal(packet.slides[22].title,'이번 주 매일묵상 · 11/29–12/05');
+  assert.equal(packet.slides[11].title,'내가 받은 복음을\n전하다');assert.deepEqual(packet.slides[11].lines,['2026.11.29 · 고린도전서 15:1–11']);
   assert.match(js,/ekodi-church-worship-20261129/);assert.match(js,/ekodi:church:worship:2026-11-29:slide/);assert.doesNotMatch(js,/20261122|2026-11-22|\(초안\)/);
   assert.match(js,/en:'Passing On the Gospel I Received\.'/);
-  assert.equal(packet.slides[21].lines[0],'오늘은 대림절 첫째 주일 · 교회력의 새해가 시작됩니다');
+  assert.equal(packet.slides[23].lines[0],'오늘은 대림절 첫째 주일 · 교회력의 새해가 시작됩니다');
   assert.equal(packet.youtube.status,'metadata-prepared-not-scheduled');assert.match(packet.youtube.title,/2026\.11\.29/);
   assert.doesNotMatch(JSON.stringify(packet),/streamKey|stream_key|rtmp|검토본|최종 확인 필요/i);
   assert.deepEqual(Object.fromEntries(Object.entries(packet.sources).map(([k,v])=>[k,v.title])),{bulletin:'261129에코디주보',slides:'261129에코디PPT',sermon:'261129에코디설교'});

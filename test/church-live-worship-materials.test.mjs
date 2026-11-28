@@ -66,9 +66,9 @@ test('broadcast live defaults to the verified latest Sunday while keeping dated 
  const next=JSON.parse(read('worship/2026-11-29/materials.json'));
  assert.equal(next.date,'2026-11-29');
  assert.equal(next.scripture,'고린도전서 15:1–11');
- assert.equal(next.slides.length,28);
- assert.equal(next.slides[9].sermonTitle,true);
- assert.equal(next.slides[10].title,'나는 무엇 위에 서 있습니까?');
+ assert.equal(next.slides.length,31);
+ assert.equal(next.slides[11].sermonTitle,true);
+ assert.equal(next.slides[12].title,'나는 무엇 위에 서 있습니까?');
  const bulletin=read('worship/2026-11-29/index.html');
  assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing · 11\/29–12\/05/);
  assert.doesNotMatch(bulletin,/11\/22–11\/28/);
