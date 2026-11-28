@@ -37,3 +37,7 @@
 .bp-pages{word-break:keep-all;overflow-wrap:break-word}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mode-nav .nav-print{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:9px 12px;background:#fff;color:var(--forest);font-weight:700}
+/* 2026-11-29: 14-step order (11/22 format) with song titles fits one sheet */
+.bp-order td,.bp-order th{padding:2px 2px}
+.bp-order .bp-song{font-weight:500;color:#4d4d4d;font-size:11px}
+.bp-order .bp-stand{margin:2px 0 4px;font-size:11px;text-align:center;color:#555}

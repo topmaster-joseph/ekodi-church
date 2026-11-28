@@ -21,14 +21,32 @@
       "cover": true
     },
     {
-      "title": "Call to Worship",
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "기뻐하며 왕께 노래부르리",
+        "주 예수보다 더 귀한 것은 없네",
+        "나 같은 죄인 살리신",
+        "다같이"
+      ]
+    },
+    {
+      "title": "Call to Worship *",
       "kicker": "예배부름",
       "lines": [
         "약속대로 오신 그리스도를 기억하며 다시 오실 주님을 기다리는 우리를 하나님이 예배에 초대하십니다"
       ]
     },
     {
-      "title": "Community Confession",
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여",
+        "다같이"
+      ]
+    },
+    {
+      "title": "Community Confession *",
       "kicker": "공동고백",
       "lines": [
         "받은 복음 위에 우리를 세우시는 하나님 앞에서 공동체가 고백합니다"
@@ -44,32 +62,34 @@
       ]
     },
     {
-      "title": "Praise & Worship",
-      "kicker": "경배와 찬양",
+      "title": "Hymn of Repentance",
+      "kicker": "회개찬송",
       "lines": [
+        "나 주님의 기쁨되기",
         "다같이"
       ]
     },
     {
-      "title": "Represent Praying",
+      "title": "Congregational Prayer",
       "kicker": "대표기도",
       "lines": [
         "맡은이"
       ]
     },
     {
-      "title": "Song of Offering",
-      "kicker": "헌신찬양",
-      "lines": [
-        "다같이"
-      ]
-    },
-    {
       "title": "Scripture Reading",
-      "kicker": "말씀읽기",
+      "kicker": "말씀봉독",
       "lines": [
         "고린도전서 15:1–11",
         "EKODI 2026-11 공통본문"
+      ]
+    },
+    {
+      "title": "Hymn before the Sermon",
+      "kicker": "말씀찬송",
+      "lines": [
+        "내 주 하나님 넓고 큰 은혜는",
+        "다같이"
       ]
     },
     {
@@ -165,16 +185,17 @@
       ]
     },
     {
-      "title": "Response Sharing & Praying",
-      "kicker": "나눔기도",
+      "title": "Prayer in Response to the Word",
+      "kicker": "말씀기도",
       "lines": [
         "다같이"
       ]
     },
     {
-      "title": "Song of Commitment",
-      "kicker": "결단찬양",
+      "title": "Hymn of Commitment",
+      "kicker": "결단찬송",
       "lines": [
+        "무덤에 머물러",
         "다같이"
       ]
     },
@@ -183,9 +204,9 @@
       "kicker": "EKODI 공통본문",
       "lines": [
         "일 11/29 고린도전서 15:1–11 · 월 11/30 고린도전서 15:12–22",
-        "화 12/01 확인필요 · 수 12/02 확인필요",
-        "목 12/03 확인필요 · 금 12/04 확인필요",
-        "토 12/05 확인필요 · 12월 공통본문 등록 필요"
+        "화 12/01 고린도전서 15:23–34 · 수 12/02 고린도전서 15:35–49",
+        "목 12/03 고린도전서 15:50–58 · 금 12/04 고린도전서 16:1–12",
+        "토 12/05 고린도전서 16:13–24"
       ]
     },
     {
@@ -196,6 +217,14 @@
         "오신 주님을 기억하며 다시 오실 주님을 기다립니다",
         "우리가 받은 복음을 이번 주 한 사람에게 전해 봅시다",
         "온라인 예배 다국어 자막(영어·중국어·일본어·베트남어·몽골어)"
+      ]
+    },
+    {
+      "title": "Sending Hymn *",
+      "kicker": "파송찬송",
+      "lines": [
+        "주의 은혜라",
+        "다같이"
       ]
     },
     {
