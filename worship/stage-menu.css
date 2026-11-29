@@ -1,0 +1,38 @@
+/* EKODI worship slides: stage controls behind a ☰ menu (all weekly pages).
+   Applies to the projection views (stage 16:9, vertical 9:16) only; the
+   operator view keeps its inline controls. */
+.stage-menu-toggle{display:none}
+body[data-view=stage] .stage-menu-toggle,
+body[data-view=vertical] .stage-menu-toggle{
+  display:grid;place-content:center;gap:5px;position:fixed;right:12px;bottom:12px;z-index:7;
+  width:46px;height:46px;padding:0;border:1px solid #ffffff55;border-radius:12px;
+  background:#0b1714b8;cursor:pointer;opacity:.75;transition:opacity .25s
+}
+.stage-menu-toggle span{display:block;width:22px;height:2.5px;border-radius:2px;background:#fff}
+body.stage-idle:not(.stage-menu-open) .stage-menu-toggle{opacity:0}
+body .stage-menu-toggle:hover,body .stage-menu-toggle:focus-visible,body.stage-menu-open .stage-menu-toggle{opacity:1}
+.stage-menu-toggle:focus-visible{outline:3px solid #ad8c4f;outline-offset:3px}
+
+/* Closed: the control bar is not shown at all (no hover pop-up on touch screens). */
+body[data-view=stage]:not(.stage-menu-open) .stage-controls,
+body[data-view=vertical]:not(.stage-menu-open) .stage-controls{display:none!important}
+
+/* Open: one wide row along the bottom, left of the ☰ button. */
+body.stage-menu-open[data-view=stage] .stage-controls,
+body.stage-menu-open[data-view=vertical] .stage-controls{
+  display:flex!important;flex-wrap:nowrap;align-items:center;gap:6px;opacity:1;
+  left:12px;right:68px;bottom:12px;transform:none;width:auto;max-width:860px;
+  margin:0 auto;padding:6px;border-radius:12px;background:#ffffffeb;box-shadow:0 6px 24px #0006
+}
+body.stage-menu-open .stage-controls button{
+  flex:1 1 0;min-width:0;min-height:44px;padding:8px 6px;white-space:nowrap;
+  font-size:clamp(12px,3.3vw,15px);overflow:hidden;text-overflow:ellipsis
+}
+body.stage-menu-open .stage-controls #progress{flex:0 0 auto;padding:0 4px;font-size:clamp(12px,3.3vw,15px);font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.stage-menu-toggle{transition:none}}
+/* Open state uses the full width; the ☰ button sits just above the bar. */
+body.stage-menu-open[data-view=stage] .stage-controls,
+body.stage-menu-open[data-view=vertical] .stage-controls{left:8px;right:8px;bottom:10px;gap:4px;padding:5px}
+body.stage-menu-open[data-view=stage] .stage-menu-toggle,
+body.stage-menu-open[data-view=vertical] .stage-menu-toggle{bottom:76px;right:8px}
+@media(max-width:480px){body.stage-menu-open .stage-controls button{padding:8px 2px;font-size:12.5px;letter-spacing:-.02em}body.stage-menu-open .stage-controls #progress{font-size:12px;padding:0 2px}}
