@@ -68,20 +68,25 @@ function syncWorship() {
     targets.forEach(function (t) {
       var id = docId(t.bulletin_url);
       if (!id) return;
-      var updated = DriveApp.getFileById(id).getLastUpdated().toISOString();
-      var mark = 'bulletin:' + t.service_date;
-      if (props.getProperty(mark) === id + '@' + updated) return;
-      var parsed = EkodiBulletinParser.parseBulletin(docTree(DocumentApp.openById(id).getBody()));
-      rpc('church_worship_sync_bulletin', {
-        p_key: SYNC_KEY,
-        p_date: t.service_date,
-        p_bulletin: parsed.bulletin,
-        p_songs: parsed.songs,
-        p_source_updated: updated
-      });
-      props.setProperty(mark, id + '@' + updated);
+      try { syncOne(props, t, id); } catch (e) { console.warn(t.service_date + ' 주보 반영 실패: ' + e); }
     });
   } finally {
     lock.releaseLock();
   }
+}
+
+// One week's 주보: skipped when the original has not changed since last time.
+function syncOne(props, t, id) {
+  var updated = DriveApp.getFileById(id).getLastUpdated().toISOString();
+  var mark = 'bulletin:' + t.service_date;
+  if (props.getProperty(mark) === id + '@' + updated) return;
+  var parsed = EkodiBulletinParser.parseBulletin(docTree(DocumentApp.openById(id).getBody()));
+  rpc('church_worship_sync_bulletin', {
+    p_key: SYNC_KEY,
+    p_date: t.service_date,
+    p_bulletin: parsed.bulletin,
+    p_songs: parsed.songs,
+    p_source_updated: updated
+  });
+  props.setProperty(mark, id + '@' + updated);
 }
