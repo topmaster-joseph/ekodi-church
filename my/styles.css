@@ -136,3 +136,9 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
  .member-tabs [role="tab"] small{font-size:7px}
  .member-subtabs button{padding:8px 10px;font-size:12px}
 }
+
+/* 예배준비실 tab (managers only) */
+#panel-prep .prep-wrap{max-width:none;padding:0;margin:0}
+#panel-prep .prep-loading{padding:24px;color:#5f7067}
+.member-tabs-inner [data-member-tab=prep]{border-style:dashed}
+@media (min-width:901px){.member-tabs-inner:has(#tab-prep:not([hidden])){grid-template-columns:repeat(7,minmax(0,1fr))}}
