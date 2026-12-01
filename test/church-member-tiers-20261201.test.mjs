@@ -42,3 +42,12 @@ test('my page shows the tier, the registration request, and minister approvals',
   assert.match(js, /call\('\/membership-requests\/decision', 'POST', \{personId: p\.personId, decision\}\)/);
   assert.match(js, /if \(m\.role === 'member'\)/, 'only plain members can be released from the page');
 });
+
+test('prayer (기도제목) category: members choose it, see its tab and badge; others are told it is member-only', () => {
+  const js = read('community/community.js');
+  assert.match(js, /<option value="prayer">기도제목 \(교회 등록회원만 보기\)<\/option>/);
+  assert.match(js, /if \(canWrite\(\)\) items\.push\(\['prayer', CATEGORY\.prayer\]\)/);
+  assert.match(js, /기도제목은 교회 등록회원만 볼 수 있습니다/);
+  assert.match(js, /\.\.\.\(categoryId \? \{categoryId\} : \{\}\)/);
+  assert.match(js, /'PATCH', \{title, body, categoryId\}/);
+});
