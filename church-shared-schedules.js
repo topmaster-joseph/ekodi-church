@@ -84,10 +84,24 @@
     }
     if(!officialPostApi)return;
     try{
+      let signedIn='';
+      try{const raw=JSON.parse(localStorage.getItem('sb-renzehysxirjilvdxacv-auth-token')||'null');signedIn=String((raw?.currentSession||raw?.session||raw)?.access_token||'');}catch{signedIn='';}
       const response=await fetch(officialPostApi,{
         method:'GET',credentials:'same-origin',cache:'no-store',
-        headers:{accept:'application/json'},signal:AbortSignal.timeout(7000)
+        headers:signedIn?{accept:'application/json',authorization:'Bearer '+signedIn}:{accept:'application/json'},signal:AbortSignal.timeout(7000)
       });
+      if(response.status===401){
+        // Detail is for signed-in readers; show the way in instead of an empty box.
+        if(token!==detailRequest)return;
+        const login=new URL('/auth/','https://ekodi.kr');
+        login.searchParams.set('site','church');
+        login.searchParams.set('return_to',location.origin+location.pathname+location.search);
+        description.replaceChildren(document.createTextNode('일정 상세 안내는 로그인한 뒤 볼 수 있습니다. '));
+        const link=add('a','church-public-login','에코디 통합인증 로그인');
+        link.href=login.href;
+        description.append(link);
+        return;
+      }
       if(!response.ok)throw new Error('public_post_unavailable');
       const post=await response.json();
       if(token!==detailRequest||selectedEventKey!==eventKey(item))return;
