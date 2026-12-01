@@ -121,8 +121,9 @@
           root.append(back);
           const item=el('article','church-public-notice-detail');
           item.append(el('h2','',post.title),el('time','',dateText(noticePublishedDay(post))));
-          if(post.locked)item.append(loginPrompt('공지 내용은 로그인한 뒤 볼 수 있습니다.'));
-          else item.append(el('p','church-public-body',post.body));
+          const body=el('p','church-public-body',post.body);
+          // A signed-out reader receives locked=true and no body: show the sign-in link instead.
+          item.append(post.locked?loginPrompt('공지 내용은 로그인한 뒤 볼 수 있습니다.'):body);
           if(managerToken){
             const edit=el('button','church-public-edit','이 공지 수정');
             edit.type='button';

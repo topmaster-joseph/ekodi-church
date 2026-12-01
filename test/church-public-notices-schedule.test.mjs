@@ -59,9 +59,10 @@ test('notice index hides body previews and places date at the far right; detail 
   assert.match(row,/line\.append\(time\)/);
   assert.ok(row.indexOf('line.append(anchor)')<row.indexOf('line.append(time)'));
   assert.doesNotMatch(row,/post\.body|church-public-excerpt/,'notice list may not render any body text');
-  assert.match(render,/else item\.append\(el\('p','church-public-body',post\.body\)\)/);
+  // The release workflow (ekodi-platform deploy-ekodi-church-homepage.yml) greps this exact line.
+  assert.ok(render.includes("const body=el('p','church-public-body',post.body)"));
   // A signed-out reader gets a sign-in link instead of the body (server sends locked=true).
-  assert.match(render,/if\(post\.locked\)item\.append\(loginPrompt\('공지 내용은 로그인한 뒤 볼 수 있습니다\.'\)\)/);
+  assert.match(render,/item\.append\(post\.locked\?loginPrompt\('공지 내용은 로그인한 뒤 볼 수 있습니다\.'\):body\)/);
   assert.match(row,/notices\/\?post=/);
   assert.match(css,/\.church-public-notice \.church-public-notice-line\s*\{/);
   assert.match(css,/justify-content:space-between/);
