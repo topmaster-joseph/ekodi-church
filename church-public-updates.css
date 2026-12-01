@@ -166,3 +166,4 @@
  .church-public-panels .church-calendar-controls strong{font-size:14px}
  .church-public-panels .church-calendar-day{min-height:36px;font-size:12px}
 }
+.church-public-locked{margin:8px 0 0;padding:10px 12px;border:1px dashed #b9c8bf;border-radius:10px;background:#f6f9f6;color:#34493f;font-size:14px;line-height:1.6}.church-public-locked a,.church-public-login{color:#1f5b4a;font-weight:700;text-decoration:underline}

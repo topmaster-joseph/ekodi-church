@@ -58,6 +58,22 @@
     node.setAttribute('translate','no');
     return node;
   };
+  // Access tiers are decided by the board server: a signed-out reader receives titles
+  // only (locked=true), so this page shows a sign-in link instead of guessing content.
+  const churchLoginUrl=()=>{
+    const url=new URL('/auth/','https://ekodi.kr');
+    url.searchParams.set('site','church');
+    url.searchParams.set('return_to',location.origin+location.pathname+location.search);
+    return url.href;
+  };
+  function loginPrompt(text){
+    const box=el('p','church-public-locked',text+' ');
+    const link=el('a','church-public-login','에코디 통합인증 로그인');
+    link.href=churchLoginUrl();
+    box.append(link);
+    return box;
+  }
+  const readHeaders=()=>{const token=findToken();return token?{authorization:'Bearer '+token}:{};};
   const failure=(root,message)=>{
     root.replaceChildren(el('p','church-public-empty',message));
   };
@@ -105,8 +121,8 @@
           root.append(back);
           const item=el('article','church-public-notice-detail');
           item.append(el('h2','',post.title),el('time','',dateText(noticePublishedDay(post))));
-          const body=el('p','church-public-body',post.body);
-          item.append(body);
+          if(post.locked)item.append(loginPrompt('공지 내용은 로그인한 뒤 볼 수 있습니다.'));
+          else item.append(el('p','church-public-body',post.body));
           if(managerToken){
             const edit=el('button','church-public-edit','이 공지 수정');
             edit.type='button';
@@ -132,7 +148,7 @@
     try{
       const data=JSON.parse(post.body);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!/^\d{2}:\d{2}$/.test(data.time)||!data.venue)return null;
-      return {id:'board-'+post.id,postId:post.id,date:data.date,time:data.time,venue:String(data.venue).slice(0,120),description:String(data.description||'').slice(0,1200),title:post.title,href:'/ekodichurch/schedule/',source:'board'};
+      return {id:'board-'+post.id,postId:post.id,date:data.date,time:data.time,venue:String(data.venue).slice(0,120),description:String(data.description||'').slice(0,1200),title:post.title,href:'/ekodichurch/schedule/',source:'board',locked:post.locked===true};
     }catch{return null;}
   }
   const sunday=()=>{
@@ -188,6 +204,7 @@
     link.href=item.href;
     copy.append(link,el('p','',item.venue));
     if(!compact&&item.description)copy.append(el('small','',item.description));
+    else if(!compact&&item.locked)copy.append(loginPrompt('일정 상세 안내는 로그인한 뒤 볼 수 있습니다.'));
     row.append(markOriginal(date),markOriginal(copy));
     if(managerToken&&kind==='schedule'&&(detail||!manageRoot?.hidden)&&item.source==='board'){
       const button=el('button','church-public-edit','수정');
@@ -209,7 +226,7 @@
   }
   async function loadData(){
     const [postsResult,worshipResult,saturdayResult,federatedResult]=await Promise.allSettled([
-      getJson(BASE+'/posts'),getWorship(),getSaturday(),getFederatedSchedules()
+      getJson(BASE+'/posts',{headers:readHeaders()}),getWorship(),getSaturday(),getFederatedSchedules()
     ]);
     if(postsResult.status==='fulfilled'&&Array.isArray(postsResult.value?.items)){
       allPosts=postsResult.value.items;
@@ -410,8 +427,8 @@
   }
   document.addEventListener('church:public-content-updated',()=>{void loadData();});
   window.addEventListener('storage',e=>{if(e.key===KEY)void checkManager();});
-  window.addEventListener('ekodi:auth-state',()=>void checkManager());
-  window.addEventListener('ekodi:auth-logout',()=>{++authEpoch;revokeEditor();explainRole();});
+  window.addEventListener('ekodi:auth-state',()=>{void loadData().then(checkManager);});
+  window.addEventListener('ekodi:auth-logout',()=>{++authEpoch;revokeEditor();explainRole();void loadData();});
   window.addEventListener('pageshow',()=>void checkManager());
   window.addEventListener('focus',()=>void checkManager());
   loadData().then(checkManager);
