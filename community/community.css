@@ -30,3 +30,9 @@
 .community-comment-form{display:flex;gap:8px;margin-top:10px}.community-comment-form input{flex:1;min-width:0}
 .community-empty,.community-status{color:#5f6b66;font-size:14px}.community-status{font-weight:700}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.community-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.community-main .community-tabs button{min-height:36px;padding:6px 14px;border-radius:999px;font-weight:600}
+.community-main .community-tabs button[aria-selected=true]{background:#183c33;color:#fff;border-color:#183c33}
+.community-note{font-size:13px;color:#5f6b66;margin-left:4px}
+.community-prayer{font-size:12px;padding:1px 8px;border-radius:999px;background:#fbeee0;color:#8a4b12;white-space:nowrap}
+.community-form select{border:1px solid #c9d6cd;border-radius:9px;padding:8px 10px;font:inherit;font-weight:400;background:#fff}
