@@ -1,0 +1,126 @@
+/* 에코디교회 2026년 제3회 공동의회 — 한눈에 보는 교인 공개 화면 + 사역자 바로 편집 + A4 인쇄 */
+:root{--as-w:1040px;--as-gutter:16px;--as-line:#e3ddcf;--as-card:#fffdf8;--as-muted:#5f6b66;--as-need:#b3261e;--as-need-bg:#fdecea;--as-plan:#2f6455;--as-prev:#c9c2b0;--as-actual:#c8a66b}
+.assembly-main{background:var(--paper,#fbfaf6);color:var(--ink,#173730);font-family:var(--sans)}
+.assembly-wrap{width:min(var(--as-w),100% - var(--as-gutter) * 2);margin:0 auto}
+.assembly-hero{color:#fff;padding:60px 0 48px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#24584b 0%,var(--deep,#12312b) 60%,#0c241f 100%)}
+.assembly-hero .eyebrow{margin:0 0 12px;font-size:12px;letter-spacing:.18em;color:var(--gold,#c8a66b)}
+.assembly-hero h1{margin:0;font-family:var(--serif);font-size:clamp(26px,5vw,40px);line-height:1.3;word-break:keep-all}
+.assembly-lead{margin:12px auto 0;max-width:36em;color:#f4f0e5d9;line-height:1.7;word-break:keep-all}
+.assembly-meta{display:inline-block;margin:18px 0 0;padding:8px 16px;border:1px solid rgba(200,166,107,.5);border-radius:999px;font-size:14px}
+.assembly-body{padding:20px 0 96px}
+.assembly-draft{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--gold,#c8a66b);background:#fff7e6;line-height:1.6;font-size:14px;word-break:keep-all}
+.as-src{color:var(--as-muted);font-size:13px}
+.assembly-sticky{position:sticky;top:var(--church-shell-header-height,64px);z-index:5;display:flex;gap:8px;align-items:center;background:var(--paper,#fbfaf6);padding:8px 0;margin:0 0 12px;border-bottom:1px solid var(--as-line)}
+.assembly-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;-webkit-overflow-scrolling:touch}
+.assembly-nav::-webkit-scrollbar{display:none}
+.assembly-nav a{flex:none;padding:7px 12px;border:1px solid var(--as-line);border-radius:999px;background:#fff;color:var(--ink,#173730);font-size:13px;text-decoration:none;white-space:nowrap}
+.assembly-nav a:hover{border-color:var(--green,#2f6455)}
+.assembly-print{flex:none;border:1px solid var(--green,#2f6455);background:#fff;color:var(--green,#2f6455);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.assembly-nav a:focus-visible,.assembly-print:focus-visible,.as-card:focus-visible{outline:3px solid var(--gold,#c8a66b);outline-offset:2px}
+.as-sec{background:var(--as-card);border:1px solid var(--as-line);border-radius:14px;padding:20px 18px;margin:0 0 14px;scroll-margin-top:140px}
+.as-sec h2{margin:0 0 6px;font-family:var(--serif);font-size:21px}
+.as-sec h3{margin:20px 0 10px;font-size:16px}
+.as-sec p,.as-sec li,.as-sec dd{line-height:1.65;word-break:keep-all}
+.as-hint{color:var(--as-muted);font-size:14px;margin:0 0 12px}
+.as-glance{background:linear-gradient(180deg,#fff,var(--as-card))}
+.as-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0 4px}
+.as-card{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid var(--as-line);border-radius:12px;background:#fff;color:inherit;text-decoration:none}
+.as-card span{font-size:12px;color:var(--as-muted)}
+.as-card b{font-family:var(--serif);font-size:22px;line-height:1.25;color:var(--deep,#12312b)}
+.as-card small{font-size:12px;color:var(--as-muted)}
+.as-motto{margin:12px 0 0;font-family:var(--serif);font-size:18px;text-align:center}
+.as-need,.as-need-cell{color:var(--as-need);background:var(--as-need-bg);border-radius:4px;padding:0 5px;font-weight:600}
+.as-plan{margin:0;display:grid}
+.as-plan div{display:grid;grid-template-columns:6.5em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--as-line)}
+.as-plan dt{font-weight:700}.as-plan dd{margin:0}
+.as-basis{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--as-muted)}
+.as-agenda{list-style:none;margin:0;padding:0;counter-reset:ag;columns:2;column-gap:24px}
+.as-agenda li{counter-increment:ag;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--as-line);break-inside:avoid}
+.as-agenda li::before{content:counter(ag);font-weight:700;color:var(--green,#2f6455);min-width:1.4em;text-align:right;grid-row:1}
+.as-agenda li>.as-kind{grid-column:2;justify-self:start}
+.as-agenda li>div{grid-column:2}
+.as-agenda li>.as-del{grid-column:3;grid-row:1}
+.as-kind{display:inline-block;font-size:12px;border-radius:4px;padding:1px 7px;background:#eef3ef;color:var(--green,#2f6455)}
+.as-kind.k-의결{background:#fbeee0;color:#8a4b12}.as-kind.k-보고{background:#e9eef8;color:#2b4a86}
+.as-agenda p{margin:2px 0 0;font-size:13px;color:var(--as-muted)}
+.as-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 6px}
+.as-stat{position:relative;border:1px solid var(--as-line);border-radius:12px;padding:12px;background:#fff;font-size:14px}
+.as-stat b{display:block;font-size:21px;font-family:var(--serif)}
+.as-stat small{display:block;font-size:12px;color:var(--as-muted)}
+.as-progress{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid var(--as-line)}
+.as-progress li{position:relative;display:grid;grid-template-columns:6em 1fr auto;gap:10px;padding:8px 0 8px 14px}
+.as-progress li::before{content:"";position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--green,#2f6455)}
+.as-progress .period{font-weight:700;color:var(--green,#2f6455)}
+.as-progress p{margin:2px 0 0;font-size:14px}
+.as-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px}
+.as-table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.as-table th,.as-table td{border-bottom:1px solid var(--as-line);padding:8px 7px;text-align:left;vertical-align:top}
+.as-table thead th{background:#f3efe4;font-weight:700;white-space:nowrap}
+.as-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.as-table .sec th{background:#eef3ef;color:var(--green,#2f6455)}
+.as-table .as-total th,.as-table .as-total td,.as-table tfoot th,.as-table tfoot td{font-weight:700;background:#faf7ee}
+.as-table .up{color:#8a4b12}.as-table .down{color:#2b4a86}.as-warn{color:var(--as-need)}
+.as-bars{width:22%;min-width:110px}
+.as-bar{display:block;height:7px;border-radius:4px;margin:3px 0;min-width:1px}
+.as-bar.plan{background:var(--as-plan)}.as-bar.prev{background:var(--as-prev)}.as-bar.actual{background:var(--as-actual)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}
+.lg.plan{background:var(--as-plan)}.lg.prev{background:var(--as-prev)}.lg.actual{background:var(--as-actual)}
+.as-notes{margin:10px 0 0;padding-left:18px;font-size:14px}
+.as-values{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.as-value{border:1px solid var(--as-line);border-radius:12px;padding:14px;background:#fff}
+.as-value h3{margin:0;font-family:var(--serif);font-size:17px}
+.as-value h3 small{font-size:12px;color:#a8823f;font-family:var(--sans)}
+.as-value .sub{font-size:13px;color:var(--green,#2f6455);margin:4px 0 0;font-weight:600}
+.as-value p{font-size:13px;margin:6px 0 0}
+.as-months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.as-month{border:1px solid var(--as-line);border-radius:10px;padding:10px;background:#fff}
+.as-month b{font-size:15px;margin-right:6px}
+.as-month p{margin:6px 0 0;font-size:13px}
+.as-tag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;background:#eef3ef;color:var(--green,#2f6455);white-space:nowrap}
+.as-check{font-size:13px;white-space:nowrap}
+/* 사역자 편집 */
+.as-add,.as-del{display:none}
+.is-editing .as-add{display:inline-block;margin:8px 0 0;border:1px dashed var(--green,#2f6455);background:#fff;color:var(--green,#2f6455);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.is-editing .as-del{display:inline-block;border:0;background:#f3d8d6;color:var(--as-need);border-radius:6px;width:24px;height:24px;font-size:16px;line-height:1;cursor:pointer;margin-left:6px;vertical-align:middle}
+.is-editing .as-stat .as-del{position:absolute;top:6px;right:6px}
+.is-editing [data-k]{outline:2px dashed #e0a800;outline-offset:1px;border-radius:4px;background:#fffbe8;min-width:2em;display:inline-block;cursor:text}
+.is-editing [data-k]:focus{outline-style:solid;background:#fff}
+.assembly-editbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:40;width:min(720px,calc(100vw - 24px));background:#fff;border:1px solid #c9d6cd;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:10px 14px;font-size:13px}
+.assembly-editbar p{margin:0 0 6px;line-height:1.5}
+.as-edit-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.as-edit-actions button{border:1px solid #c9d6cd;border-radius:9px;padding:8px 12px;background:#fff;color:#183c33;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.as-edit-actions button.primary{background:#183c33;color:#fff;border-color:#183c33}
+#assembly-edit-status{margin:6px 0 0;font-weight:700;min-height:1.2em}
+@media (max-width:900px){.as-cards{grid-template-columns:repeat(2,1fr)}.as-cards .as-card:first-child{grid-column:1/-1}.as-values{grid-template-columns:repeat(2,1fr)}.as-months{grid-template-columns:repeat(3,1fr)}.as-agenda{columns:1}}
+@media (max-width:560px){.as-plan div{grid-template-columns:1fr;gap:2px}.as-progress li{grid-template-columns:1fr auto}.as-progress li>div{grid-column:1}.as-values{grid-template-columns:1fr}.as-months{grid-template-columns:repeat(2,1fr)}.as-sec{padding:16px 13px}.as-card b{font-size:19px}}
+/* A4 인쇄: 화면 그대로, 편집·메뉴 없이 */
+@page{size:A4;margin:12mm}
+@media print{
+  .site-header,footer,.church-footer,.assembly-sticky,.assembly-editbar,.church-shell-spacer,.church-section-subnav,.as-add,.as-del{display:none!important}
+  html body footer.site-footer.church-footer[data-ekodi-service-footer]{display:none!important}
+  body,.assembly-main{background:#fff!important}
+  .assembly-hero{background:none!important;color:#000;padding:0 0 6mm;text-align:left}
+  .assembly-hero .eyebrow,.assembly-lead,.assembly-meta{color:#000!important;border-color:#999}
+  .assembly-wrap{width:100%}
+  .assembly-body{padding:0}
+  .as-sec{border:0;border-top:1.5pt solid #12312b;border-radius:0;padding:3mm 0 0;margin:0 0 5mm;break-inside:auto}
+  html{font-size:10pt}
+  .as-sec h2{font-size:14pt}.as-sec h3{margin:3mm 0 2mm;font-size:11pt}
+  .as-sec p,.as-sec li,.as-sec dd{line-height:1.45}
+  .as-glance,#finance,#budget{break-inside:avoid}
+  .as-plan div{grid-template-columns:6.5em 1fr;padding:1.2mm 0}
+  .as-agenda{columns:2}.as-agenda li{padding:1.2mm 0}
+  .as-progress li{grid-template-columns:6em 1fr;padding:1mm 0 1mm 12px}.as-progress li>div{grid-column:auto}
+  .as-cards .as-card:first-child{grid-column:auto}
+  .as-card,.as-stat,.as-value,.as-month{padding:2mm}
+  .as-card b{font-size:13pt}.as-stat b{font-size:12pt}
+  .as-stats{grid-template-columns:repeat(5,1fr)}
+  .as-card,.as-stat,.as-value,.as-month{break-inside:avoid}
+  .as-table{min-width:0;font-size:9.5pt}
+  .as-table-wrap{overflow:visible}
+  .as-bar,.lg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .as-need,.as-need-cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .as-cards{grid-template-columns:repeat(5,1fr)}.as-values{grid-template-columns:repeat(4,1fr)}.as-months{grid-template-columns:repeat(6,1fr)}
+  a{color:inherit;text-decoration:none}
+  .is-editing [data-k]{outline:0;background:none}
+}
