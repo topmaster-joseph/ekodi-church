@@ -89,6 +89,23 @@
     let full;
     try { full = await call('/posts/' + post.id); } catch (err) { box.textContent = errorText(err); return; }
     box.replaceChildren(original(el('p', 'community-text', full.body)));
+    // 기도제목 '응답됨': the server lets only the author or a minister change it; others just see it.
+    if (post.categoryId === 'prayer') {
+      const answered = full.answered === true;
+      const line = el('div', 'community-answer');
+      line.append(el('span', answered ? 'community-answered' : 'community-waiting', answered ? '응답됨 · ' + day(full.answeredAt) : '기도 중'));
+      if (post.own || full.own || tier === 'minister') {
+        const toggle = el('button', answered ? '' : 'primary', answered ? '응답 표시 해제' : '응답됨으로 표시');
+        toggle.type = 'button';
+        toggle.addEventListener('click', async () => {
+          toggle.disabled = true;
+          try { await call('/posts/' + post.id + '/answered', 'POST', {answered: !answered}); status(answered ? '응답 표시를 해제했습니다.' : '응답됨으로 표시했습니다. 함께 감사합니다.'); await list(); }
+          catch (err) { status(err.status === 403 ? '작성자와 사역자만 바꿀 수 있습니다.' : errorText(err)); toggle.disabled = false; }
+        });
+        line.append(toggle);
+      }
+      box.append(line);
+    }
     if (post.own) {
       const actions = el('div', 'community-actions');
       const edit = el('button', '', '수정'); edit.type = 'button';
@@ -151,6 +168,7 @@
       button.setAttribute('aria-expanded', 'false');
       button.append(original(el('strong', '', post.title)), el('time', '', day(post.createdAt)));
       if (post.categoryId === 'prayer') button.prepend(el('span', 'community-prayer', '기도제목 · 등록회원만'));
+      if (post.answered === true) button.append(el('span', 'community-answered', '응답됨 ✓'));
       if (post.own) button.append(el('span', 'community-own', '내 글'));
       button.addEventListener('click', () => openDetail(post, article, button));
       article.append(button);
