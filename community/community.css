@@ -36,3 +36,9 @@
 .community-note{font-size:13px;color:#5f6b66;margin-left:4px}
 .community-prayer{font-size:12px;padding:1px 8px;border-radius:999px;background:#fbeee0;color:#8a4b12;white-space:nowrap}
 .community-form select{border:1px solid #c9d6cd;border-radius:9px;padding:8px 10px;font:inherit;font-weight:400;background:#fff}
+.community-answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+.community-answered{font-size:12px;padding:2px 9px;border-radius:999px;background:#e3f1e7;color:#1d6b3f;font-weight:700;white-space:nowrap}
+.community-waiting{font-size:12px;padding:2px 9px;border-radius:999px;background:#f1efe8;color:#5f6b66;white-space:nowrap}
+/* 기도제목 배지가 둘일 때 좁은 화면에서 줄바꿈 */
+.community-main .community-title{flex-wrap:wrap;row-gap:6px}
+.community-title strong{min-width:8em}

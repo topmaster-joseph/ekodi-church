@@ -51,3 +51,11 @@ test('prayer (기도제목) category: members choose it, see its tab and badge; 
   assert.match(js, /\.\.\.\(categoryId \? \{categoryId\} : \{\}\)/);
   assert.match(js, /'PATCH', \{title, body, categoryId\}/);
 });
+
+test("prayer '응답됨': badge for everyone who receives it, toggle only for the author or a minister", () => {
+  const js = read('community/community.js');
+  assert.match(js, /if \(post\.answered === true\) button\.append\(el\('span', 'community-answered', '응답됨 ✓'\)\)/);
+  assert.match(js, /if \(post\.own \|\| full\.own \|\| tier === 'minister'\)/);
+  assert.match(js, /call\('\/posts\/' \+ post\.id \+ '\/answered', 'POST', \{answered: !answered\}\)/);
+  assert.match(js, /작성자와 사역자만 바꿀 수 있습니다/);
+});
