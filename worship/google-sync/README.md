@@ -170,3 +170,12 @@ The first picture in the Google 주보 is copied to the Drive folder "에코디 
 and shared as "anyone with the link can view" (the original 주보 stays private).
 `church_worship_sync_bulletin` accepts `photoUrl` (Drive thumbnail URL only) and
 `photoCaption`, and sets `photo_url`, `photoCaption` and `photoMode = 'photo'`.
+
+## Web edits back into the original (pastor's choice 2026-12-06)
+
+Saving in 예배준비실 → 주보 앞·뒤 편집 (or the other bulletin editors) marks the row with
+`bulletin._pendingOriginal`. Each minute the Apps Script asks `church_worship_sync_pending`,
+writes those fields into the Google 주보 with `write-back.js` (only changed cells/lines;
+hidden prayer lines and "확인필요" lines stay), confirms with `church_worship_sync_ack`,
+and then reads the 주보 back as usual. While an edit is pending, `church_worship_sync_bulletin`
+does not overwrite it.

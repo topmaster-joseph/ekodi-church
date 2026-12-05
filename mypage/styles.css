@@ -36,3 +36,17 @@
 .original-bottom button{border-color:#bbccbd;background:#eef4ee;color:#1e4a31;font-size:12px}
 .original-note{border-top:1px solid #e3e9e0;padding-top:12px;margin:13px 0 0;color:#5d6e60;font-size:12px;line-height:1.7}
 @media(max-width:850px){.original-grid{grid-template-columns:1fr}.original-item{min-height:103px}.original-workbench{padding:16px}}
+
+/* 주보 앞·뒤 편집 */
+.sheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0}
+.sheet-actions span{font-size:13px;font-weight:700;color:#2f4936}
+.sheet-host{overflow:hidden}
+.sheet-host .bp-pages{margin:0 auto;max-width:none}
+.sheet-host .sheet-edit{outline:2px dashed #e0a800;outline-offset:1px;border-radius:3px;background:#fffbe8;cursor:text}
+.sheet-host .sheet-edit:focus{outline:2px solid #183c33;background:#fff}
+.sheet-host .sheet-song::before{content:" · "}
+.sheet-host .sheet-song:empty::after{content:"곡명";color:#b08a00}
+.sheet-host .sheet-order:empty::after{content:"입력";color:#b08a00}
+.sheet-empty{padding:30px;text-align:center;color:#5f7067}
+.sheet-card{background:#fff;border:1px solid #dfe6e0;border-radius:16px;padding:clamp(14px,2vw,22px);margin-bottom:18px}
+.sheet-card h2{margin:0;font-size:clamp(17px,1.8vw,20px)}

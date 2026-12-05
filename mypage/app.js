@@ -372,6 +372,8 @@ async function saveBulletin(){
     bulletin.photoMode=document.querySelector('input[name=bePhotoMode]:checked')?.value||'photo';
     bulletin.photoText=$('bePhotoText').value.trim();
     bulletin.images=beImages;
+    // The Google 주보 original takes the same edit (Apps Script write-back).
+    bulletin._pendingOriginal={at:patch.updated_at,from:'mypage-form'};
     const file=edit.img?$('bePhoto').files?.[0]:null;
     const drive=driveThumb($('beDriveLink').value);
     if($('beDriveLink').value.trim()&&!drive)throw new Error('구글 드라이브 파일 링크를 확인해 주세요.');
