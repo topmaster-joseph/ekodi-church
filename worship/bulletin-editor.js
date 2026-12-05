@@ -128,7 +128,11 @@
     SLOTS.forEach(s => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || (s === '경배찬양' ? parsed.기타.join(', ') : ''); });
   }
   function songsText() {
-    return SLOTS.map(s => [s, panel.querySelector(`[data-song="${s}"]`).value.trim()]).filter(([, v]) => v).map(([s, v]) => `${s}: ${v}`).join('\n');
+    // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
+    // from the Google 주보) instead of dropping them on save.
+    const parsed = data.parseSongs(current.songs);
+    const others = Object.keys(parsed).filter(k => k !== '기타' && !SLOTS.includes(k) && parsed[k]).map(k => `${k}: ${parsed[k]}`);
+    return SLOTS.map(s => [s, panel.querySelector(`[data-song="${s}"]`).value.trim()]).filter(([, v]) => v).map(([s, v]) => `${s}: ${v}`).concat(others).join('\n');
   }
   function drawThumbs() {
     $('thumbs').innerHTML = images.map((img, i) => `<figure><img src="${img.url.replace(/"/g, '&quot;')}" alt=""><button type="button" data-remove="${i}" aria-label="이미지 삭제">✕</button></figure>`).join('');
