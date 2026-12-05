@@ -1,8 +1,11 @@
+(()=>{
 const SUPABASE_URL='https://renzehysxirjilvdxacv.supabase.co';
 const PUBLISHABLE_KEY='sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
 const API=SUPABASE_URL+'/functions/v1/church-member-giving-api';
 const SESSION_KEY='ekodi-church-member-session-v1';
-const $=id=>document.getElementById(id);
+// Inside My Page the same screen is placed in a tab (my/inline-pages.js) under data-root.
+const ROOT=(document.currentScript&&document.currentScript.dataset.root&&document.getElementById(document.currentScript.dataset.root))||document;
+const $=id=>ROOT===document?document.getElementById(id):ROOT.querySelector('#'+CSS.escape(id));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=v=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:0}).format(Number(v||0))+'원';
 let session=null;
@@ -101,3 +104,4 @@ $('year').addEventListener('change',()=>void load());
 $('reload').addEventListener('click',()=>void load());
 $('requestReceipt').addEventListener('click',()=>void requestReceipt());
 void boot();
+})();

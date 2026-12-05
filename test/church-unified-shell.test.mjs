@@ -54,13 +54,14 @@ test('shared header, main content and footer honor 1120px measure and responsive
  assert.match(css,/@media\(max-width:1023px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
 });
-test('my page exposes six member tabs (plus a manager-only 예배준비실) and nested safe attendance categories',async()=>{
+test('my page exposes six member tabs (plus manager-only 예배준비실 and 교회 관리) and nested safe attendance categories',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','community','live','giving','attendance','prep']);
+ assert.deepEqual(tabs,['worship','devotion','community','live','giving','attendance','prep','admin']);
+ assert.match(html,/id="tab-admin"[^>]*hidden>/,'교회 관리 tab is hidden until a manager is confirmed');
  assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
- for(const id of ['service','onsite','summary'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
+ for(const id of ['service','onsite'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);
  assert.match(html,/개인 출결 API에서 현장활동의 별도 집계는 지원하지 않습니다/);
  assert.match(script,/scrollTabsToTop/);
