@@ -217,7 +217,23 @@
     if (!response.ok) return;
     const list = await response.json();
     const row = Array.isArray(list) ? list[0] : null;
-    if (row) render(row.bulletin, row.photo_url, row.songs);
+    if (!row) return row;
+    // No photo chosen for this week: show the most recent earlier week's photo
+    // by default (unless this week asked for a blank space or a text).
+    let photo = row.photo_url;
+    let b = row.bulletin;
+    if (!photo && (!b || !b.photoMode || b.photoMode === 'photo')) {
+      try {
+        const prevUrl = `${SUPABASE_URL}/rest/v1/church_worship_materials?select=photo_url,bulletin&service_type=eq.sunday&service_date=lt.${date}&photo_url=not.is.null&order=service_date.desc&limit=1`;
+        const prev = await fetch(prevUrl, { headers: { apikey: KEY, authorization: 'Bearer ' + (key || KEY) }, cache: 'no-store' }).then(r => (r.ok ? r.json() : []));
+        const p = Array.isArray(prev) ? prev[0] : null;
+        if (p && ALLOWED_IMAGE.test(String(p.photo_url || ''))) {
+          photo = p.photo_url;
+          b = Object.assign({}, b || {}, { photoCaption: (b && b.photoCaption) || (p.bulletin && p.bulletin.photoCaption) || '' });
+        }
+      } catch { /* keep the page without a photo */ }
+    }
+    render(b, photo, row.songs);
     return row;
   }
   // The in-page editor (bulletin-editor.js, reviewers only) re-renders through this.

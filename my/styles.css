@@ -156,3 +156,27 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
 .cm-list{list-style:none;margin:0;padding:0}.cm-list li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #eef1ee}
 .cm-meta,.cm-note{color:#5f6b66;font-size:13px}.cm-actions{display:flex;gap:6px;margin-left:auto}
 .cm-link{display:inline-block;margin-top:8px;color:#1f5b4a;font-weight:700}.cm-status{margin:8px 0 0;font-weight:700}
+
+/* 예배준비실: same content width as the header and footer, fluid type */
+#panel-prep>.wrap.prep-wrap{width:100%;max-width:none;margin:0;padding:clamp(12px,2.2vw,24px) 0 8px}
+#panel-prep .prep-wrap .card{padding:clamp(14px,2vw,22px)}
+#panel-prep .prep-wrap .card small,#panel-prep .prep-wrap .original-item small,#panel-prep .prep-wrap .hint{letter-spacing:normal;font-weight:500;font-size:clamp(12px,1.05vw,13px);line-height:1.6;color:#5d665d;font-family:inherit}
+#panel-prep .prep-wrap .console-head h1{font-size:clamp(19px,2.1vw,24px)}
+#panel-prep .prep-wrap .console-head span{font-size:clamp(12.5px,1.2vw,14px)}
+#panel-prep .prep-wrap label{font-size:clamp(12.5px,1.1vw,13.5px)}
+#panel-prep .prep-wrap .photo-current{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:12px 16px;align-items:center;margin:4px 0 14px;padding:12px;border:1px solid #dedbd2;border-radius:14px;background:#fbfaf7}
+#panel-prep .prep-wrap .photo-current img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#eee;display:block;margin:0}
+#panel-prep .prep-wrap .photo-current p{margin:0;font-size:13px;line-height:1.6;color:#4d574d}
+@media(max-width:700px){
+ #panel-prep .prep-wrap .review-row{display:block}
+ #panel-prep .prep-wrap .review-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
+ #panel-prep .prep-wrap .review-actions a,#panel-prep .prep-wrap .review-actions button{text-align:center}
+ #panel-prep .prep-wrap .review-actions button{grid-column:1/-1}
+ #panel-prep .prep-wrap .photo-current{grid-template-columns:1fr}
+}
+/* Footer: the same centre width as the header on My Page */
+footer.site-footer.church-footer.church-member-shared-footer{padding-inline:0!important}
+footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:min(var(--church-member-width),calc(100% - 40px))!important;max-width:none!important;margin-inline:auto}
+.church-member-shared-footer .church-footer-legal,.church-member-shared-footer .church-footer-bottom{width:100%;max-width:none}
+@media(max-width:620px){footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:calc(100% - 28px)!important}}
+.church-member-shared-footer .church-footer-info{max-width:none}
