@@ -44,7 +44,7 @@ var EkodiBulletinParser = (function () {
     out = out || [];
     (tree || []).forEach(function (n) {
       if (!n) return;
-      if (typeof n.p === 'string') out.push({ p: clean(n.p) });
+      if (typeof n.p === 'string') { var x = { p: clean(n.p) }; if (n.img !== undefined) x.img = n.img; out.push(x); }
       else if (n.t) {
         out.push(n);
         n.t.forEach(function (r) { r.forEach(function (c) { flatten(c, out); }); });
@@ -163,7 +163,23 @@ var EkodiBulletinParser = (function () {
       if (Object.keys(info).length) bulletin.order = info;
     }
 
-    return { bulletin: bulletin, songs: songs.join('\n'), dropped: dropped };
+    // Bulletin photo: the first picture in the 주보, with the caption written
+    // next to it — "(2026년 10월 31일, 영암 국화축제장에서)".
+    var photo = null;
+    for (var pi = 0; pi < nodes.length; pi++) {
+      if (nodes[pi].img === undefined) continue;
+      var caption = '';
+      for (var pj = pi; pj < Math.min(nodes.length, pi + 4); pj++) {
+        var txt = typeof nodes[pj].p === 'string' ? nodes[pj].p : '';
+        var m2 = txt.match(/\(([^()]{4,120})\)/);
+        if (m2) { caption = clean(m2[1]); break; }
+        if (pj > pi && nodes[pj].t) break;
+      }
+      photo = { img: nodes[pi].img, caption: caption };
+      break;
+    }
+
+    return { bulletin: bulletin, songs: songs.join('\n'), dropped: dropped, photo: photo };
   }
 
   return { parseBulletin: parseBulletin, HEALTH: HEALTH };

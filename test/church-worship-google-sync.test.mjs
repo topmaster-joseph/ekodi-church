@@ -46,3 +46,18 @@ test('the Apps Script template never carries a real sync key', () => {
   assert.match(gs, /SYNC_KEY = '__EKODI_SYNC_KEY__'/);
   assert.doesNotMatch(gs, /SYNC_KEY = '[0-9a-f]{40,}'/);
 });
+
+test('the bulletin photo and its caption are picked out of the Google 주보', () => {
+  const marked = JSON.parse(JSON.stringify(tree));
+  let done = false;
+  const mark = nodes => nodes.forEach(n => {
+    if (!done && typeof n.p === 'string' && /영암 국화축제장/.test(n.p)) { n.img = 0; done = true; }
+    if (n.t) n.t.forEach(r => r.forEach(mark));
+  });
+  mark(marked);
+  assert.deepEqual(parser.parseBulletin(marked).photo, { img: 0, caption: '2026년 10월 31일, 영암 국화축제장에서' });
+  assert.equal(parser.parseBulletin(tree).photo, null);
+  const gs = read('worship/google-sync/apps-script.gs');
+  assert.match(gs, /setSharing\(DriveApp\.Access\.ANYONE_WITH_LINK, DriveApp\.Permission\.VIEW\)/);
+  assert.match(gs, /'https:\/\/drive\.google\.com\/thumbnail\?id=' \+ fileId \+ '&sz=w1600'/);
+});
