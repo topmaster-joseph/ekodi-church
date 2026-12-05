@@ -41,6 +41,9 @@ function docId(url) {
   return m ? m[1] : '';
 }
 
+// Inline images met by docTree(), referenced from the tree as { img: index }.
+var IMAGES = [];
+
 var HEADINGS = { TITLE: 1, HEADING1: 1, HEADING2: 2, HEADING3: 3, HEADING4: 3, HEADING5: 3, HEADING6: 3 };
 
 function docTree(container) {
@@ -52,6 +55,11 @@ function docTree(container) {
       var node = { p: el.asText().getText() };
       var level = HEADINGS[String(el.getHeading())];
       if (level) node.h = level;
+      for (var k = 0; k < el.getNumChildren(); k++) {
+        if (el.getChild(k).getType() === DocumentApp.ElementType.INLINE_IMAGE && node.img === undefined) {
+          node.img = IMAGES.push(el.getChild(k).asInlineImage()) - 1;
+        }
+      }
       out.push(node);
     } else if (type === DocumentApp.ElementType.TABLE) {
       var table = el.asTable(), rows = [];
@@ -92,7 +100,14 @@ function syncOne(props, t, id) {
   var updated = DriveApp.getFileById(id).getLastUpdated().toISOString();
   var mark = 'bulletin:' + t.service_date;
   if (props.getProperty(mark) === id + '@' + updated) return;
+  IMAGES = [];
   var parsed = EkodiBulletinParser.parseBulletin(docTree(DocumentApp.openById(id).getBody()));
+  if (parsed.photo && IMAGES[parsed.photo.img]) {
+    try {
+      parsed.bulletin.photoUrl = publicPhoto(props, IMAGES[parsed.photo.img], t.service_date);
+      parsed.bulletin.photoCaption = parsed.photo.caption || '';
+    } catch (e) { console.warn(t.service_date + ' 주보 사진 공개 사본 실패: ' + e); }
+  }
   rpc('church_worship_sync_bulletin', {
     p_key: SYNC_KEY,
     p_date: t.service_date,
@@ -117,4 +132,25 @@ function syncSermon(props, t, id) {
     p_source_updated: updated
   });
   props.setProperty(mark, id + '@' + updated);
+}
+
+// The bulletin photo inside the private 주보 Doc cannot be shown on the web.
+// With the pastor's approval (2026-12-06) a copy goes to the Drive folder
+// "에코디 주보 사진", shared as "anyone with the link can view"; the same
+// picture is reused (by content hash) instead of being copied every week.
+function publicPhoto(props, image, date) {
+  var blob = image.getBlob();
+  var hash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, blob.getBytes()));
+  var key = 'photo:' + hash;
+  var fileId = props.getProperty(key);
+  if (!fileId) {
+    var folders = DriveApp.getFoldersByName('에코디 주보 사진');
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('에코디 주보 사진');
+    var type = String(blob.getContentType() || 'image/png');
+    var file = folder.createFile(blob.setName(date + ' 주보 사진.' + (type.split('/')[1] || 'png')));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    fileId = file.getId();
+    props.setProperty(key, fileId);
+  }
+  return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1600';
 }

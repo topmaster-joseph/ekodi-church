@@ -163,3 +163,10 @@ grant execute on function public.church_worship_sync_sermon(text, date, jsonb, t
 ```
 
 Also applied: announce lines and song lines containing "확인필요" are dropped by `church_worship_sync_bulletin`.
+
+## Bulletin photo (approved by the pastor 2026-12-06)
+
+The first picture in the Google 주보 is copied to the Drive folder "에코디 주보 사진"
+and shared as "anyone with the link can view" (the original 주보 stays private).
+`church_worship_sync_bulletin` accepts `photoUrl` (Drive thumbnail URL only) and
+`photoCaption`, and sets `photo_url`, `photoCaption` and `photoMode = 'photo'`.
