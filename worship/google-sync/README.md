@@ -1,0 +1,98 @@
+# Google 주보 원본 → 웹 주보 자동 반영
+
+목사님 Google 계정의 Apps Script가 1분마다 마이페이지에 등록된 주보 원본(Google Docs)을 확인합니다.
+원본이 바뀌었으면 `parse-bulletin.js`로 웹 주보 항목(매일묵상 본문, 교회소식, 섬기는 이, 통계, 예배위원,
+협력기관, 적용질문, 찬양 제목, 본문·설교 제목)을 뽑아 `church_worship_sync_bulletin`으로 저장하고,
+공개 예배 페이지(`worship/bulletin-data.js`)가 다음 로드 때 그대로 보여 줍니다.
+
+- 원본 문서는 공유하지 않습니다(비공개 유지). 동기화 키는 Drive 안의 스크립트 사본에만 있습니다.
+- 개인 건강·회복 기도제목 줄은 원본에만 남고 웹에는 나가지 않습니다(파서와 DB 함수에서 두 번 제외).
+- 찬양은 제목만 반영합니다. 악보는 Google PPT에만 둡니다.
+- 공개 여부는 기존처럼 최종 검토·공개 승인(is_published)을 따릅니다.
+
+## Database (Supabase renzehysxirjilvdxacv, applied 2026-11-29)
+
+```sql
+create table if not exists public.church_worship_sync_keys (
+  key_hash text primary key,
+  label text not null,
+  created_at timestamptz not null default now(),
+  last_used_at timestamptz
+);
+alter table public.church_worship_sync_keys enable row level security;
+revoke all on public.church_worship_sync_keys from anon, authenticated;
+
+create or replace function public.church_worship_sync_key_ok(p_key text)
+returns boolean language sql security definer set search_path = '' as $$
+  select exists (select 1 from public.church_worship_sync_keys
+                 where key_hash = encode(extensions.digest(coalesce(p_key, ''), 'sha256'), 'hex'))
+$$;
+revoke all on function public.church_worship_sync_key_ok(text) from public, anon, authenticated;
+
+create or replace function public.church_worship_sync_targets(p_key text)
+returns table (service_date date, bulletin_url text)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.church_worship_sync_key_ok(p_key) then
+    raise exception 'invalid sync key' using errcode = '42501';
+  end if;
+  return query
+    select s.service_date, s.bulletin_url from public.church_worship_sources s
+    where s.service_type = 'sunday' and s.bulletin_url is not null
+      and s.service_date between current_date - 7 and current_date + 21
+    order by s.service_date;
+end $$;
+
+create or replace function public.church_worship_sync_bulletin(
+  p_key text, p_date date, p_bulletin jsonb, p_songs text, p_source_updated timestamptz)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_health constant text := '(회복|치유|투병|수술|입원|퇴원|병상|병원|질병|투석|항암|암\s*진단|건강을\s*위해|쾌유)';
+  v_clean jsonb := '{}'::jsonb;
+  v_ann jsonb; v_dropped int := 0; v_order jsonb := '{}'::jsonb; k text;
+begin
+  if not public.church_worship_sync_key_ok(p_key) then
+    raise exception 'invalid sync key' using errcode = '42501';
+  end if;
+  if p_date is null or p_bulletin is null or jsonb_typeof(p_bulletin) <> 'object'
+     or length(p_bulletin::text) > 20000 or length(coalesce(p_songs, '')) > 2000 then
+    raise exception 'invalid bulletin payload' using errcode = '22023';
+  end if;
+  foreach k in array array['week', 'serve', 'stats', 'committee', 'sponsors', 'questions'] loop
+    if jsonb_typeof(p_bulletin -> k) = 'array' then v_clean := v_clean || jsonb_build_object(k, p_bulletin -> k); end if;
+  end loop;
+  if jsonb_typeof(p_bulletin -> 'announce') = 'array' then
+    select coalesce(jsonb_agg(to_jsonb(x)) filter (where x !~ v_health), '[]'::jsonb),
+           count(*) filter (where x ~ v_health)
+      into v_ann, v_dropped
+      from jsonb_array_elements_text(p_bulletin -> 'announce') as x;
+    v_clean := v_clean || jsonb_build_object('announce', v_ann);
+  end if;
+  if jsonb_typeof(p_bulletin -> 'order') = 'object' then
+    foreach k in array array['말씀봉독', '말씀선포'] loop
+      if jsonb_typeof(p_bulletin -> 'order' -> k) = 'string' then
+        v_order := v_order || jsonb_build_object(k, left(p_bulletin -> 'order' ->> k, 200));
+      end if;
+    end loop;
+    v_clean := v_clean || jsonb_build_object('order', v_order);
+  end if;
+  update public.church_worship_materials m
+     set bulletin = coalesce(m.bulletin, '{}'::jsonb) || v_clean
+           || jsonb_build_object('_sync', jsonb_build_object('at', now(), 'source_updated', p_source_updated, 'dropped', v_dropped)),
+         songs = case when coalesce(btrim(p_songs), '') <> '' and p_songs !~ v_health then p_songs else m.songs end,
+         updated_at = now()
+   where m.service_type = 'sunday' and m.service_date = p_date;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'no_row'); end if;
+  update public.church_worship_sync_keys
+     set last_used_at = now()
+   where key_hash = encode(extensions.digest(p_key, 'sha256'), 'hex');
+  return jsonb_build_object('ok', true, 'dropped', v_dropped);
+end $$;
+
+revoke all on function public.church_worship_sync_targets(text) from public;
+revoke all on function public.church_worship_sync_bulletin(text, date, jsonb, text, timestamptz) from public;
+grant execute on function public.church_worship_sync_targets(text) to anon, authenticated;
+grant execute on function public.church_worship_sync_bulletin(text, date, jsonb, text, timestamptz) to anon, authenticated;
+```
+
+The key row (`label = 'joseph@ekodi.kr apps script'`) is inserted separately; only its SHA-256 is stored.

@@ -28,42 +28,64 @@
 
   const ALLOWED_IMAGE = /^https:\/\/(renzehysxirjilvdxacv\.supabase\.co\/storage\/v1\/object\/public\/church-bulletin\/|drive\.google\.com\/thumbnail\?id=[\w-]+&sz=w\d+$)/;
 
-  // Song titles typed in My Page or the in-page editor, one line per slot:
-  // "경배찬양: 곡1, 곡2" / "헌신찬양: 곡" / "결단찬양: 곡". Titles only — scores
-  // stay in the Google PPT (copyright).
+  // Song titles, one line per order slot: "경배찬양: 곡1, 곡2" / "입례찬송: 곡"
+  // ... — typed in My Page or the in-page editor, or synced from the Google
+  // 주보 original. Titles only — scores stay in the Google PPT (copyright).
+  const slot = label => String(label || '').replace(/[*\s]/g, '');
   function parseSongs(text) {
     const out = { 경배찬양: '', 헌신찬양: '', 결단찬양: '', 기타: [] };
     String(text || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
-      const m = line.match(/^(경배|헌신|결단)(?:찬양)?\s*[:：·\-]\s*(.+)$/);
-      if (m) out[m[1] + '찬양'] = m[2].trim(); else out.기타.push(line);
+      const m = line.match(/^([가-힣]{2,6}?)(찬양|찬송)?\s*[:：·\-]\s*(.+)$/);
+      if (!m) { out.기타.push(line); return; }
+      const key = m[2] ? m[1] + m[2] : (['경배', '헌신', '결단'].includes(m[1]) ? m[1] + '찬양' : '');
+      if (key) out[key] = m[3].trim(); else out.기타.push(line);
     });
     return out;
+  }
+
+  function addSong(cell, title) {
+    const tag = document.createElement('small');
+    tag.className = 'bp-song';
+    tag.textContent = ' · ' + title;
+    cell.appendChild(tag);
   }
 
   function renderSongs(text) {
     const songs = parseSongs(text);
     const order = document.querySelector('.bp-order table');
-    if (!order) return;
-    order.querySelectorAll('.bp-song').forEach(el => el.remove());
-    order.querySelectorAll('tr').forEach(tr => {
-      const label = (tr.children[0] && tr.children[0].textContent || '').trim();
-      if (!(label in songs) || label === '기타' || !songs[label]) return;
-      const cell = tr.children[1];
+    const named = Object.keys(songs).filter(k => k !== '기타' && songs[k]);
+    // Nothing typed or synced yet: keep the titles printed in the prepared page.
+    if (!order || (!named.length && !songs.기타.length)) return;
+    const rows = [...order.querySelectorAll('tr')];
+    const label = tr => slot(tr.children[0] && tr.children[0].textContent);
+    named.forEach(key => {
+      const tr = rows.find(r => label(r) === slot(key)) || (/결단찬양$/.test(key) ? rows.find(r => label(r) === '결단찬송') : null);
+      const cell = tr && tr.children[1];
       if (!cell) return;
-      const tag = document.createElement('span');
-      tag.className = 'bp-song';
-      tag.textContent = ' · ' + songs[label];
-      cell.appendChild(tag);
+      cell.querySelectorAll('.bp-song').forEach(el => el.remove());
+      addSong(cell, songs[key]);
     });
     if (songs.기타.length) {
-      const first = [...order.querySelectorAll('tr')].find(tr => (tr.children[0] && tr.children[0].textContent.trim()) === '경배찬양');
-      if (first && first.children[1]) {
-        const tag = document.createElement('span');
-        tag.className = 'bp-song';
-        tag.textContent = ' · ' + songs.기타.join(', ');
-        first.children[1].appendChild(tag);
-      }
+      const first = rows.find(r => label(r) === '경배찬양');
+      if (first && first.children[1]) addSong(first.children[1], songs.기타.join(', '));
     }
+  }
+
+  // Scripture reference and sermon title from the Google 주보 original.
+  function renderOrder(info) {
+    const order = document.querySelector('.bp-order table');
+    if (!order || !info || typeof info !== 'object') return;
+    [...order.querySelectorAll('tr')].forEach(tr => {
+      const key = slot(tr.children[0] && tr.children[0].textContent);
+      const value = typeof info[key] === 'string' ? info[key].trim() : '';
+      const cell = tr.children[1];
+      if (!value || !cell) return;
+      const songs = [...cell.querySelectorAll('.bp-song')];
+      const text = cell.textContent.replace(songs.map(s => s.textContent).join(''), '').trim();
+      const m = text.match(/^(.*?)(\s*[:：]\s*|\s+-\s+)/);
+      cell.textContent = m ? m[1] + m[2] + value : (text ? text + ': ' + value : value);
+      songs.forEach(s => cell.appendChild(s));
+    });
   }
 
   // Extra pictures and notices added before publishing appear on their own
@@ -105,6 +127,7 @@
     injectStyle();
     renderSongs(songs);
     renderImages(b && b.images);
+    renderOrder(b && b.order);
     if (b) {
       const week = rows(b.week);
       if (week.length && block('week')) block('week').innerHTML = `<table class="bp-week"><tr>${week.map(r => `<th>${esc(r[0])}</th>`).join('')}</tr><tr>${week.map(r => `<td>${esc(r[1] || '')}</td>`).join('')}</tr></table>`;
