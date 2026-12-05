@@ -39,3 +39,34 @@ test('예배준비실 edits the bulletin as the printed front and back sheets', 
   assert.match(read('worship/bulletin-data.js'), /if \(!\(script && script\.dataset\.manual\)\) load\(\)/);
   assert.match(read('mypage/app.js'), /bulletin\._pendingOriginal=\{at:patch\.updated_at,from:'mypage-form'\}/);
 });
+
+test('write-back changes only the edited parts of a real 주보 structure', async () => {
+  const { fakeDocument, DocumentApp } = await import('./helpers/fake-docs.mjs');
+  globalThis.DocumentApp = DocumentApp;
+  const P = require('../worship/google-sync/parse-bulletin.js');
+  const tree = JSON.parse(readFileSync(new URL('./fixtures/google-bulletin-tree-20261129.json', import.meta.url), 'utf8'));
+  const doc = fakeDocument(tree);
+  const toTree = n => n.children.map(c => c.type === 'TABLE' ? { t: c.children.map(r => r.children.map(cell => toTree(cell))) } : { p: c.getText() });
+  const before = P.parseBulletin(toTree(doc.getBody())).bulletin;
+  const edited = JSON.parse(JSON.stringify(before));
+  edited.announce[1] = '매주 화요일 오전 10시 30분, 평공목 모임이 있습니다.';
+  edited.announce.push('새로 추가한 소식');
+  edited.serve[0][1] = '정찬균 목사';
+  edited.questions[1] = '바뀐 둘째 질문입니까?';
+  edited.order = { 말씀봉독: '고린도전서 15:1–11', 말씀선포: '바뀐 설교 제목' };
+  const changed = W.apply(doc, { bulletin: edited, songs: '입례찬송: 새 곡\n회개찬송: 찬양곡: 확인필요' }, {});
+  assert.ok(changed >= 5);
+  const all = doc.getBody().getText();
+  assert.match(all, /홍길동의 회복/, 'the hidden prayer line stays in the original');
+  const after = P.parseBulletin(toTree(doc.getBody()));
+  assert.deepEqual(after.bulletin.announce, edited.announce);
+  assert.deepEqual(after.bulletin.serve[0], ['대표', '정찬균 목사']);
+  assert.equal(after.bulletin.questions[1], '바뀐 둘째 질문입니까?');
+  assert.equal(after.bulletin.questions[0], before.questions[0]);
+  assert.equal(after.bulletin.order.말씀선포, '바뀐 설교 제목');
+  assert.match(after.songs, /입례찬송: 새 곡/);
+  assert.match(after.songs, /회개찬송: 나 주님의 기쁨되기/, 'placeholders never overwrite the original');
+  assert.deepEqual(after.bulletin.week, before.week);
+  assert.deepEqual(after.bulletin.committee, before.committee);
+  assert.equal(W.apply(doc, { bulletin: edited, songs: '입례찬송: 새 곡' }, {}), 0, 'a second run changes nothing');
+});
