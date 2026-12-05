@@ -4,9 +4,10 @@ import { readFile } from 'node:fs/promises';
 
 const read=path=>readFile(new URL(`../${path}`,import.meta.url),'utf8');
 
-test('member giving is linked from the church-local My Page',async()=>{
-  const [home,giving]=await Promise.all([read('my/index.html'),read('my/giving/index.html')]);
-  assert.match(home,/\/ekodichurch\/my\/giving\//);
+test('member giving is shown inside the church-local My Page',async()=>{
+  const [home,giving,inline]=await Promise.all([read('my/index.html'),read('my/giving/index.html'),read('my/inline-pages.js')]);
+  assert.match(home,/id="inlineGiving"/);
+  assert.match(inline,/\/ekodichurch\/my\/giving\//);
   assert.match(home,/나의 헌금/);
   assert.match(giving,/data-ekodi-church-giving="v1"/);
   assert.match(giving,/noindex,nofollow,noarchive/);

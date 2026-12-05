@@ -180,3 +180,14 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .church-member-shared-footer .church-footer-legal,.church-member-shared-footer .church-footer-bottom{width:100%;max-width:none}
 @media(max-width:620px){footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:calc(100% - 28px)!important}}
 .church-member-shared-footer .church-footer-info{max-width:none}
+
+/* 교회 관리 tab and lists shown in place */
+@media (min-width:901px){.member-tabs-inner:has(#tab-prep:not([hidden])):has(#tab-admin:not([hidden])){grid-template-columns:repeat(8,minmax(0,1fr))}}
+#panel-admin .admin-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 14px}
+#panel-admin .admin-membership:empty{display:none}
+#panel-admin .admin-membership{margin:0 0 14px}
+#panel-admin .admin-frame-wrap{border:1px solid #dfe6e0;border-radius:16px;overflow:hidden;background:#fff}
+#panel-admin iframe{display:block;width:100%;height:max(720px,calc(100vh - 180px));border:0}
+.inline-page{min-height:120px}
+.inline-loading,.inline-fallback{padding:18px;color:#5f7067}
+#inlineGiving,#inlineAttendance{padding:0!important;margin:0!important;width:auto!important;max-width:none!important}
