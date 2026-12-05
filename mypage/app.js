@@ -164,7 +164,7 @@ async function loadOriginals(){
       if(url){link.href=url;link.hidden=false;empty.hidden=true;ready++}
       else{link.hidden=true;link.removeAttribute('href');empty.hidden=false;empty.textContent='연결된 Google 원본이 없습니다. 링크를 등록해 주세요.'}
     }
-    $('originalStatus').textContent=ready+'/3개 원본 연결 · 원본 편집은 웹 자료 공개와 별도입니다.';
+    $('originalStatus').textContent=ready+'/3개 원본 연결 · 원본을 고치면 1분 안에 웹에 반영됩니다(공개는 승인 후).';
   }catch(error){
     $('originalStatus').textContent='원본 조회 실패 · 교회 운영 권한 또는 네트워크를 확인해 주세요.';
     console.warn('[church worship original links]',String(error?.message||'unavailable'));
