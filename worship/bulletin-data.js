@@ -88,6 +88,33 @@
     });
   }
 
+  // Presentation slides (worship.js exposes them as EkodiWorshipSlides): the
+  // same synced song titles, scripture and sermon title, so the PPT view
+  // follows the Google 주보 original too. Titles only — scores stay in the PPT.
+  function renderSlides(text, info) {
+    const deck = window.EkodiWorshipSlides;
+    if (!deck || !Array.isArray(deck.slides)) return;
+    const songs = parseSongs(text);
+    const order = info && typeof info === 'object' ? info : {};
+    const scripture = typeof order.말씀봉독 === 'string' ? order.말씀봉독.trim() : '';
+    let changed = false;
+    deck.slides.forEach(s => {
+      if (!s || !Array.isArray(s.lines)) return;
+      const key = slot(s.kicker);
+      if (/(찬양|찬송)$/.test(key)) {
+        const title = songs[key] || songs[key.replace(/찬송$/, '찬양')] || '';
+        if (title && s.lines[0] !== title) { s.lines[0] = title; changed = true; }
+      } else if (key === '말씀봉독' && scripture && s.lines[0] !== scripture) {
+        s.lines[0] = scripture; changed = true;
+      } else if (s.sermonTitle && scripture) {
+        const line = date.replace(/-/g, '.') + ' · ' + scripture;
+        if (s.lines[0] !== line) { s.lines[0] = line; changed = true; }
+      }
+    });
+    if (typeof order.말씀선포 === 'string' && order.말씀선포.trim() && typeof deck.setSermonTitle === 'function') deck.setSermonTitle(order.말씀선포.trim());
+    else if (changed && typeof deck.refresh === 'function') deck.refresh();
+  }
+
   // Extra pictures and notices added before publishing appear on their own
   // sheet so the two original A4 pages keep their layout.
   function renderImages(list) {
@@ -128,6 +155,7 @@
     renderSongs(songs);
     renderImages(b && b.images);
     renderOrder(b && b.order);
+    renderSlides(songs, b && b.order);
     if (b) {
       const week = rows(b.week);
       if (week.length && block('week')) block('week').innerHTML = `<table class="bp-week"><tr>${week.map(r => `<th>${esc(r[0])}</th>`).join('')}</tr><tr>${week.map(r => `<td>${esc(r[1] || '')}</td>`).join('')}</tr></table>`;

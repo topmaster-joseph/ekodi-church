@@ -1,5 +1,7 @@
 // EKODI Church — Google 주보 원본 → 웹 주보 자동 반영 (Google Apps Script)
 //
+// Also syncs the 설교 원고 (sermon page) the same way.
+//
 // Runs in the pastor's own Google account (joseph@ekodi.kr), so the originals
 // stay private: nothing is shared publicly and no Google password or token
 // leaves Google. Every minute it checks the 주보 originals registered in My
@@ -39,13 +41,18 @@ function docId(url) {
   return m ? m[1] : '';
 }
 
+var HEADINGS = { TITLE: 1, HEADING1: 1, HEADING2: 2, HEADING3: 3, HEADING4: 3, HEADING5: 3, HEADING6: 3 };
+
 function docTree(container) {
   var out = [];
   for (var i = 0; i < container.getNumChildren(); i++) {
     var el = container.getChild(i);
     var type = el.getType();
     if (type === DocumentApp.ElementType.PARAGRAPH || type === DocumentApp.ElementType.LIST_ITEM) {
-      out.push({ p: el.asText().getText() });
+      var node = { p: el.asText().getText() };
+      var level = HEADINGS[String(el.getHeading())];
+      if (level) node.h = level;
+      out.push(node);
     } else if (type === DocumentApp.ElementType.TABLE) {
       var table = el.asTable(), rows = [];
       for (var r = 0; r < table.getNumRows(); r++) {
@@ -64,11 +71,16 @@ function syncWorship() {
   if (!lock.tryLock(5000)) return;
   try {
     var props = PropertiesService.getScriptProperties();
-    var targets = rpc('church_worship_sync_targets', { p_key: SYNC_KEY }) || [];
+    var targets = rpc('church_worship_sync_sources', { p_key: SYNC_KEY }) || [];
     targets.forEach(function (t) {
       var id = docId(t.bulletin_url);
       if (!id) return;
       try { syncOne(props, t, id); } catch (e) { console.warn(t.service_date + ' 주보 반영 실패: ' + e); }
+    });
+    targets.forEach(function (t) {
+      var id = docId(t.sermon_url);
+      if (!id) return;
+      try { syncSermon(props, t, id); } catch (e) { console.warn(t.service_date + ' 설교 원고 반영 실패: ' + e); }
     });
   } finally {
     lock.releaseLock();
@@ -86,6 +98,22 @@ function syncOne(props, t, id) {
     p_date: t.service_date,
     p_bulletin: parsed.bulletin,
     p_songs: parsed.songs,
+    p_source_updated: updated
+  });
+  props.setProperty(mark, id + '@' + updated);
+}
+
+// One week's 설교 원고 (말씀나눔): the sermon page shows it, minus the internal
+// checklist and placeholders (EkodiSermonParser, parse-sermon.js).
+function syncSermon(props, t, id) {
+  var updated = DriveApp.getFileById(id).getLastUpdated().toISOString();
+  var mark = 'sermon:' + t.service_date;
+  if (props.getProperty(mark) === id + '@' + updated) return;
+  var parsed = EkodiSermonParser.parseSermon(docTree(DocumentApp.openById(id).getBody()));
+  rpc('church_worship_sync_sermon', {
+    p_key: SYNC_KEY,
+    p_date: t.service_date,
+    p_sermon: parsed.sermon,
     p_source_updated: updated
   });
   props.setProperty(mark, id + '@' + updated);

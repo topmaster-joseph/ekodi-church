@@ -38,7 +38,7 @@ test('song titles from the original replace slots without wiping the printed one
   assert.match(data, /Nothing typed or synced yet: keep the titles printed/);
   assert.match(data, /renderOrder\(b && b\.order\)/);
   assert.match(read('worship/bulletin-editor.js'), /Keep slots this editor has no field for/);
-  assert.match(read('worship/2026-11-29/index.html'), /bulletin-data\.js\?v=20261129sync/);
+  assert.match(read('worship/2026-11-29/index.html'), /bulletin-data\.js\?v=20261206sync/);
 });
 
 test('the Apps Script template never carries a real sync key', () => {
