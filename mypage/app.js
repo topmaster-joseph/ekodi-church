@@ -293,8 +293,21 @@ async function loadBulletinEditor(){
   $('beCommittee').value=toText(b.committee);$('beSponsors').value=(b.sponsors||[]).join('\n');$('beQuestions').value=(b.questions||[]).join('\n');
   $('bePhotoCaption').value=b.photoCaption||'';$('bePhotoText').value=b.photoText||'';$('beDriveLink').value='';
   const mode=b.photoMode||(box.dataset.photo?'photo':'photo');document.querySelectorAll('input[name=bePhotoMode]').forEach(r=>r.checked=r.value===mode);
-  const pv=$('bePhotoPreview');if(box.dataset.photo){pv.querySelector('img').src=box.dataset.photo;pv.hidden=false}else pv.hidden=true;
+  // No photo for this week yet: start from the most recent earlier week's photo
+  // (it is saved for this week only when [주보 저장] is pressed).
+  box.dataset.inherit='';
+  if(!box.dataset.photo&&(!b.photoMode||b.photoMode==='photo')){
+    try{const prev=await rest(TABLE+'?select=service_date,photo_url,bulletin&service_type=eq.sunday&service_date=lt.'+date+'&photo_url=not.is.null&order=service_date.desc&limit=1');const r=prev?.[0];
+      if(r?.photo_url){box.dataset.inherit=r.photo_url;box.dataset.inheritDate=r.service_date;if(!$('bePhotoCaption').value)$('bePhotoCaption').value=r.bulletin?.photoCaption||''}}catch{}
+  }
+  showPhotoPreview();
   $('beStatus').textContent=b.week?'불러왔습니다. 고친 뒤 [주보 저장]을 누르세요.':'이 날짜의 예배 페이지가 아직 없습니다. 내용을 입력해 저장할 수 있습니다.';
+}
+function showPhotoPreview(){
+  const box=$('bulletinEditor'),pv=$('bePhotoPreview'),note=$('bePhotoNote');const url=box.dataset.photo||box.dataset.inherit||'';
+  if(!url){pv.hidden=true;return}
+  pv.querySelector('img').src=url;pv.hidden=false;
+  if(note)note.textContent=box.dataset.photo?'이번 주 주보에 들어갈 사진입니다. 새 사진을 고르면 바뀝니다.':`지난주(${box.dataset.inheritDate||''}) 사진을 기본으로 넣었습니다. 그대로 [주보 저장]을 누르면 이번 주에도 쓰이고, 새 사진을 고르면 바뀝니다.`;
 }
 // Simple photo editor: rotate, shape, zoom, position and brightness on a canvas.
 // The saved photo is always re-encoded as a right-sized JPEG, so a large phone
@@ -362,11 +375,11 @@ async function saveBulletin(){
     const file=edit.img?$('bePhoto').files?.[0]:null;
     const drive=driveThumb($('beDriveLink').value);
     if($('beDriveLink').value.trim()&&!drive)throw new Error('구글 드라이브 파일 링크를 확인해 주세요.');
-    if(file)patch.photo_url=await uploadPhoto(date);else if(drive)patch.photo_url=drive;
+    if(file)patch.photo_url=await uploadPhoto(date);else if(drive)patch.photo_url=drive;else if(bulletin.photoMode==='photo'&&!$('bulletinEditor').dataset.photo&&$('bulletinEditor').dataset.inherit)patch.photo_url=$('bulletinEditor').dataset.inherit;
     if(bulletin.photoMode==='photo'&&!patch.photo_url&&!$('bulletinEditor').dataset.photo)bulletin.photoMode='blank';
     let saved=await rest(TABLE+'?service_type=eq.sunday&service_date=eq.'+date,{method:'PATCH',body:patch,prefer:'return=representation'});
     if(!saved?.length){const p=payload();await rest(TABLE+'?on_conflict=service_type,service_date',{method:'POST',body:{...record(p,false),...patch},prefer:'resolution=merge-duplicates,return=minimal'})}
-    $('bePhoto').value='';edit.img=null;$('bePhotoEdit').hidden=true;$('beDriveLink').value='';if(patch.photo_url){$('bulletinEditor').dataset.photo=patch.photo_url;const pv=$('bePhotoPreview');pv.querySelector('img').src=patch.photo_url;pv.hidden=false}$('beStatus').textContent='저장했습니다. [주보 화면 열기]로 확인하세요.';
+    $('bePhoto').value='';edit.img=null;$('bePhotoEdit').hidden=true;$('beDriveLink').value='';if(patch.photo_url){$('bulletinEditor').dataset.photo=patch.photo_url;$('bulletinEditor').dataset.inherit='';showPhotoPreview()}$('beStatus').textContent='저장했습니다. [주보 화면 열기]로 확인하세요.';
   }catch(error){$('beStatus').textContent='저장 실패: '+error.message}
   finally{btn.disabled=false}
 }

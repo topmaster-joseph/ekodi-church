@@ -63,7 +63,9 @@
     <section class="card bulletin-editor" id="bulletinEditor" hidden>
       <div class="preview-head"><h2>주보 편집 · 사진과 내용</h2><span id="bulletinEditDate"></span></div>
       <p class="hint">한 줄에 하나씩 적습니다. 표는 칸을 <b>|</b> 로 나눕니다. 저장하면 예배 페이지 주보에 바로 반영됩니다(공개 전에는 운영자에게만 보임).</p>
-      <details class="group" open><summary>사진</summary><div class="editor-grid">
+      <details class="group" open><summary>사진</summary>
+        <div class="photo-preview photo-current" id="bePhotoPreview" hidden><img alt="주보 사진 미리보기"><p id="bePhotoNote"></p></div>
+        <div class="editor-grid">
         <fieldset class="photo-mode"><legend>사진 자리</legend>
           <label><input type="radio" name="bePhotoMode" value="photo" checked> 사진</label>
           <label><input type="radio" name="bePhotoMode" value="blank"> 빈 공간</label>
@@ -87,7 +89,6 @@
           </div>
           <small class="hint" id="beEditInfo"></small>
         </div>
-        <div class="photo-preview" id="bePhotoPreview" hidden><img alt="현재 주보 사진"></div>
       </div></details>
       <details class="group"><summary>매일묵상 · 교회소식</summary><div class="editor-grid">
         <label>이번 주 매일묵상 (요일 날짜 | 본문)<textarea id="beWeek" rows="7"></textarea></label>
