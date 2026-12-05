@@ -184,7 +184,8 @@
     $('save').disabled = true;
     say('저장 중…');
     try {
-      const bulletin = { ...current.bulletin, ...fromPage(), images };
+      const bulletin = { ...current.bulletin, ...fromPage(), images, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page' } };
+      delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
       current.bulletin = bulletin; current.songs = songs; current.exists = true;

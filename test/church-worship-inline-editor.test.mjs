@@ -37,7 +37,7 @@ test('the editor saves drafts without publishing, keeps the photo slot and never
   new Function(editor);
   assert.doesNotMatch(editor,/is_published:\s*true/);
   assert.match(editor,/is_published: false/);
-  assert.match(editor,/\{ \.\.\.current\.bulletin, \.\.\.fromPage\(\), images \}/,'photoMode/photoCaption are preserved');
+  assert.match(editor,/\{ \.\.\.current\.bulletin, \.\.\.fromPage\(\), images, _pendingOriginal: /,'photoMode/photoCaption are preserved and the original takes the edit');
   assert.match(editor,/storage\/v1\/object\/church-bulletin\/\$\{path\}/);
   assert.match(editor,/const MAX_IMAGES = 6;/);
   assert.match(editor,/악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만/);

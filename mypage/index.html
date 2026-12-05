@@ -54,11 +54,20 @@
     </section>
 
     <nav class="panel-tabs" aria-label="편집 화면">
+      <button type="button" data-panel="panelSheet" aria-expanded="false">주보 앞·뒤 편집</button>
       <button type="button" data-panel="panelBulletin" aria-expanded="false">주보 편집 · 사진</button>
       <button type="button" data-panel="panelService" aria-expanded="false">모임 정보 입력</button>
       <button type="button" data-panel="panelOutputs" aria-expanded="false">자료 만들기 · 미리보기</button>
     </nav>
 
+    <div class="panel" id="panelSheet" hidden>
+      <section class="sheet-card">
+        <div class="preview-head"><h2>주보 앞·뒤 편집</h2><span id="sheetDate"></span></div>
+        <p class="hint">인쇄용 주보와 같은 모양입니다. 노란 점선 칸의 글자를 눌러 바로 고치세요(교회소식 줄 끝에서 Enter를 누르면 새 줄). 저장하면 웹 주보에 바로, Google 주보 원본에도 1~2분 안에 같은 내용이 들어갑니다. 개인 건강 기도제목처럼 웹에 나오지 않는 줄은 원본에 그대로 남습니다.</p>
+        <div class="sheet-actions"><button type="button" class="primary" id="sheetSave">저장</button><button type="button" id="sheetReload">다시 불러오기</button><span id="sheetStatus" role="status" aria-live="polite"></span></div>
+        <div id="sheetHost" class="sheet-host"></div>
+      </section>
+    </div>
     <div class="panel" id="panelBulletin" hidden>
     <section class="card bulletin-editor" id="bulletinEditor" hidden>
       <div class="preview-head"><h2>주보 편집 · 사진과 내용</h2><span id="bulletinEditDate"></span></div>
@@ -167,5 +176,6 @@
   </main>
 
   <script src="app.js?v=20261114-originals"></script>
+  <script src="bulletin-sheet.js?v=20261206"></script>
 </body>
 </html>

@@ -238,5 +238,6 @@
   }
   // The in-page editor (bulletin-editor.js, reviewers only) re-renders through this.
   window.EkodiBulletinData = { date, render, load, parseSongs, allowedImage: ALLOWED_IMAGE };
-  load().catch(() => { /* keep the prepared bulletin */ });
+  // 예배준비실 (mypage/bulletin-sheet.js) loads it itself, after the sheets are in place.
+  if (!(script && script.dataset.manual)) load().catch(() => { /* keep the prepared bulletin */ });
 })();

@@ -79,6 +79,11 @@ function syncWorship() {
   if (!lock.tryLock(5000)) return;
   try {
     var props = PropertiesService.getScriptProperties();
+    // Web edits first (예배준비실 → 주보 앞·뒤 편집): write them into the
+    // Google 주보, then read the 주보 back as usual below.
+    (rpc('church_worship_sync_pending', { p_key: SYNC_KEY }) || []).forEach(function (p) {
+      try { writeBack(props, p); } catch (e) { console.warn(p.service_date + ' 웹 수정 원본 반영 실패: ' + e); }
+    });
     var targets = rpc('church_worship_sync_sources', { p_key: SYNC_KEY }) || [];
     targets.forEach(function (t) {
       var id = docId(t.bulletin_url);
@@ -153,4 +158,20 @@ function publicPhoto(props, image, date) {
     props.setProperty(key, fileId);
   }
   return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1600';
+}
+
+// Write one week's web edit into the Google 주보 (EkodiWriteBack, write-back.js).
+function writeBack(props, p) {
+  var id = docId(p.bulletin_url);
+  if (!id) return;
+  var options = {};
+  var web = String(p.photo_url || '');
+  if (/^https:\/\/renzehysxirjilvdxacv\.supabase\.co\/storage\/v1\/object\/public\/church-bulletin\//.test(web) && props.getProperty('webphoto:' + p.service_date) !== web) {
+    options.newPhotoBlob = UrlFetchApp.fetch(web).getBlob();
+  }
+  var doc = DocumentApp.openById(id);
+  EkodiWriteBack.apply(doc, { bulletin: p.bulletin || {}, songs: p.songs || '' }, options);
+  doc.saveAndClose();
+  if (options.newPhotoBlob) props.setProperty('webphoto:' + p.service_date, web);
+  rpc('church_worship_sync_ack', { p_key: SYNC_KEY, p_date: p.service_date, p_at: p.pending_at });
 }
