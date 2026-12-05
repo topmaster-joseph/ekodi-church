@@ -54,10 +54,11 @@ test('shared header, main content and footer honor 1120px measure and responsive
  assert.match(css,/@media\(max-width:1023px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
 });
-test('my page exposes six instant tabs and nested safe attendance categories',async()=>{
+test('my page exposes six member tabs (plus a manager-only 예배준비실) and nested safe attendance categories',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','community','live','giving','attendance']);
+ assert.deepEqual(tabs,['worship','devotion','community','live','giving','attendance','prep']);
+ assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
  for(const id of ['service','onsite','summary'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);

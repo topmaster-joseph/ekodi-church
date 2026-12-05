@@ -46,9 +46,11 @@
         <button type="button" id="tab-live" role="tab" data-member-tab="live" aria-controls="panel-live" aria-selected="false" tabindex="-1"><small>LIVE</small><strong>실시간 연결</strong></button>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
         <button type="button" id="tab-attendance" role="tab" data-member-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><small>MY ATTENDANCE</small><strong>나의 출결</strong></button>
+        <button type="button" id="tab-prep" role="tab" data-member-tab="prep" aria-controls="panel-prep" aria-selected="false" tabindex="-1" hidden><small>WORSHIP ROOM</small><strong>예배준비실</strong></button>
       </div>
     </nav>
     <div class="member-panel-stack" id="memberPanelStack">
+    <section class="member-panel member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
     <section class="member-panel" id="panel-worship" role="tabpanel" aria-labelledby="tab-worship" tabindex="0">
       <div class="member-panel-heading"><h2>예배·방송</h2><p>모이는 예배에서 흩어지는 삶까지, 주일과 토요일의 말씀을 이어갑니다.</p></div>
       <div class="member-action-grid"><a class="member-action" href="/ekodichurch/#weekly-worship"><strong>주일모임 예배자료</strong><span>주보·말씀·PPT 및 예배 진행</span><b aria-hidden="true">→</b></a>
@@ -130,6 +132,7 @@
   <script src="./tabbed-home.js" defer></script>
   <script src="./membership.js" defer></script>
   <script src="./presence-admin-link.js" defer></script>
+  <script src="./prep-tab.js?v=20261129" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
   <script src="/ekodichurch/church-member-navigation.js" defer></script>
 </body>

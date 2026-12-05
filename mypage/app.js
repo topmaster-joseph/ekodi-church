@@ -76,6 +76,8 @@ async function ensureAuth(){
     activeSession=await currentSession();
     if(!activeSession){location.replace(loginUrl());return false}
     sessionStorage.setItem('ekodi-auth-token',activeSession.access_token);
+    // 예배준비실 now lives inside 마이페이지; the old address forwards after login.
+    if(location.pathname.startsWith('/ekodichurch/mypage')&&!new URLSearchParams(location.search).has('standalone')){location.replace('/ekodichurch/my/?tab=prep');return false}
     let access;
     try{access=await rest('rpc/current_site_access',{method:'POST',body:{p_site_key:'church'}})}
     catch(error){
