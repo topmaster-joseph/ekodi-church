@@ -67,5 +67,5 @@ test('verified Google originals preserve existing file IDs and publishing stage'
   assert.equal(old.sources.slides.title,'261108에코디PPT');
   assert.ok(old.sources.sermon.fileId,'unavailable 11/08 source preserved for manual verification, not overwritten');
   assert.match(js,/원본 수정은 Google Drive에 바로 저장되지만|원본 연결 저장 실패/);
-  assert.match(html,/자동 게시되지 않습니다/);
+  assert.match(html,/1분 안에 웹 주보·설교 화면/);
 });
