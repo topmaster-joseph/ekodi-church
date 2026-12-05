@@ -96,3 +96,70 @@ grant execute on function public.church_worship_sync_bulletin(text, date, jsonb,
 ```
 
 The key row (`label = 'joseph@ekodi.kr apps script'`) is inserted separately; only its SHA-256 is stored.
+
+## Sermon sync (2026-12-05)
+
+```sql
+alter table public.church_worship_materials add column if not exists sermon jsonb;
+
+-- New name instead of changing church_worship_sync_targets (kept for older scripts).
+create or replace function public.church_worship_sync_sources(p_key text)
+returns table (service_date date, bulletin_url text, sermon_url text)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.church_worship_sync_key_ok(p_key) then
+    raise exception 'invalid sync key' using errcode = '42501';
+  end if;
+  return query
+    select s.service_date, s.bulletin_url, s.sermon_url from public.church_worship_sources s
+    where s.service_type = 'sunday' and (s.bulletin_url is not null or s.sermon_url is not null)
+      and s.service_date between current_date - 7 and current_date + 21
+    order by s.service_date;
+end $$;
+revoke all on function public.church_worship_sync_sources(text) from public;
+grant execute on function public.church_worship_sync_sources(text) to anon, authenticated;
+
+create or replace function public.church_worship_sync_sermon(
+  p_key text, p_date date, p_sermon jsonb, p_source_updated timestamptz)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_pending constant text := '(확인\s*필요|^\s*[□■☐☑✓✔])';
+  v_private constant text := '^(예배\s*전\s*확인|이번\s*주\s*매일묵상|봉사\s*예정)';
+  v_sections jsonb := '[]'::jsonb; v_meta jsonb; v_sec jsonb; v_paras jsonb;
+begin
+  if not public.church_worship_sync_key_ok(p_key) then
+    raise exception 'invalid sync key' using errcode = '42501';
+  end if;
+  if p_date is null or p_sermon is null or jsonb_typeof(p_sermon) <> 'object'
+     or jsonb_typeof(p_sermon -> 'sections') <> 'array' or length(p_sermon::text) > 120000 then
+    raise exception 'invalid sermon payload' using errcode = '22023';
+  end if;
+  for v_sec in select * from jsonb_array_elements(p_sermon -> 'sections') loop
+    continue when jsonb_typeof(v_sec -> 'title') <> 'string' or jsonb_typeof(v_sec -> 'paras') <> 'array';
+    continue when (v_sec ->> 'title') ~ v_private or (v_sec ->> 'title') ~ v_pending;
+    select coalesce(jsonb_agg(to_jsonb(left(x, 4000))), '[]'::jsonb) into v_paras
+      from jsonb_array_elements_text(v_sec -> 'paras') as x
+     where btrim(x) <> '' and x !~ v_pending;
+    continue when jsonb_array_length(v_paras) = 0;
+    v_sections := v_sections || jsonb_build_array(jsonb_build_object('title', left(v_sec ->> 'title', 200), 'paras', v_paras));
+  end loop;
+  select coalesce(jsonb_agg(to_jsonb(left(x, 400))), '[]'::jsonb) into v_meta
+    from jsonb_array_elements_text(case when jsonb_typeof(p_sermon -> 'meta') = 'array' then p_sermon -> 'meta' else '[]'::jsonb end) as x
+   where btrim(x) <> '' and x !~ v_pending;
+  update public.church_worship_materials m
+     set sermon = jsonb_build_object(
+           'sub', case when jsonb_typeof(p_sermon -> 'sub') = 'string' and (p_sermon ->> 'sub') !~ v_pending then left(p_sermon ->> 'sub', 200) else '' end,
+           'meta', v_meta, 'sections', v_sections,
+           '_sync', jsonb_build_object('at', now(), 'source_updated', p_source_updated)),
+         updated_at = now()
+   where m.service_type = 'sunday' and m.service_date = p_date;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'no_row'); end if;
+  update public.church_worship_sync_keys set last_used_at = now()
+   where key_hash = encode(extensions.digest(p_key, 'sha256'), 'hex');
+  return jsonb_build_object('ok', true, 'sections', jsonb_array_length(v_sections));
+end $$;
+revoke all on function public.church_worship_sync_sermon(text, date, jsonb, timestamptz) from public;
+grant execute on function public.church_worship_sync_sermon(text, date, jsonb, timestamptz) to anon, authenticated;
+```
+
+Also applied: announce lines and song lines containing "확인필요" are dropped by `church_worship_sync_bulletin`.

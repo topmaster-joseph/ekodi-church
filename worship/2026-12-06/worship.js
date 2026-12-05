@@ -314,6 +314,7 @@
   });
   const validTitleLanguage=value=>Object.hasOwn(SERMON_TITLES,value)?value:'ko';
   let sermonLanguage='ko';
+  let sermonTitleOverride='';
 
   const storageKey='ekodi:church:worship:2026-12-06:slide';
   let slideIndex=0;
@@ -335,7 +336,9 @@
 
   function render(){
     const data=slides[slideIndex];
-    const displayedTitle=data.sermonTitle?SERMON_TITLES[sermonLanguage]:data.title;
+    // A sermon title changed in the Google 주보 original replaces every
+    // language: the prepared translations would no longer match it.
+    const displayedTitle=data.sermonTitle?(sermonTitleOverride||SERMON_TITLES[sermonLanguage]):data.title;
     titleEl.textContent=displayedTitle;
     kickerEl.textContent=data.kicker;
     if(sermonLangNav){
@@ -433,6 +436,17 @@
     if(fn){event.preventDefault();fn();}
   });
   render();
+  // Synced Google originals (worship/bulletin-data.js) patch song titles,
+  // scripture and the sermon title on these slides, then redraw.
+  window.EkodiWorshipSlides={
+    slides,
+    refresh:()=>render(),
+    setSermonTitle:title=>{
+      const clean=String(title||'').trim();
+      sermonTitleOverride=clean&&clean.replace(/\s+/g,' ')!==SERMON_TITLES.ko.replace(/\s+/g,' ')?clean:'';
+      render();
+    }
+  };
 
   // Bulletin sheets keep the A4-landscape layout and scale proportionally so a
   // whole page always fits one screen (window resize and browser zoom alike).
