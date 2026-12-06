@@ -220,20 +220,85 @@ $('originalLinkManage')?.addEventListener('click',async()=>{
   }catch(error){$('originalStatus').textContent='원본 연결 저장 실패: '+String(error?.message||'확인 필요')}
 });
 
+// EKODI 공통본문 레지스트리: 승인된 날짜는 본문을 자동으로 채우고 잠급니다(관리자 화면과 같은 규칙).
+async function commonScripture(date){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return {};
+  try{
+    const r=await fetch('/api/public/scripture/common?date='+encodeURIComponent(date),{cache:'no-store'});
+    if(r.status===404)return {};
+    if(!r.ok)return {error:'공통본문 레지스트리를 확인할 수 없어 저장하지 않았습니다.'};
+    const c=await r.json();
+    return c.found&&c.status==='approved'&&c.passage?{passage:c.passage}:{};
+  }catch{return {error:'공통본문 레지스트리를 확인할 수 없어 저장하지 않았습니다.'}}
+}
+async function applyCommonScripture(){
+  const field=$('scripture');if(!field)return;
+  if(service!=='sunday'){field.readOnly=false;return}
+  const common=await commonScripture($('serviceDate').value);
+  field.readOnly=Boolean(common.passage);
+  if(common.passage){field.value=common.passage;render()}
+  const note=$('commonNote');if(note)note.textContent=common.passage?'EKODI 공통본문 레지스트리: '+common.passage:(common.error||'');
+}
+// 에코디AI 한 문장 준비: 예전 관리자 화면의 '날짜 분석 · 초안 준비'를 예배준비실로 옮겼습니다.
+function worshipDateFromCommand(command){
+  const source=String(command||'').normalize('NFKC').trim();
+  if(source.length<8||source.length>1600||!/주일|예배/.test(source))throw new Error('주일모임 예배 명령을 입력해 주세요.');
+  const m=source.match(/(20\d{2})[-.년\/ ]+(\d{1,2})[-.월\/ ]+(\d{1,2})/)||source.match(/(\d{1,2})월\s*(\d{1,2})일/);
+  let date='';
+  if(m?.length===4)date=m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
+  else if(m?.length===3)date=new Date(Date.now()+9*3600e3).toISOString().slice(0,4)+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');
+  else throw new Error('예배 날짜를 입력해 주세요. 예: 2026년 12월 13일 주일모임 예배 및 유튜브 셋팅');
+  const check=new Date(date+'T00:00:00Z');
+  if(!Number.isFinite(check.getTime())||check.toISOString().slice(0,10)!==date||check.getUTCDay()!==0)throw new Error('주일(일요일) 날짜만 자동 준비할 수 있습니다.');
+  return {date,youtube:/유튜브|youtube|방송/i.test(source)};
+}
+async function openServiceDate(date){
+  document.querySelectorAll('.service-tab').forEach(b=>b.classList.toggle('active',b.dataset.service==='sunday'));service='sunday';
+  $('serviceDate').value=date;render();
+  await loadRemote();await applyCommonScripture();await loadBulletinEditor();
+  const btn=document.querySelector('.panel-tabs [data-panel="panelService"]');
+  if(btn&&btn.getAttribute('aria-expanded')!=='true')btn.click();
+  $('panelService')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function runAiCommand(event){
+  event.preventDefault();
+  const status=$('aiCommandStatus'),links=$('aiCommandLinks');if(!status||!links)return;
+  links.replaceChildren();
+  try{
+    const request=worshipDateFromCommand($('aiCommandText').value);
+    status.textContent=request.date+' · 승인된 공통본문과 기존 자료 확인 중';
+    await openServiceDate(request.date);
+    const path='/ekodichurch/worship/'+request.date+'/';
+    let packet=null;
+    try{const r=await fetch(path+'materials.json',{cache:'no-store'});if(r.ok){const b=await r.json();if(b.date===request.date)packet=b}}catch{}
+    if(packet&&!$('title').value){$('title').value=packet.title||'';$('preacher').value=packet.preacher||'정찬균 목사';render()}
+    const add=(label,href)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a)};
+    if(packet){add('주보 확인',path);add('PPT 16:9',path+'?view=stage');add('방송 진행자',path+'?view=operator')}
+    if(request.youtube)add('교회 YouTube Studio','https://studio.youtube.com/');
+    status.textContent=request.date+' · '+($('scripture').value?'공통본문 확인':'공통본문 미승인(초안만 가능)')+' · '+(packet?'기존 주보·발표자료 연결':'자료 파일 생성 대기')+' · '+(request.youtube?'YouTube 예약은 직접 확인 필요':'YouTube 명령 없음')+' · 공개는 아래 최종 검토에서 승인하세요.';
+  }catch(error){status.textContent='자동 준비 중단: '+error.message}
+}
+document.addEventListener('click',event=>{const b=event.target.closest('[data-load-date]');if(b)void openServiceDate(b.dataset.loadDate)});
+document.addEventListener('submit',event=>{if(event.target?.id==='aiCommand')void runAiCommand(event)});
 async function loadReviews(){
   const card=$('reviewCard'),list=$('reviewList');
   if(!card||!accessReady||!sb.ready)return;
   card.hidden=false;
   try{
-    const weekly=await fetch('../worship/weekly.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('목록 '+r.status);return r.json()});
-    const items=(weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2);
+    // 주일 목록: 공개 자료 목록(weekly.json)과 저장된 주일 기록을 합쳐 최근 8주를 한 곳에서 관리합니다.
+    // (예전 관리자 화면 '예배 · 말씀'의 일자별 목록이 여기로 합쳐졌습니다.)
+    const weekly=await fetch('../worship/weekly.json',{cache:'no-store'}).then(r=>r.ok?r.json():{services:[]}).catch(()=>({services:[]}));
+    let recent=[];try{recent=await rest(TABLE+'?select=service_date&service_type=eq.sunday&order=service_date.desc&limit=8')||[]}catch{}
+    const pages=Object.fromEntries((weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.page).map(v=>[v.date,v.page]));
+    const dates=[...new Set([...Object.keys(pages),...recent.map(r=>r.service_date)])].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort((a,b)=>b.localeCompare(a)).slice(0,8);
+    const items=dates.map(date=>({date,page:pages[date]||''}));
     const data=items.length?await rest(TABLE+'?select=service_date,title,is_published&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     // Google Drive originals (managers only; the table is closed to the public).
     let src={};try{const s=items.length?await rest('church_worship_sources?select=service_date,bulletin_url,sermon_url,slides_url&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];src=Object.fromEntries((s||[]).map(r=>[r.service_date,r]))}catch{}
     const google=u=>/^https:\/\/(docs|drive)\.google\.com\//.test(u||'')?u:'';
     const originals=d=>{const o=src[d]||{};const links=[['bulletin_url','원본 주보'],['sermon_url','설교원고'],['slides_url','예배 PPT']].map(([k,t])=>google(o[k])?`<a class="source" href="${esc(o[k])}" target="_blank" rel="noopener">${t} ↗</a>`:'').join('');return `<div class="review-sources"><span>구글 원본</span>${links||'<span>아직 연결 안 됨</span>'}<button type="button" class="source-edit" data-sources="${esc(d)}">${links?'링크 바꾸기':'링크 넣기'}</button></div>`};
-    list.innerHTML=items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}"><div><strong>${esc(v.date)} 주일모임</strong> <span class="review-badge ${pub?'public':''}">${pub?'공개됨':'검토 중 · 비공개'}</span><small>${esc(r.title||'제목 확인 중')}</small>${originals(v.date)}</div><div class="review-actions"><a href="${esc(v.page)}">검토 화면</a><a href="${esc(v.page)}?view=stage">PPT 16:9</a><a href="${esc(v.page)}sermon/">말씀나눔</a>${pub?'<button type="button" data-review="hide">비공개로 되돌리기</button>':'<button type="button" class="primary" data-review="publish">최종 검토 완료 · 공개</button>'}</div></div>`}).join('')||'<p>등록된 예배자료가 없습니다.</p>';
+    list.innerHTML=items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}"><div><strong>${esc(v.date)} 주일모임</strong> <span class="review-badge ${pub?'public':''}">${pub?'공개됨':'검토 중 · 비공개'}</span><small>${esc(r.title||'제목 확인 중')}</small>${originals(v.date)}</div><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">불러와 편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a><a href="${esc(v.page)}?view=stage">PPT 16:9</a><a href="${esc(v.page)}sermon/">말씀나눔</a>`:''}${pub?'<button type="button" data-review="hide">비공개로 되돌리기</button>':'<button type="button" class="primary" data-review="publish">최종 검토 완료 · 공개</button>'}</div></div>`}).join('')||'<p>등록된 예배자료가 없습니다.</p>';
   }catch(error){list.innerHTML=`<p>목록을 불러오지 못했습니다: ${esc(error.message)}</p>`}
 }
 document.addEventListener('click',async event=>{
@@ -390,6 +455,12 @@ async function persist(published=false){
   if(!accessReady||!sb.ready)throw new Error('login_required');
   const p=payload();
   if(!p.date)throw new Error('날짜를 입력해 주세요.');
+  if(p.service==='sunday'){
+    const common=await commonScripture(p.date);
+    if(common.error)throw new Error(common.error);
+    if(common.passage&&common.passage!==p.scripture)throw new Error('날짜별 승인 공통본문('+common.passage+')과 일치해야 저장할 수 있습니다.');
+    if(published&&(!p.scripture||!p.title))throw new Error('공통본문과 말씀 제목 확인 후 공개할 수 있습니다.');
+  }
   await rest(TABLE+'?on_conflict=service_type,service_date',{method:'POST',body:record(p,published),prefer:'resolution=merge-duplicates,return=minimal'});
   return p;
 }
@@ -401,7 +472,7 @@ function downloadPpt(){saveLocal();const p=payload();const blob=new Blob([pptHtm
 async function publishWebsite(){try{await persist(true);setStatus('webStatus','홈페이지 게시됨');return true}catch(error){alert(`게시 실패: ${error.message}`);return false}}
 function openLive(){saveLocal();const p=payload();const q=new URLSearchParams({mode:'studio',service:p.serviceName,date:p.date,title:p.title,scripture:p.scripture,preacher:p.preacher,notice:p.notice});setStatus('liveStatus','스튜디오 연결');window.open(`../live/?${q.toString()}`,'_blank')}
 
-document.querySelectorAll('.service-tab').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('.service-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');service=btn.dataset.service;loadLocal();await loadRemote();await loadBulletinEditor()}));
+document.querySelectorAll('.service-tab').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('.service-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');service=btn.dataset.service;loadLocal();await loadRemote();await applyCommonScripture();await loadBulletinEditor()}));
 ['serviceDate','scripture','title','preacher','songs','prayer','notice','meal'].forEach(id=>$(id).addEventListener('input',render));
 function snapDate(){
   const el=$('serviceDate');if(!el.value)return;
@@ -409,7 +480,7 @@ function snapDate(){
   const diff=(target-d.getDay()+7)%7;if(!diff)return;
   d.setDate(d.getDate()+diff);el.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(loadBulletinEditor)});
+$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(applyCommonScripture).then(loadBulletinEditor)});
 $('beSave')?.addEventListener('click',()=>void saveBulletin());
 // Compact console: each editor opens below its button, one at a time.
 document.querySelectorAll('.panel-tabs [data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
