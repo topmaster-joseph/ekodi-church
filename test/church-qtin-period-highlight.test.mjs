@@ -10,7 +10,7 @@ test('header order is 공지사항 first and QTIN stays last in the markup',()=>
     const html=read(page);
     const nav=html.match(/<nav (?:id="main-nav"|class="church-shell-nav")[^>]*>([\s\S]*?)<\/nav>/)[1];
     const labels=[...nav.matchAll(/<a[^>]*>([^<]*)<\/a>/g)].map(m=>m[1].trim());
-    assert.deepEqual(labels,['공지사항','매일묵상','예배·방송','주요일정','함께하기','큐티인 신청'],page);
+    assert.deepEqual(labels,['공지사항','매일묵상','예배·방송','주보','주요일정','함께하기','큐티인 신청'],page);
     assert.match(html,/<script src="\/ekodichurch\/church-qtin-period\.js"><\/script>/,page);
   }
   assert.match(read('script.js'),/label: '공지사항' },\n    \{ href: '\/ekodichurch\/devotion\/'/);

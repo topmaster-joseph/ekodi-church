@@ -29,6 +29,7 @@ add('메뉴 열기','မီနူးဖွင့်ရန်','Menu hpaw','Mở 
 add('주요 메뉴','အဓိက မီနူး','Main menu','Menu chính','Үндсэн цэс','Menu utama');
 add('예배안내','ဝတ်ပြုခြင်း','Nawku','Thờ phượng','Мөргөл','Ibadah');
 add('예배·방송','ဝတ်ပြုခြင်းနှင့် ထုတ်လွှင့်ခြင်း','Nawku hte live','Thờ phượng và phát sóng','Мөргөл ба шууд дамжуулалт','Ibadah dan siaran');
+add('주보','အသင်းတော်စာစောင်','Shiga laika','Bản tin','Мэдээлэл','Warta jemaat');
 add('주보·PPT','အသင်းတော်စာစောင်နှင့် ဆလိုက်များ','Shiga laika hte slide','Bản tin và trình chiếu','Мэдээлэл ба слайд','Buletin dan slide');
 add('온라인 방송','အွန်လိုင်း ထုတ်လွှင့်မှု','Online live','Phát trực tuyến','Шууд дамжуулалт','Siaran daring');
 add('교회소개','အသင်းတော် အကြောင်း','Htingnu lam','Giới thiệu Hội thánh','Сүмийн тухай','Tentang gereja');
