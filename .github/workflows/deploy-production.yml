@@ -134,6 +134,11 @@ jobs:
             echo 'Toss-specific dependency must not remain in the church giving surface.'
             exit 1
           fi
-          curl -L -fsS --connect-timeout 5 --max-time 20 -o /tmp/missionfund.html https://go.missionfund.org/fmd01
-          test -s /tmp/missionfund.html
+          # 외부(미션펀드) 후원 링크: 상대 사이트 인증서·장애는 경고로 남기고 릴리스를 막지 않는다
+          # (최고관리자 승인 2026-12-07 03:21 — go.missionfund.org 인증서 만료로 모든 교회 배포가 막힌 사례).
+          if curl -L -fsS --connect-timeout 5 --max-time 20 -o /tmp/missionfund.html https://go.missionfund.org/fmd01 && test -s /tmp/missionfund.html; then
+            echo 'MissionFund giving link reachable.'
+          else
+            echo '::warning title=MissionFund link::go.missionfund.org/fmd01 응답 실패(인증서 만료 등). 교회 후원 링크 상태를 확인하세요.'
+          fi
           echo 'Church release boundary verified. Production deployment is owned by the EKODI central release pipeline.'
