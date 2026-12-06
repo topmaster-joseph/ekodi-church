@@ -5,22 +5,23 @@ import vm from 'node:vm';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const pages=['index.html','devotion/index.html','notices/index.html','schedule/index.html','together/index.html','community/index.html','assembly/2026/index.html','my/index.html','my/giving/index.html','my/attendance/index.html','presence/index.html','live/index.html'];
 
-test('header order is 공지사항 first and QTIN stays the last, always visible link',()=>{
+test('header order is 공지사항 first and QTIN stays last in the markup',()=>{
   for(const page of pages){
     const html=read(page);
     const nav=html.match(/<nav (?:id="main-nav"|class="church-shell-nav")[^>]*>([\s\S]*?)<\/nav>/)[1];
     const labels=[...nav.matchAll(/<a[^>]*>([^<]*)<\/a>/g)].map(m=>m[1].trim());
     assert.deepEqual(labels,['공지사항','매일묵상','예배·방송','주요일정','함께하기','큐티인 신청'],page);
-    assert.match(html,/<script src="\/ekodichurch\/church-qtin-period\.js" defer><\/script>/,page);
+    assert.match(html,/<script src="\/ekodichurch\/church-qtin-period\.js"><\/script>/,page);
   }
   assert.match(read('script.js'),/label: '공지사항' },\n    \{ href: '\/ekodichurch\/devotion\/'/);
 });
 
-test('QTIN emphasis is scoped to the open application window only',()=>{
+test('QTIN menu is visible and emphasized only in the open application window',()=>{
   const css=read('church-site-shell.css');
+  assert.match(css,/html:not\(\[data-qtin-open\]\) header\.site-header #main-nav a\[href="\/qtin\/church"\],\nhtml:not\(\[data-qtin-open\]\) header\.church-shell-header \.church-shell-nav a\[href="\/qtin\/church"\]\{display:none!important\}/);
   assert.match(css,/html\[data-qtin-open\] header\.site-header #main-nav a\[href="\/qtin\/church"\]/);
   assert.match(css,/html\[data-qtin-open\] header\.church-shell-header \.church-shell-nav a\[href="\/qtin\/church"\]/);
-  assert.doesNotMatch(css.replace(/html\[data-qtin-open\][^{]*\{[^}]*\}/g,''),/a\[href="\/qtin\/church"\]/,'no unconditional QTIN emphasis');
+  assert.doesNotMatch(css.replace(/html(?::not\()?\[data-qtin-open\]\)?[^{]*\{[^}]*\}/g,''),/a\[href="\/qtin\/church"\]/,'no unconditional QTIN rule');
 });
 
 async function run({now,health,stored=null}){
