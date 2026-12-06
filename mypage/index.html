@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>에코디교회 예배준비실 · 원본 문서 편집</title>
   <meta name="description" content="에코디교회 예배준비실 · 예배 운영 콘솔에서 설교·주보·PPT Google 원본을 편집하고 예배자료를 관리합니다.">
-  <link rel="stylesheet" href="styles.css?v=20261114-originals">
+  <link rel="stylesheet" href="styles.css?v=20261207-single-editor">
 </head>
 <body>
   <header class="topbar">
@@ -48,8 +48,15 @@
       <p class="original-note">주보·설교 원고 원본을 고치면 1분 안에 웹 주보·설교 화면과 PPT 화면(찬양 제목·본문·설교 제목)에 자동 반영됩니다. 개인 건강 기도제목, "확인필요" 표시, 예배 전 확인 목록은 웹에 나가지 않습니다. 일반 공개는 아래 최종 검토·공개에서 승인할 때 시작됩니다.</p>
     </section>
 
+    <section class="card ai-command-card" id="aiCommandCard">
+      <h2>에코디AI · 한 문장 준비</h2>
+      <form id="aiCommand" class="ai-command"><label for="aiCommandText">예배 준비 명령</label><input id="aiCommandText" maxlength="1600" placeholder="2026년 12월 13일 주일모임 예배 및 유튜브 셋팅" required><button type="submit" class="primary">날짜 분석 · 초안 준비</button></form>
+      <p id="aiCommandStatus" role="status" aria-live="polite">날짜를 인식해 승인된 공통본문과 기존 주보·PPT 자료를 불러옵니다. 방송을 임의로 시작하지 않습니다.</p>
+      <div id="aiCommandLinks" class="review-actions"></div>
+    </section>
+
     <section class="card review-card" id="reviewCard" hidden>
-      <div class="preview-head"><h2>최종 검토 · 공개 <small>최근 2주</small></h2><span>공개 전까지 운영자에게만 보입니다</span></div>
+      <div class="preview-head"><h2>주일 목록 · 최종 검토 · 공개 <small>최근 8주</small></h2><span>공개 전까지 운영자에게만 보입니다</span></div>
       <div id="reviewList"><p>예배자료 목록을 불러오는 중입니다.</p></div>
     </section>
 
@@ -128,6 +135,7 @@
         </div>
         <label>날짜<input id="serviceDate" type="date"></label>
         <label>본문<input id="scripture" placeholder="예: 신명기 28:1-14"></label>
+        <small id="commonNote" class="common-note" role="status"></small>
         <label>제목<input id="title" placeholder="설교/말씀 제목"></label>
         <label>설교자<input id="preacher" value="정찬균 목사"></label>
         <label>찬양<textarea id="songs" rows="3" placeholder="경배찬양: 곡명, 곡명&#10;헌신찬양: 곡명&#10;결단찬양: 곡명"></textarea></label>
@@ -175,7 +183,7 @@
     </div>
   </main>
 
-  <script src="app.js?v=20261114-originals"></script>
+  <script src="app.js?v=20261207-single-editor"></script>
   <script src="bulletin-sheet.js?v=20261206"></script>
 </body>
 </html>
