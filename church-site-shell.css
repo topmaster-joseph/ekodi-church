@@ -138,8 +138,11 @@ footer.site-footer.church-footer .church-footer-bottom{
  footer.site-footer.church-footer .church-footer-bottom{display:grid;gap:6px}
 }
 
-/* 큐티인 신청: always listed, emphasized only during the monthly application
-   window (html[data-qtin-open] is set by church-qtin-period.js). */
+/* 큐티인 신청: shown (and emphasized) only during the monthly application
+   window. html[data-qtin-open] is set by church-qtin-period.js; outside the
+   window the link stays in the markup for the release gate but is hidden. */
+html:not([data-qtin-open]) header.site-header #main-nav a[href="/qtin/church"],
+html:not([data-qtin-open]) header.church-shell-header .church-shell-nav a[href="/qtin/church"]{display:none!important}
 html[data-qtin-open] header.site-header #main-nav a[href="/qtin/church"],
 html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/church"]{
   display:inline-flex;align-items:center;gap:6px;

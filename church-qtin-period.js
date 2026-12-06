@@ -1,5 +1,7 @@
-// EKODI Church: emphasize the "큐티인 신청" header menu only while the monthly
-// QTIN application window is open. The menu link itself is always shown.
+// EKODI Church: show (and emphasize) the "큐티인 신청" header menu only while
+// the monthly QTIN application window is open; it is hidden otherwise.
+// Loaded synchronously in <head> so the calendar state applies before first
+// paint (no flash of the menu outside the window).
 // Source of truth: the QTIN order service (/qtin/api/health → campaign.state),
 // which also respects the admin's manual force open/close. If the service
 // cannot be reached, fall back to the default window (15th–25th, KST).
