@@ -22,6 +22,7 @@ if (nav) {
     { href: '/ekodichurch/notices/', label: '공지사항' },
     { href: '/ekodichurch/devotion/', label: '매일묵상', className: 'nav-devotion' },
     { href: '/ekodichurch/#worship', label: '예배·방송' },
+    { href: '/ekodichurch/worship/', label: '주보' },
     { href: '/ekodichurch/schedule/', label: '주요일정' },
     { href: '/ekodichurch/#together', label: '함께하기', className: 'nav-together' },
     { href: '/qtin/church', label: '큐티인 신청' },

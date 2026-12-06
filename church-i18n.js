@@ -34,6 +34,7 @@ const TEXT={
 '주요 메뉴':{en:'Main menu','zh-CN':'主菜单',ja:'メインメニュー'},
 '예배안내':{en:'Worship','zh-CN':'礼拜指南',ja:'礼拝案内'},
 '예배·방송':{en:'Worship & Live','zh-CN':'礼拜与直播',ja:'礼拝・配信'},
+'주보':{en:'Bulletin','zh-CN':'周报',ja:'週報'},
 '주보·PPT':{en:'Bulletin & Slides','zh-CN':'周报与幻灯片',ja:'週報・スライド'},
 '온라인 방송':{en:'Online Broadcast','zh-CN':'线上直播',ja:'オンライン配信'},
 '교회소개':{en:'About','zh-CN':'教会介绍',ja:'教会案内'},
