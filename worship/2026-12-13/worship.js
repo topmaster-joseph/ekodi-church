@@ -5,7 +5,12 @@
   const view = allowedViews.has(query.get('view')) ? query.get('view') : 'bulletin';
   document.body.dataset.view = view;
   document.querySelectorAll('[data-mode-link]').forEach(link => {
-    if (link.dataset.modeLink === view) link.setAttribute('aria-current','page');
+    if (link.dataset.modeLink === view) {
+      link.setAttribute('aria-current','page');
+      // Preparation views live in the folded "예배 준비" group; keep it open when active.
+      const group = link.closest('.mode-nav-prep');
+      if (group) group.open = true;
+    }
   });
 
   // Public, fixed data derived from the 2026-12-13 worship preparation packet.

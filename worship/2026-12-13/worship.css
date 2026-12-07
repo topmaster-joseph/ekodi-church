@@ -18,3 +18,18 @@ body[data-view=stage] .presentation,body[data-view=vertical] .presentation{overf
 body[data-view=vertical] .sermon-title-languages{bottom:15%;left:6%;right:6%;gap:6px}
 body[data-view=vertical] .sermon-title-languages button{font-size:clamp(10px,2.5cqw,17px);min-height:clamp(30px,6cqw,44px);padding:.55em .7em}
 body[data-view=operator] .sermon-title-languages button{font-size:clamp(8px,1.6cqw,14px);min-height:clamp(24px,3.5cqw,34px);padding:.4em .6em}
+
+/* 2026-12-08 owner request: member tabs first, preparation tools grouped, print as a small action. */
+.mode-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mode-nav-main{display:flex;gap:8px;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mode-nav-main::-webkit-scrollbar{display:none}
+.mode-nav-main a{white-space:nowrap}
+.mode-nav-prep{position:relative}
+.mode-nav-prep>summary{list-style:none;cursor:pointer;padding:8px 14px;border:1px dashed var(--line);border-radius:999px;color:var(--muted);font-size:.92em;white-space:nowrap}
+.mode-nav-prep>summary::-webkit-details-marker{display:none}
+.mode-nav-prep>summary::after{content:" ▾"}
+.mode-nav-prep[open]>summary::after{content:" ▴"}
+.mode-nav-prep-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mode-nav .nav-print{margin-left:auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--forest);font-weight:700;white-space:nowrap;cursor:pointer}
+.mode-nav .nav-print:hover{background:var(--cream)}
+@media print{.mode-nav{display:none}}
