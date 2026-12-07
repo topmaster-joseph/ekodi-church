@@ -511,7 +511,18 @@ $('prepareAll').addEventListener('click',async()=>{saveLocal();setStatus('bullet
 function applySiteMode(){
   document.querySelectorAll('.service-tab').forEach(b=>{const own=b.dataset.service===SITE_SERVICE;b.hidden=!own;b.classList.toggle('active',own)});
   const tabs=document.querySelector('.service-tabs');
-  if(tabs&&!document.getElementById('otherRoomLink')){const a=document.createElement('a');a.id='otherRoomLink';a.className='other-room-link';a.href=SITE_INFO.other.href;a.textContent=SITE_INFO.other.label;tabs.after(a)}
+  // 두 준비실을 서로 오가는 바로가기: 화면 맨 위(에코디AI 카드 앞)에 항상 보이게 둡니다.
+  const anchor=document.getElementById('aiCommandCard');
+  if(anchor&&!document.getElementById('prepRoomSwitch')){
+    const nav=document.createElement('nav');nav.id='prepRoomSwitch';nav.className='prep-room-switch';nav.setAttribute('aria-label','준비실 바로가기');
+    [['church','에코디교회 예배준비실','주일모임','/ekodichurch/my/?tab=prep'],['mission','에코디선교회 모임준비실','토요모임','/ekodimission/prep/']].forEach(([key,label,meeting,href])=>{
+      const a=document.createElement('a');a.href=href;a.dataset.room=key;
+      a.innerHTML='<strong></strong><small></small>';a.querySelector('strong').textContent=label;a.querySelector('small').textContent=meeting;
+      if(key===SITE){a.className='current';a.setAttribute('aria-current','page')}
+      nav.append(a);
+    });
+    anchor.before(nav);
+  }
   if(SITE==='church')return;
   document.title=SITE_INFO.org+' '+SITE_INFO.room+' · 토요모임 순서지·PPT';
   const top=document.querySelector('.topbar');

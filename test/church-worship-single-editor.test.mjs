@@ -48,3 +48,12 @@ test('mission AI command accepts Saturdays only',()=>{
   assert.equal(fn('2026년 12월 12일 토요모임 준비').date,'2026-12-12');
   assert.throws(()=>fn('2026년 12월 13일 토요모임 준비'),/토요일/);
 });
+
+test('both 준비실 link to each other at the top of the console',()=>{
+  const app=read('mypage/app.js');
+  assert.match(app,/id='prepRoomSwitch'|nav\.id='prepRoomSwitch'/);
+  assert.match(app,/'\/ekodichurch\/my\/\?tab=prep'/);
+  assert.match(app,/'\/ekodimission\/prep\/'/);
+  assert.match(app,/anchor\.before\(nav\)/);
+  assert.match(app,/aria-current','page'/);
+});
