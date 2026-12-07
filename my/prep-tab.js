@@ -48,7 +48,7 @@
     panel.innerHTML = '<p class="prep-loading">예배준비실을 불러오는 중입니다…</p>';
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/ekodichurch/mypage/styles.css?v=20261207-room-switch';
+    link.href = '/ekodichurch/mypage/styles.css?v=20261208-mission-tabs';
     link.addEventListener('load', () => { try { scope(link.sheet.cssRules); } catch { /* keep unscoped */ } });
     const html = await fetch('/ekodichurch/mypage/', { cache: 'no-store' }).then(r => r.text());
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -60,7 +60,7 @@
     document.head.append(link);
     panel.replaceChildren(wrap);
     const app = document.createElement('script');
-    app.src = '/ekodichurch/mypage/app.js?v=20261207-room-switch';
+    app.src = '/ekodichurch/mypage/app.js?v=20261208-mission-tabs';
     document.body.append(app);
     const sheet = document.createElement('script');
     sheet.src = '/ekodichurch/mypage/bulletin-sheet.js?v=20261206';
