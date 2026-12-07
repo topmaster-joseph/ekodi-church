@@ -28,7 +28,7 @@ test('community board: server decides the tier, official categories stay off, ow
   }
   const html = read('community/index.html');
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
-  for (const src of [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1])) assert.ok(src.startsWith('/ekodichurch/'), src);
+  for (const src of [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1])) assert.ok(src.startsWith('/ekodichurch/') || src === '/points-presence-boot.js', src); // same-origin EKODI points boot (#6739)
 });
 
 test('my page shows the tier, the registration request, and minister approvals', () => {
