@@ -169,9 +169,8 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
 #panel-prep .prep-wrap .photo-current p{margin:0;font-size:13px;line-height:1.6;color:#4d574d}
 @media(max-width:700px){
  #panel-prep .prep-wrap .review-row{display:block}
- #panel-prep .prep-wrap .review-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}
- #panel-prep .prep-wrap .review-actions a,#panel-prep .prep-wrap .review-actions button{text-align:center}
- #panel-prep .prep-wrap .review-actions button{grid-column:1/-1}
+ #panel-prep .prep-wrap .review-actions{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px}
+ #panel-prep .prep-wrap .review-actions a,#panel-prep .prep-wrap .review-actions button{flex:1 1 0;min-width:0;text-align:center;padding:8px 6px;font-size:13px;min-height:0;white-space:nowrap}
  #panel-prep .prep-wrap .photo-current{grid-template-columns:1fr}
 }
 /* Footer: the same centre width as the header on My Page */
