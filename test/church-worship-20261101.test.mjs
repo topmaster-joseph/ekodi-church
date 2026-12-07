@@ -117,7 +117,8 @@ test('Photo editor decodes with createImageBitmap (blob: images are blocked by C
 test('My Page console: one Sunday list (last 8 weeks), editors open from buttons',()=>{
   const my=readFileSync(new URL('../mypage/app.js',import.meta.url),'utf8');
   const page=readFileSync(new URL('../mypage/index.html',import.meta.url),'utf8');
-  assert.match(my,/\.slice\(0,8\);/);
+  assert.match(my,/function meetingWeeks\(\)/);
+  assert.match(my,/\[-7,0,7\]/);
   for(const id of ['panelBulletin','panelService','panelOutputs'])assert.match(page,new RegExp(`data-panel="${id}"`),id);
   assert.match(page,/<details class="group" open><summary>사진<\/summary>/);
 });
