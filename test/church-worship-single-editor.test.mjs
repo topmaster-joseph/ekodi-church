@@ -57,3 +57,12 @@ test('both 준비실 link to each other at the top of the console',()=>{
   assert.match(app,/anchor\.before\(nav\)/);
   assert.match(app,/aria-current','page'/);
 });
+
+test('mission room says 순서지, hides Sunday bulletin tabs, and tabs scroll their content into view',()=>{
+  const app=read('mypage/app.js'),css=read('mypage/styles.css');
+  assert.match(app,/const DOC_NAME=SITE==='mission'\?'순서지':'주보'/);
+  assert.match(app,/\['panelSheet','panelBulletin'\]\.forEach/);
+  assert.match(app,/replaceAll\('주보','순서지'\)/);
+  assert.match(app,/closest\('\.panel-tabs'\)\?\.scrollIntoView/);
+  assert.match(css,/@media\(max-width:640px\)\{\.panel-tabs\{display:grid;grid-template-columns:1fr 1fr/);
+});

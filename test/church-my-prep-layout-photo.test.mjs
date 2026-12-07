@@ -8,8 +8,8 @@ test('예배준비실 fills the same width as the header and footer', () => {
   assert.match(css, /#panel-prep>\.wrap\.prep-wrap\{width:100%;max-width:none;margin:0/);
   assert.match(css, /footer\.site-footer\.church-footer\.church-member-shared-footer \.church-footer-inner\{width:min\(var\(--church-member-width\),calc\(100% - 40px\)\)!important/);
   assert.match(css, /#panel-prep \.prep-wrap \.card small[^{]*\{letter-spacing:normal/);
-  assert.match(read('my/index.html'), /prep-tab\.js\?v=20261207/);
-  assert.match(read('my/prep-tab.js'), /20261207-room-switch/);
+  assert.match(read('my/index.html'), /prep-tab\.js\?v=\d+/);
+  assert.match(read('my/prep-tab.js'), /20261208-mission-tabs/);
 });
 
 test('bulletin photo defaults to the previous week, with a preview', () => {

@@ -14,6 +14,7 @@ const SITE_INFO=SITE==='mission'
   ?{org:'에코디선교회',room:'모임준비실',meeting:'토요모임',home:'/ekodimission/',self:'https://ekodi.kr/ekodimission/prep/',other:{label:'교회 주일모임은 에코디교회 예배준비실에서 →',href:'/ekodichurch/my/?tab=prep'}}
   :{org:'에코디교회',room:'예배준비실',meeting:'주일모임',home:'/ekodichurch/',self:'https://ekodi.kr/ekodichurch/mypage/',other:{label:'토요모임은 에코디선교회 모임준비실에서 →',href:'/ekodimission/prep/'}};
 service=SITE_SERVICE;
+const DOC_NAME=SITE==='mission'?'순서지':'주보';
 const defaultTimes={sunday:'일요일 오전 11시',saturday:'토요일 오전 11시'};
 
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
@@ -285,7 +286,7 @@ async function runAiCommand(event){
     const add=(label,href)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a)};
     if(packet){add('주보 확인',path);add('PPT 16:9',path+'?view=stage');add('방송 진행자',path+'?view=operator')}
     if(request.youtube)add('교회 YouTube Studio','https://studio.youtube.com/');
-    status.textContent=request.date+' · '+($('scripture').value?'공통본문 확인':'공통본문 미승인(초안만 가능)')+' · '+(packet?'기존 주보·발표자료 연결':'자료 파일 생성 대기')+' · '+(request.youtube?'YouTube 예약은 직접 확인 필요':'YouTube 명령 없음')+' · 공개는 아래 최종 검토에서 승인하세요.';
+    status.textContent=request.date+' · '+($('scripture').value?'공통본문 확인':'공통본문 미승인(초안만 가능)')+' · '+(packet?'기존 '+DOC_NAME+'·발표자료 연결':'자료 파일 생성 대기')+' · '+(request.youtube?'YouTube 예약은 직접 확인 필요':'YouTube 명령 없음')+' · 공개는 아래 최종 검토에서 승인하세요.';
   }catch(error){status.textContent='자동 준비 중단: '+error.message}
 }
 document.addEventListener('click',event=>{const b=event.target.closest('[data-load-date]');if(b)void openServiceDate(b.dataset.loadDate)});
@@ -496,7 +497,9 @@ $('beSave')?.addEventListener('click',()=>void saveBulletin());
 document.querySelectorAll('.panel-tabs [data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
   const open=btn.getAttribute('aria-expanded')!=='true';
   document.querySelectorAll('.panel-tabs [data-panel]').forEach(b=>{b.setAttribute('aria-expanded','false');$(b.dataset.panel).hidden=true});
-  if(open){btn.setAttribute('aria-expanded','true');$(btn.dataset.panel).hidden=false}
+  if(open){btn.setAttribute('aria-expanded','true');$(btn.dataset.panel).hidden=false;
+    // 탭을 누르면 탭줄을 화면 맨 위로 올려, 열린 내용이 탭 바로 아래에서 한눈에 보이게 합니다.
+    requestAnimationFrame(()=>btn.closest('.panel-tabs')?.scrollIntoView({behavior:'smooth',block:'start'}))}
 }));
 $('bePhoto')?.addEventListener('change',e=>void openEditor(e.target.files?.[0]));
 document.querySelectorAll('#bePhotoEdit [data-rot]').forEach(b=>b.addEventListener('click',()=>{edit.rot=(edit.rot+Number(b.dataset.rot)+360)%360;previewEdit()}));
@@ -524,6 +527,12 @@ function applySiteMode(){
     anchor.before(nav);
   }
   if(SITE==='church')return;
+  // 선교회 토요모임은 '주보'가 아니라 '순서지'입니다. 주일 전용 주보 편집 탭은 숨깁니다.
+  ['panelSheet','panelBulletin'].forEach(id=>{const b=document.querySelector('.panel-tabs [data-panel="'+id+'"]');if(b)b.hidden=true;const panel=$(id);if(panel)panel.hidden=true});
+  const root=document.querySelector('main')||document.body;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);
+  texts.forEach(node=>{if(node.nodeValue.includes('주보'))node.nodeValue=node.nodeValue.replaceAll('주보','순서지')});
+  document.querySelectorAll('[placeholder*="주보"],[aria-label*="주보"],[title*="주보"]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,v.replaceAll('주보','순서지'))}));
   document.title=SITE_INFO.org+' '+SITE_INFO.room+' · 토요모임 순서지·PPT';
   const top=document.querySelector('.topbar');
   if(top){const st=top.querySelector('strong'),sp=top.querySelector('span'),home=top.querySelector('a');if(st)st.textContent=SITE_INFO.org;if(sp)sp.textContent=SITE_INFO.room;if(home){home.href=SITE_INFO.home;home.textContent='선교회 홈페이지'}}
