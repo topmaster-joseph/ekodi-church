@@ -20,8 +20,31 @@ test('예배준비실 is the single Sunday editor: list, AI command and common-s
 test('AI command date parser accepts Sundays only',()=>{
   const src=read('mypage/app.js');
   const body=src.slice(src.indexOf('function worshipDateFromCommand'),src.indexOf('async function openServiceDate'));
-  const fn=new Function(body+';return worshipDateFromCommand;')();
+  const fn=new Function('SITE_SERVICE','SITE_INFO',body+';return worshipDateFromCommand;')('sunday',{meeting:'주일모임'});
   assert.deepEqual(fn('2026년 12월 13일 주일모임 예배 및 유튜브 셋팅'),{date:'2026-12-13',youtube:true});
   assert.throws(()=>fn('2026년 12월 12일 주일모임 예배'),/일요일/);
   assert.throws(()=>fn('안녕하세요 반갑습니다'),/명령/);
+});
+
+test('에코디선교회 모임준비실: same console, path picks mission site and Saturday only',()=>{
+  const app=read('mypage/app.js'),page=read('mypage/index.html');
+  assert.match(app,/const SITE=\/\^\\\/\(\?:ekodimission\|mission\)\\\/\/i\.test\(location\.pathname\)/);
+  assert.match(app,/SITE==='mission'\?'saturday':'sunday'/);
+  assert.match(app,/\{p_site_key:SITE\}/);
+  assert.match(app,/auth\/\?site=\$\{SITE\}/);
+  assert.match(app,/https:\/\/ekodi\.kr\/ekodimission\/prep\//);
+  assert.match(app,/에코디선교회/);
+  assert.match(app,/function applySiteMode/);
+  assert.doesNotMatch(app,/service_type=eq\.sunday&order=/,'list follows the site meeting');
+  // assets load by absolute path so the console also works at /ekodimission/prep/
+  assert.match(page,/src="\/ekodichurch\/mypage\/app\.js\?v=/);
+  assert.match(page,/href="\/ekodichurch\/mypage\/styles\.css\?v=/);
+});
+
+test('mission AI command accepts Saturdays only',()=>{
+  const src=read('mypage/app.js');
+  const body=src.slice(src.indexOf('function worshipDateFromCommand'),src.indexOf('async function openServiceDate'));
+  const fn=new Function('SITE_SERVICE','SITE_INFO',body+';return worshipDateFromCommand;')('saturday',{meeting:'토요모임'});
+  assert.equal(fn('2026년 12월 12일 토요모임 준비').date,'2026-12-12');
+  assert.throws(()=>fn('2026년 12월 13일 토요모임 준비'),/토요일/);
 });

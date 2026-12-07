@@ -16,7 +16,7 @@ test('worship preparation room renders three Google-native edit cards only after
   assert.match(html,/id="originalStatus"/);
   assert.match(js,/status!=='active'\|\|role!=='tenant_admin'/);
   assert.match(js,/await initOriginalWorkbench\(\)/);
-  assert.match(js,/if\(!box\|\|!accessReady\|\|!sb.ready\)return/);
+  assert.match(js,/if\(!box\|\|!accessReady\|\|!sb.ready(\|\|SITE!=='church')?\)return/);
   assert.match(js,/church_worship_sources\?select=service_date,bulletin_url,sermon_url,slides_url/);
   assert.match(js,/if\(!accessReady\|\|!sb.ready\|\|pick.value!==date\)return/);
   assert.doesNotMatch(html,/1OMawt9zy1tM7S9JLlK|17MulbaPg33AKFFi|1EMoG2Q0zJW/,'Google IDs are fetched from private RLS data');
