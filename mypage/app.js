@@ -5,6 +5,15 @@ let service='sunday';
 let activeSession=null;
 let accessReady=false;
 const names={sunday:'주일모임',saturday:'토요모임'};
+// 한 화면, 두 소속(2026-12-07): 경로가 사이트를 정합니다.
+// 교회 예배준비실은 주일모임만, 에코디선교회 모임준비실(/ekodimission/prep/)은 토요모임만 다룹니다.
+// 저장 권한은 데이터베이스 규칙(church=주일, mission=토요)이 그대로 지킵니다.
+const SITE=/^\/(?:ekodimission|mission)\//i.test(location.pathname)?'mission':'church';
+const SITE_SERVICE=SITE==='mission'?'saturday':'sunday';
+const SITE_INFO=SITE==='mission'
+  ?{org:'에코디선교회',room:'모임준비실',meeting:'토요모임',home:'/ekodimission/',self:'https://ekodi.kr/ekodimission/prep/',other:{label:'교회 주일모임은 에코디교회 예배준비실에서 →',href:'/ekodichurch/my/?tab=prep'}}
+  :{org:'에코디교회',room:'예배준비실',meeting:'주일모임',home:'/ekodichurch/',self:'https://ekodi.kr/ekodichurch/mypage/',other:{label:'토요모임은 에코디선교회 모임준비실에서 →',href:'/ekodimission/prep/'}};
+service=SITE_SERVICE;
 const defaultTimes={sunday:'일요일 오전 11시',saturday:'토요일 오전 11시'};
 
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
@@ -20,7 +29,7 @@ function saveLocal(){localStorage.setItem(`ekodi:church:worship:${service}`,JSON
 function fill(p){$('serviceDate').value=p.date||p.service_date||todayFor(service);snapDate();$('scripture').value=p.scripture||'';$('title').value=p.title||'';$('preacher').value=p.preacher||'정찬균 목사';$('songs').value=p.songs||'';$('prayer').value=p.prayer||'';$('notice').value=p.notice||'';$('meal').value=p.meal||'';render()}
 function loadLocal(){const raw=localStorage.getItem(`ekodi:church:worship:${service}`);if(raw){try{fill(JSON.parse(raw));return}catch{}}fill({date:todayFor(service),preacher:'정찬균 목사'})}
 function record(p,published=false){return{service_type:p.service,service_date:p.date,service_name:p.serviceName,service_time:p.time,scripture:p.scripture,title:p.title,preacher:p.preacher,songs:p.songs,prayer:p.prayer,notice:p.notice,meal:p.meal,is_published:published,created_by:activeSession?.user?.id||null,updated_at:new Date().toISOString()}}
-function loginUrl(){const target='https://ekodi.kr/ekodichurch/mypage/';return `https://ekodi.kr/auth/?site=church&return_to=${encodeURIComponent(target)}`}
+function loginUrl(){return `https://ekodi.kr/auth/?site=${SITE}&return_to=${encodeURIComponent(SITE_INFO.self)}`}
 // The site's Content-Security-Policy allows only same-origin scripts, so the
 // console talks to Supabase Auth/REST with fetch instead of a CDN client.
 const SESSION_KEY='sb-renzehysxirjilvdxacv-auth-token';
@@ -79,7 +88,7 @@ async function ensureAuth(){
     // 예배준비실 now lives inside 마이페이지; the old address forwards after login.
     if(location.pathname.startsWith('/ekodichurch/mypage')&&!new URLSearchParams(location.search).has('standalone')){location.replace('/ekodichurch/my/?tab=prep');return false}
     let access;
-    try{access=await rest('rpc/current_site_access',{method:'POST',body:{p_site_key:'church'}})}
+    try{access=await rest('rpc/current_site_access',{method:'POST',body:{p_site_key:SITE}})}
     catch(error){
       if(!sessionStorage.getItem('ekodi-church-mypage-relogin')){sessionStorage.setItem('ekodi-church-mypage-relogin','1');try{localStorage.removeItem(SESSION_KEY)}catch{}location.replace(loginUrl());return false}
       throw error;
@@ -87,7 +96,7 @@ async function ensureAuth(){
     sessionStorage.removeItem('ekodi-church-mypage-relogin');
     const status=String(access?.status||'');const role=String(access?.role||'');
     if(status!=='active'||role!=='tenant_admin'){
-      document.body.innerHTML='<main style="max-width:720px;margin:80px auto;padding:24px;font-family:sans-serif"><h1>예배 운영 권한이 필요합니다.</h1><p>에코디교회 운영관리자 권한이 확인된 계정만 이 화면을 사용할 수 있습니다.</p><p><a href="https://ekodi.kr/my/">My EKODI로 돌아가기</a></p></main>';
+      document.body.innerHTML='<main style="max-width:720px;margin:80px auto;padding:24px;font-family:sans-serif"><h1>'+SITE_INFO.room+' 권한이 필요합니다.</h1><p>'+SITE_INFO.org+' 운영관리자 권한이 확인된 계정만 이 화면을 사용할 수 있습니다.</p><p><a href="https://ekodi.kr/my/">My EKODI로 돌아가기</a></p></main>';
       return false;
     }
     sb.ready=true;accessReady=true;
@@ -172,9 +181,9 @@ async function loadOriginals(){
 }
 async function initOriginalWorkbench(){
   const box=$('originalWorkbench'),pick=$('originalDate');
-  if(!box||!accessReady||!sb.ready)return;
+  if(!box||!accessReady||!sb.ready||SITE!=='church')return;
   try{
-    const response=await fetch('../worship/weekly.json',{cache:'no-store'});
+    const response=await fetch('/ekodichurch/worship/weekly.json',{cache:'no-store'});
     if(!response.ok)throw new Error('weekly_index_unavailable');
     const index=await response.json();
     if(index?.schema!=='ekodi.church.worship.index.v1'||!Array.isArray(index.services))throw new Error('invalid_index');
@@ -242,18 +251,19 @@ async function applyCommonScripture(){
 // 에코디AI 한 문장 준비: 예전 관리자 화면의 '날짜 분석 · 초안 준비'를 예배준비실로 옮겼습니다.
 function worshipDateFromCommand(command){
   const source=String(command||'').normalize('NFKC').trim();
-  if(source.length<8||source.length>1600||!/주일|예배/.test(source))throw new Error('주일모임 예배 명령을 입력해 주세요.');
+  const wantDay=SITE_SERVICE==='saturday'?6:0;
+  if(source.length<8||source.length>1600||!(SITE_SERVICE==='saturday'?/토요|모임/:/주일|예배/).test(source))throw new Error(SITE_INFO.meeting+' 준비 명령을 입력해 주세요.');
   const m=source.match(/(20\d{2})[-.년\/ ]+(\d{1,2})[-.월\/ ]+(\d{1,2})/)||source.match(/(\d{1,2})월\s*(\d{1,2})일/);
   let date='';
   if(m?.length===4)date=m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
   else if(m?.length===3)date=new Date(Date.now()+9*3600e3).toISOString().slice(0,4)+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');
-  else throw new Error('예배 날짜를 입력해 주세요. 예: 2026년 12월 13일 주일모임 예배 및 유튜브 셋팅');
+  else throw new Error('모임 날짜를 입력해 주세요. 예: '+(SITE_SERVICE==='saturday'?'2026년 12월 12일 토요모임 준비':'2026년 12월 13일 주일모임 예배 및 유튜브 셋팅'));
   const check=new Date(date+'T00:00:00Z');
-  if(!Number.isFinite(check.getTime())||check.toISOString().slice(0,10)!==date||check.getUTCDay()!==0)throw new Error('주일(일요일) 날짜만 자동 준비할 수 있습니다.');
+  if(!Number.isFinite(check.getTime())||check.toISOString().slice(0,10)!==date||check.getUTCDay()!==wantDay)throw new Error(SITE_SERVICE==='saturday'?'토요일 날짜만 자동 준비할 수 있습니다.':'주일(일요일) 날짜만 자동 준비할 수 있습니다.');
   return {date,youtube:/유튜브|youtube|방송/i.test(source)};
 }
 async function openServiceDate(date){
-  document.querySelectorAll('.service-tab').forEach(b=>b.classList.toggle('active',b.dataset.service==='sunday'));service='sunday';
+  document.querySelectorAll('.service-tab').forEach(b=>b.classList.toggle('active',b.dataset.service===SITE_SERVICE));service=SITE_SERVICE;
   $('serviceDate').value=date;render();
   await loadRemote();await applyCommonScripture();await loadBulletinEditor();
   const btn=document.querySelector('.panel-tabs [data-panel="panelService"]');
@@ -287,18 +297,18 @@ async function loadReviews(){
   try{
     // 주일 목록: 공개 자료 목록(weekly.json)과 저장된 주일 기록을 합쳐 최근 8주를 한 곳에서 관리합니다.
     // (예전 관리자 화면 '예배 · 말씀'의 일자별 목록이 여기로 합쳐졌습니다.)
-    const weekly=await fetch('../worship/weekly.json',{cache:'no-store'}).then(r=>r.ok?r.json():{services:[]}).catch(()=>({services:[]}));
-    let recent=[];try{recent=await rest(TABLE+'?select=service_date&service_type=eq.sunday&order=service_date.desc&limit=8')||[]}catch{}
+    const weekly=SITE!=='church'?{services:[]}:await fetch('/ekodichurch/worship/weekly.json',{cache:'no-store'}).then(r=>r.ok?r.json():{services:[]}).catch(()=>({services:[]}));
+    let recent=[];try{recent=await rest(TABLE+'?select=service_date&service_type=eq.'+SITE_SERVICE+'&order=service_date.desc&limit=8')||[]}catch{}
     const pages=Object.fromEntries((weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.page).map(v=>[v.date,v.page]));
     const dates=[...new Set([...Object.keys(pages),...recent.map(r=>r.service_date)])].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort((a,b)=>b.localeCompare(a)).slice(0,8);
     const items=dates.map(date=>({date,page:pages[date]||''}));
-    const data=items.length?await rest(TABLE+'?select=service_date,title,is_published&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
+    const data=items.length?await rest(TABLE+'?select=service_date,title,is_published&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     // Google Drive originals (managers only; the table is closed to the public).
-    let src={};try{const s=items.length?await rest('church_worship_sources?select=service_date,bulletin_url,sermon_url,slides_url&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];src=Object.fromEntries((s||[]).map(r=>[r.service_date,r]))}catch{}
+    let src={};try{const s=SITE==='church'&&items.length?await rest('church_worship_sources?select=service_date,bulletin_url,sermon_url,slides_url&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];src=Object.fromEntries((s||[]).map(r=>[r.service_date,r]))}catch{}
     const google=u=>/^https:\/\/(docs|drive)\.google\.com\//.test(u||'')?u:'';
-    const originals=d=>{const o=src[d]||{};const links=[['bulletin_url','원본 주보'],['sermon_url','설교원고'],['slides_url','예배 PPT']].map(([k,t])=>google(o[k])?`<a class="source" href="${esc(o[k])}" target="_blank" rel="noopener">${t} ↗</a>`:'').join('');return `<div class="review-sources"><span>구글 원본</span>${links||'<span>아직 연결 안 됨</span>'}<button type="button" class="source-edit" data-sources="${esc(d)}">${links?'링크 바꾸기':'링크 넣기'}</button></div>`};
-    list.innerHTML=items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}"><div><strong>${esc(v.date)} 주일모임</strong> <span class="review-badge ${pub?'public':''}">${pub?'공개됨':'검토 중 · 비공개'}</span><small>${esc(r.title||'제목 확인 중')}</small>${originals(v.date)}</div><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">불러와 편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a><a href="${esc(v.page)}?view=stage">PPT 16:9</a><a href="${esc(v.page)}sermon/">말씀나눔</a>`:''}${pub?'<button type="button" data-review="hide">비공개로 되돌리기</button>':'<button type="button" class="primary" data-review="publish">최종 검토 완료 · 공개</button>'}</div></div>`}).join('')||'<p>등록된 예배자료가 없습니다.</p>';
+    const originals=d=>{if(SITE!=='church')return '';const o=src[d]||{};const links=[['bulletin_url','원본 주보'],['sermon_url','설교원고'],['slides_url','예배 PPT']].map(([k,t])=>google(o[k])?`<a class="source" href="${esc(o[k])}" target="_blank" rel="noopener">${t} ↗</a>`:'').join('');return `<div class="review-sources"><span>구글 원본</span>${links||'<span>아직 연결 안 됨</span>'}<button type="button" class="source-edit" data-sources="${esc(d)}">${links?'링크 바꾸기':'링크 넣기'}</button></div>`};
+    list.innerHTML=items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}"><div><strong>${esc(v.date)} ${SITE_INFO.meeting}</strong> <span class="review-badge ${pub?'public':''}">${pub?'공개됨':'검토 중 · 비공개'}</span><small>${esc(r.title||'제목 확인 중')}</small>${originals(v.date)}</div><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">불러와 편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a><a href="${esc(v.page)}?view=stage">PPT 16:9</a><a href="${esc(v.page)}sermon/">말씀나눔</a>`:''}${pub?'<button type="button" data-review="hide">비공개로 되돌리기</button>':'<button type="button" class="primary" data-review="publish">최종 검토 완료 · 공개</button>'}</div></div>`}).join('')||'<p>등록된 예배자료가 없습니다.</p>';
   }catch(error){list.innerHTML=`<p>목록을 불러오지 못했습니다: ${esc(error.message)}</p>`}
 }
 document.addEventListener('click',async event=>{
@@ -318,7 +328,7 @@ document.addEventListener('click',async event=>{
   if(!confirm(publish?`${date} 예배자료를 최종 검토했고 일반에 공개합니다.`:`${date} 예배자료를 다시 비공개로 돌립니다.`))return;
   button.disabled=true;
   let data=null,error=null;
-  try{data=await rest(TABLE+'?service_type=eq.sunday&service_date=eq.'+date,{method:'PATCH',body:{is_published:publish,updated_at:new Date().toISOString()},prefer:'return=representation'})}catch(e){error=e}
+  try{data=await rest(TABLE+'?service_type=eq.'+SITE_SERVICE+'&service_date=eq.'+date,{method:'PATCH',body:{is_published:publish,updated_at:new Date().toISOString()},prefer:'return=representation'})}catch(e){error=e}
   if(error||!data?.length){alert(`처리 실패: ${error?.message||'예배 기록이 없습니다. 위 입력란에서 먼저 저장해 주세요.'}`);button.disabled=false;return}
   await loadReviews();
 });
@@ -498,5 +508,20 @@ $('downloadPpt').addEventListener('click',downloadPpt);
 $('prepareWeb').addEventListener('click',()=>void publishWebsite());
 $('openLive').addEventListener('click',openLive);
 $('prepareAll').addEventListener('click',async()=>{saveLocal();setStatus('bulletinStatus','생성 가능');setStatus('pptStatus','생성 가능');const published=await publishWebsite();if(published)setStatus('liveStatus','설정값 준비됨')});
+function applySiteMode(){
+  document.querySelectorAll('.service-tab').forEach(b=>{const own=b.dataset.service===SITE_SERVICE;b.hidden=!own;b.classList.toggle('active',own)});
+  const tabs=document.querySelector('.service-tabs');
+  if(tabs&&!document.getElementById('otherRoomLink')){const a=document.createElement('a');a.id='otherRoomLink';a.className='other-room-link';a.href=SITE_INFO.other.href;a.textContent=SITE_INFO.other.label;tabs.after(a)}
+  if(SITE==='church')return;
+  document.title=SITE_INFO.org+' '+SITE_INFO.room+' · 토요모임 순서지·PPT';
+  const top=document.querySelector('.topbar');
+  if(top){const st=top.querySelector('strong'),sp=top.querySelector('span'),home=top.querySelector('a');if(st)st.textContent=SITE_INFO.org;if(sp)sp.textContent=SITE_INFO.room;if(home){home.href=SITE_INFO.home;home.textContent='선교회 홈페이지'}}
+  const head=document.querySelector('.console-head');
+  if(head){const h=head.querySelector('h1'),sp=head.querySelector('span');if(h)h.textContent=SITE_INFO.org+' '+SITE_INFO.room;if(sp)sp.textContent='토요모임 순서지·PPT를 준비하고, 웹 게시 전 최종 검토합니다.'}
+  const ai=$('aiCommandText');if(ai)ai.placeholder='2026년 12월 12일 토요모임 준비';
+  const rh=document.querySelector('#reviewCard h2');if(rh)rh.innerHTML='토요모임 목록 · 최종 검토 · 공개 <small>최근 8주</small>';
+  const scripture=$('scripture');if(scripture)scripture.placeholder='예: 고린도전서 15:1-11';
+}
+applySiteMode();
 loadLocal();
 void ensureAuth();

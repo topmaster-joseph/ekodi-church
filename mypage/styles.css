@@ -52,3 +52,4 @@
 .sheet-card h2{margin:0;font-size:clamp(17px,1.8vw,20px)}
 
 .ai-command-card{margin-bottom:18px;padding:16px 20px}.ai-command-card h2{font-size:18px;margin:0 0 8px}.ai-command{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ai-command label{width:100%;font-weight:700}.ai-command input{flex:1;min-width:220px;padding:11px;border:1px solid #c9d6cd;border-radius:9px}.ai-command button{padding:11px 16px;border-radius:9px;border:1px solid #183c33;background:#183c33;color:#fff;font-weight:800;cursor:pointer}#aiCommandStatus{color:#5f7067;font-size:14px;margin:8px 0 0}.common-note{display:block;color:#1d5b39;font-size:13px;margin:-4px 0 8px}
+.other-room-link{display:inline-block;margin:6px 0 10px;font-size:13px;color:#1d5b39;font-weight:700;text-decoration:none}.other-room-link:hover{text-decoration:underline}
