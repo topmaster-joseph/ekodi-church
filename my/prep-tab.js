@@ -10,20 +10,16 @@
   if (!tab || !panel) return;
   let loaded = false;
 
-  function session() {
-    try {
-      const raw = localStorage.getItem('sb-renzehysxirjilvdxacv-auth-token');
-      const s = raw && JSON.parse(raw);
-      const v = s && (s.currentSession || s.session || s);
-      return v && v.access_token && Number(v.expires_at || 0) > Date.now() / 1000 + 15 ? v : null;
-    } catch { return null; }
+  async function accessToken() {
+    if (typeof window.ekodiChurchToken === 'function') { try { return await window.ekodiChurchToken(); } catch { return ''; } }
+    return '';
   }
 
   async function isManager() {
-    const s = session();
-    if (!s) return false;
+    const t = await accessToken();
+    if (!t) return false;
     try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/current_site_access', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ p_site_key: 'church' }), cache: 'no-store' });
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/current_site_access', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ p_site_key: 'church' }), cache: 'no-store' });
       const a = r.ok ? await r.json() : null;
       return !!a && a.status === 'active' && a.role === 'tenant_admin';
     } catch { return false; }

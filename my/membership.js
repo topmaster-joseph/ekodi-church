@@ -13,11 +13,12 @@
     minister: ['사역자', '공지·일정·공동의회 자료를 관리하고 교회 등록 신청을 승인합니다.']
   };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
-  function token() {
+  async function token() {
+    if (typeof window.ekodiChurchToken === 'function') { try { return String(await window.ekodiChurchToken() || ''); } catch {} }
     try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); return String((raw?.currentSession || raw?.session || raw)?.access_token || ''); } catch { return ''; }
   }
   async function call(path, method = 'GET', body) {
-    const t = token();
+    const t = await token();
     const r = await fetch(BOARD + path, {method, cache: 'no-store', credentials: 'same-origin', headers: {...(t ? {authorization: 'Bearer ' + t} : {}), ...(body ? {'content-type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(data.error || String(r.status)); e.status = r.status; throw e; }
