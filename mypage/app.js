@@ -206,6 +206,9 @@ async function runAiCommand(event){
     status.textContent=request.date+' · '+($('scripture').value?'공통본문 확인':'공통본문 미승인(초안만 가능)')+' · '+(packet?'기존 '+DOC_NAME+'·발표자료 연결':'자료 파일 생성 대기')+' · '+(request.youtube?'YouTube 예약은 직접 확인 필요':'YouTube 명령 없음')+' · 공개는 아래 최종 검토에서 승인하세요.';
   }catch(error){status.textContent='자동 준비 중단: '+error.message}
 }
+document.addEventListener('click',event=>{const t=event.target.closest('[data-review-tab]');if(!t)return;reviewTab=t.dataset.reviewTab;
+  document.querySelectorAll('[data-review-tab]').forEach(b=>{const on=b===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
+  document.querySelectorAll('#reviewList .review-row').forEach(r=>{r.hidden=r.dataset.date!==reviewTab})});
 document.addEventListener('click',event=>{const b=event.target.closest('[data-load-date]');if(b)void openServiceDate(b.dataset.loadDate)});
 document.addEventListener('submit',event=>{if(event.target?.id==='aiCommand')void runAiCommand(event)});
 function meetingWeeks(){
@@ -214,16 +217,17 @@ function meetingWeeks(){
   const base=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+((target-now.getUTCDay()+7)%7));
   return [-7,0,7].map(o=>new Date(base+o*864e5).toISOString().slice(0,10));
 }
+let reviewTab='';
 async function loadReviews(){
   const card=$('reviewCard'),list=$('reviewList');
   if(!card||!accessReady||!sb.ready)return;
   card.hidden=false;
   try{
-    // 모임 목록: 오늘 기준 지난주·이번주·다음주 세 모임만 보여 줍니다(2026-12-08).
+    // 목록: 오늘 기준 지난·이번·다음 모임 세 일자만 탭으로 보여 줍니다(2026-12-08).
     const weekly=SITE!=='church'?{services:[]}:await fetch('/ekodichurch/worship/weekly.json',{cache:'no-store'}).then(r=>r.ok?r.json():{services:[]}).catch(()=>({services:[]}));
     const pages=Object.fromEntries((weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.page).map(v=>[v.date,v.page]));
     const dates=meetingWeeks();
-    const items=dates.map((date,index)=>({date,page:pages[date]||'',when:['지난주','이번주','다음주'][index]}));
+    const items=dates.map(date=>({date,page:pages[date]||''}));
     const data=items.length?await rest(TABLE+'?select=service_date,title,is_published&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     // Google Drive originals (managers only; the table is closed to the public).
@@ -231,7 +235,11 @@ async function loadReviews(){
     const google=u=>/^https:\/\/(docs|drive)\.google\.com\//.test(u||'')?u:'';
     // 날짜 바로 옆 설교·주보·PPT: Google 원본 편집(교회만). 연결 전이면 '원본 연결' 하나만.
     const originals=d=>{if(SITE!=='church')return '';const o=src[d]||{};const links=[['sermon','설교'],['bulletin','주보'],['slides','PPT']].map(([kind,t])=>{const u=originalGoogleUrl(o[ORIGINAL_TYPES[kind].column],kind);return u?`<a class="source" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(originalName(d,kind))}">${t} ↗</a>`:''}).join('');return `<span class="review-sources">${links}<button type="button" class="source-edit" data-sources="${esc(d)}" title="Google 원본 링크 등록·변경">${links?'원본 변경':'원본 연결'}</button></span>`};
-    list.innerHTML=items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row ${v.when==='이번주'?'this-week':''}" data-date="${esc(v.date)}"><div class="review-line"><strong><em>${v.when}</em> ${esc(v.date.slice(5).replace('-','/'))} ${SITE_INFO.meeting}</strong>${originals(v.date)}<span class="review-badge ${pub?'public':''}">${r.service_date?(pub?'공개됨':'비공개'):'자료 없음'}</span></div><small>${esc(r.title||'')}</small><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a>`:''}${r.service_date?(pub?'<button type="button" data-review="hide">비공개로</button>':'<button type="button" class="primary" data-review="publish">검토 완료 · 공개</button>'):''}</div></div>`}).join('');
+    // 일자 탭 3개(지난·이번·다음 모임)만 나열하고, 누른 일자의 내용만 보여 줍니다. 처음엔 이번 모임.
+    if(!items.some(v=>v.date===reviewTab))reviewTab=items[1]?.date||items[0]?.date||'';
+    const active=reviewTab;
+    const tabs=`<div class="review-tabs" role="tablist">${items.map(v=>`<button type="button" role="tab" data-review-tab="${esc(v.date)}" aria-selected="${v.date===active}" class="${v.date===active?'active':''}">${esc(Number(v.date.slice(5,7)))}/${esc(Number(v.date.slice(8,10)))}</button>`).join('')}</div>`;
+    list.innerHTML=tabs+items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}" role="tabpanel" ${v.date===active?'':'hidden'}><div class="review-line"><strong>${esc(v.date.slice(5).replace('-','/'))} ${SITE_INFO.meeting}</strong>${originals(v.date)}<span class="review-badge ${pub?'public':''}">${r.service_date?(pub?'공개됨':'비공개'):'자료 없음'}</span></div><small>${esc(r.title||'')}</small><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a>`:''}${r.service_date?(pub?'<button type="button" data-review="hide">비공개로</button>':'<button type="button" class="primary" data-review="publish">검토 완료 · 공개</button>'):''}</div></div>`}).join('');
   }catch(error){list.innerHTML=`<p>목록을 불러오지 못했습니다: ${esc(error.message)}</p>`}
 }
 document.addEventListener('click',async event=>{
@@ -461,7 +469,7 @@ function applySiteMode(){
   const head=document.querySelector('.console-head');
   if(head){const h=head.querySelector('h1'),sp=head.querySelector('span');if(h)h.textContent=SITE_INFO.org+' '+SITE_INFO.room;if(sp)sp.textContent='토요모임 순서지·PPT를 준비하고, 웹 게시 전 최종 검토합니다.'}
   const ai=$('aiCommandText');if(ai)ai.placeholder='2026년 12월 12일 토요모임 준비';
-  const rh=document.querySelector('#reviewCard h2');if(rh)rh.innerHTML='토요모임 목록 <small>지난주 · 이번주 · 다음주</small>';
+  const rh=document.querySelector('#reviewCard h2');if(rh)rh.textContent='목록';
   const scripture=$('scripture');if(scripture)scripture.placeholder='예: 고린도전서 15:1-11';
 }
 applySiteMode();
