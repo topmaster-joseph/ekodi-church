@@ -7,7 +7,10 @@ test('예배준비실 is the single Sunday editor: list, AI command and common-s
   const app=read('mypage/app.js'),page=read('mypage/index.html');
   assert.match(page,/id="aiCommand"/);
   assert.match(page,/날짜 분석 · 초안 준비/);
-  assert.match(page,/모임 목록 <small>지난주 · 이번주 · 다음주<\/small>/);
+  assert.match(page,/<h2>목록<\/h2>/);
+  assert.match(app,/data-review-tab=/);
+  assert.match(app,/reviewTab=items\[1\]\?\.date/);
+  assert.match(app,/r.hidden=r.dataset.date!==reviewTab/);
   assert.match(page,/id="commonNote"/);
   assert.match(app,/function worshipDateFromCommand/);
   assert.match(app,/\/api\/public\/scripture\/common\?date=/);
