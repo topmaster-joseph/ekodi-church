@@ -162,6 +162,13 @@ add('전체 소셜채널 ↗','လူမှုကွန်ရက်ချန်�
 // Home six-menu subtitles, public notice/schedule chrome and devotion links (2026-11-08).
 add("오늘의 말씀과 묵상기도","ယနေ့ နှုတ်ကပါဌ်တော်နှင့် ဆင်ခြင်ဆုတောင်းခြင်း","Dai ni Karai ga hte akyu hpyi","Lời Chúa hôm nay và cầu nguyện suy niệm","Өнөөдрийн Үг ба бясалгалын залбирал","Firman hari ini dan doa renungan");
 add("예배안내·주보·온라인 방송","ဝတ်ပြုလမ်းညွှန် · စာစောင် · အွန်လိုင်း ထုတ်လွှင့်မှု","Nawku lam · Shiga laika · Online live","Thờ phượng · Bản tin · Phát trực tuyến","Мөргөл · Мэдээллийн хуудас · Шууд дамжуулалт","Ibadah · Buletin · Siaran daring");
+add("예배안내·주보·PPT·온라인 방송","ဝတ်ပြုလမ်းညွှန် · စာစောင် · ဆလိုက် · အွန်လိုင်း ထုတ်လွှင့်မှု","Nawku · Shiga laika · Slides · Online live","Thờ phượng · Bản tin · Trình chiếu · Trực tuyến","Мөргөл · Мэдээлэл · Слайд · Онлайн","Ibadah · Warta · Slide · Siaran daring");
+add('PPT','ဆလိုက်','Slides','Trình chiếu','Слайд','Slide');
+add('유튜브 채널','YouTube ချန်နယ်','YouTube channel','Kênh YouTube','YouTube суваг','Kanal YouTube');
+add('새 창으로 보기 ↗','ဝင်းဒိုးအသစ်တွင် ဖွင့်ရန် ↗','Window nnan hta hpaw ↗','Mở cửa sổ mới ↗','Шинэ цонхонд нээх ↗','Buka di jendela baru ↗');
+add('전체 화면으로 보기 ↗','မျက်နှာပြင်အပြည့် ကြည့်ရန် ↗','Full screen hta yu ↗','Xem toàn màn hình ↗','Бүтэн дэлгэцээр харах ↗','Lihat layar penuh ↗');
+add('전체관리','ပလက်ဖောင်း စီမံခန့်ခွဲမှု','Platform admin','Quản trị nền tảng','Платформын удирдлага','Admin platform');
+add('사이트관리','ဆိုက် စီမံခန့်ခွဲမှု','Site admin','Quản trị trang','Сайтын удирдлага','Admin situs');
 add("교회에서 전하는 알림","အသင်းတော်မှ အသိပေးချက်များ","Htingnu kaw na shiga","Thông báo từ Hội thánh","Сүмээс хүргэх мэдээ","Kabar dari gereja");
 add("교회·선교회 공개 일정","အသင်းတော်နှင့် သာသနာအဖွဲ့ အစီအစဉ်များ","Htingnu hte Mission hkring ni","Lịch công khai của Hội thánh và Hội truyền giáo","Сүм ба номлолын нийтийн хуваарь","Jadwal publik gereja dan misi");
 add("교회·선교회 공개 일정 ·","အသင်းတော်နှင့် သာသနာအဖွဲ့ အစီအစဉ်များ ·","Htingnu hte Mission hkring ni ·","Lịch công khai của Hội thánh và Hội truyền giáo ·","Сүм ба номлолын нийтийн хуваарь ·","Jadwal publik gereja dan misi ·");

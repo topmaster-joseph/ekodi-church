@@ -402,6 +402,13 @@ Object.assign(TEXT,{
 Object.assign(TEXT,{
 "오늘의 말씀과 묵상기도":{en:"Today’s Word and prayer",'zh-CN':"今日经文与默想祷告",ja:"今日のみことばと黙想の祈り"},
 "예배안내·주보·온라인 방송":{en:"Worship · Bulletin · Online live",'zh-CN':"礼拜指南·周报·线上直播",ja:"礼拝案内・週報・オンライン配信"},
+"예배안내·주보·PPT·온라인 방송":{en:"Worship · Bulletin · Slides · Online live",'zh-CN':"礼拜指南·周报·幻灯片·线上直播",ja:"礼拝案内・週報・スライド・オンライン配信"},
+"PPT":{en:"Slides",'zh-CN':"幻灯片",ja:"スライド"},
+"유튜브 채널":{en:"YouTube channel",'zh-CN':"YouTube 频道",ja:"YouTubeチャンネル"},
+"새 창으로 보기 ↗":{en:"Open in new window ↗",'zh-CN':"在新窗口打开 ↗",ja:"新しいウィンドウで開く ↗"},
+"전체 화면으로 보기 ↗":{en:"View full screen ↗",'zh-CN':"全屏查看 ↗",ja:"全画面で見る ↗"},
+"전체관리":{en:"Platform admin",'zh-CN':"平台管理",ja:"全体管理"},
+"사이트관리":{en:"Site admin",'zh-CN':"站点管理",ja:"サイト管理"},
 "교회에서 전하는 알림":{en:"News from the church",'zh-CN':"教会发布的通知",ja:"教会からのお知らせ"},
 "교회·선교회 공개 일정":{en:"Public Church & Mission dates",'zh-CN':"教会·宣教会公开日程",ja:"教会・宣教会の公開予定"},
 "교회·선교회 공개 일정 ·":{en:"Public Church & Mission dates ·",'zh-CN':"教会·宣教会公开日程 ·",ja:"教会・宣教会の公開予定 ·"},
