@@ -52,7 +52,14 @@
     const recent = state.text.slice(-3);
     lines.replaceChildren(...recent.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     overlay.replaceChildren(...state.text.slice(-2).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-    overlay.hidden = !state.text.length || select.value === 'original' && !state.session;
+    // Captions belong to a running broadcast. A caption session left open after a
+    // broadcast ended must not paint old lines over the "현재 방송 없음" screen.
+    overlay.hidden = !state.text.length || select.value === 'original' && !state.session || !broadcastPlaying();
+  }
+
+  function broadcastPlaying() {
+    const video = stage && stage.querySelector('video');
+    return !!video && !video.paused && !video.ended && video.readyState >= 2;
   }
 
   async function poll() {

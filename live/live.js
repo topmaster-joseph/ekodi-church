@@ -21,7 +21,7 @@ const LAYOUTS=new Set(['presenter','pip','side','equal','screen']);
 const SHARE_MODES=new Set(['screen','window','tab']);
 const setupParams=new URLSearchParams(location.search);
 const embeddedViewer=setupParams.get('embed')==='church-online';
-if(embeddedViewer)document.documentElement.dataset.churchLiveEmbed='viewer';
+if(embeddedViewer){document.documentElement.dataset.churchLiveEmbed='viewer';document.documentElement.dataset.ekodiUserAssist='off';}
 const $=id=>document.getElementById(id);
 const state={room:null,pc:null,session:null,local:null,screen:null,program:null,remote:new MediaStream(),viewerIdentity:null,participantRequests:new Map(),hosting:false,isLive:false,authClient:null,canvas:null,ctx:null,canvasStream:null,animationFrame:null,layout:'presenter',presenterPosition:{x:.732,y:.718},presenterDrag:null,overlayDrag:null,overlayResize:null,presenterResize:null,presenterSize:{w:.25,h:.25},overlays:new Map(),extraCameras:new Map(),participantPulls:new Map(),participantPublish:null,shareMode:'screen',presentationFile:null,chatMessages:[],chatTimer:null,participantTimer:null,participantWatchMode:'',managementCameraPair:null,managementCameraTimer:null,recording:null,startedAt:0,timerId:null,studioPrepared:false,destinationCatalogLoaded:false};
 

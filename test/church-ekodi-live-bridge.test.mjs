@@ -11,7 +11,7 @@ test('homepage removes standalone Jitsi video meeting and delegates live broadca
  assert.match(html,/href="\/live\/church\/"/);
  assert.match(html,/data-weekly-live-host/);
  assert.match(html,/EKODI Live 동시방송/);
- assert.match(html,/외부 동시송출은 준비된 채널만 선택/);
+ assert.doesNotMatch(html,/외부 동시송출은 준비된 채널만 선택/); // 2026-12-12: footnote removed on request
  assert.match(html,/data-church-worship-admin/);
  assert.match(html,/data-weekly-bulletin/);
  assert.match(html,/data-weekly-slides/);
