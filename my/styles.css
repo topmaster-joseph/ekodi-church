@@ -179,3 +179,10 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 @media(max-width:620px){footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:calc(100% - 28px)!important}}
 .church-member-shared-footer .church-footer-info{max-width:none}
 .member-cross-site{display:inline-block;margin:.55rem 0 .2rem;color:#2f5d46;font-size:.86rem;font-weight:800}
+
+/* 예배·방송: 중간 분류 없이 메뉴를 바로 작은 탭 버튼으로 */
+.member-quicktabs a,.member-quicktabs button{display:inline-flex;align-items:center;min-height:38px;padding:7px 15px;border:1px solid #ceddce;border-radius:999px;background:#fff;color:#274c38;font-family:inherit;font-weight:700;font-size:13px;line-height:1.3;text-decoration:none;cursor:pointer}
+.member-quicktabs button[hidden]{display:none}
+.member-quicktabs a:hover,.member-quicktabs a:focus-visible{background:#eef5ef;border-color:#679478}
+.member-quicktabs button[aria-pressed="true"]{background:#dcebe0;border-color:#679478;color:#173d28}
+@media(max-width:560px){.member-quicktabs{gap:6px}.member-quicktabs a,.member-quicktabs button{padding:7px 11px;font-size:12px;min-height:36px}}

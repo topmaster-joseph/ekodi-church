@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=20261212">
+  <link rel="stylesheet" href="./styles.css?v=2026121202">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -53,21 +53,15 @@
     </nav>
     <div class="member-panel-stack" id="memberPanelStack">
     <section class="member-panel" id="panel-worship" role="tabpanel" aria-labelledby="tab-worship" tabindex="0">
-      <div class="member-panel-heading"><h2>예배·방송</h2><p>예배 안내와 실시간 방송, 예배 준비까지 한곳에서 이어갑니다.</p></div>
-      <div class="member-subtabs" role="tablist" aria-label="예배·방송 세부 메뉴">
-      <button type="button" role="tab" data-worship-tab="service" id="worship-tab-service" aria-controls="worship-panel-service" aria-selected="true" tabindex="0">예배·말씀</button>
-      <button type="button" role="tab" data-worship-tab="live" id="worship-tab-live" aria-controls="worship-panel-live" aria-selected="false" tabindex="-1">실시간 연결</button>
-      <button type="button" role="tab" data-worship-tab="prep" id="tab-prep" aria-controls="panel-prep" aria-selected="false" tabindex="-1" hidden>예배준비실</button>
-      </div>
-    <section class="worship-detail" id="worship-panel-service" role="tabpanel" aria-labelledby="worship-tab-service">
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/#weekly-worship"><strong>주일모임 예배자료</strong><span>주보·말씀·PPT 및 예배 진행</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/ekodichurch/#worship"><strong>예배 안내</strong><span>주일·토요모임과 기도 시간</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="https://www.youtube.com/@ekodichurch"><strong>유튜브 채널</strong><span>에코디교회 지난 예배와 메시지</span><b aria-hidden="true">→</b></a></div>
-    </section>
-    <section class="worship-detail" id="worship-panel-live" role="tabpanel" aria-labelledby="worship-tab-live" hidden>
-      <div class="member-action-grid"><a class="member-action" href="/live/church/"><strong>EKODI Live 시청</strong><span>공개된 예배·모임 방송에 참여</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/live/church/?mode=studio&activity=sunday"><strong>방송 준비실</strong><span>진행 권한 확인 후 스튜디오 이용</span><b aria-hidden="true">→</b></a></div>
-    </section>
+      <div class="member-panel-heading"><h2>예배·방송</h2><p>예배자료·방송·예배 준비를 바로 엽니다.</p></div>
+      <nav class="member-subtabs member-quicktabs" aria-label="예배·방송 메뉴">
+      <a href="/ekodichurch/#weekly-worship">주일모임 예배자료</a>
+      <a href="/ekodichurch/#worship">예배 안내</a>
+      <a href="/live/church/">EKODI Live 시청</a>
+      <a href="/live/church/?mode=studio&amp;activity=sunday">방송 준비실</a>
+      <a href="https://www.youtube.com/@ekodichurch" rel="noopener noreferrer" target="_blank">유튜브 채널</a>
+      <button type="button" data-worship-tab="prep" id="tab-prep" aria-controls="panel-prep" aria-selected="false" aria-pressed="false" hidden>예배준비실</button>
+      </nav>
     <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
     </section>
     <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0" hidden>
@@ -137,10 +131,10 @@
   <script src="./language.js" defer></script>
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./tabbed-home.js?v=20261212" defer></script>
+  <script src="./tabbed-home.js?v=2026121202" defer></script>
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
-  <script src="./prep-tab.js?v=20261212" defer></script>
+  <script src="./prep-tab.js?v=2026121202" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
   <script src="/ekodichurch/church-member-navigation.js" defer></script>
 <script src="/sosik/embed.js" defer data-ekodi-newsletter-embed="v1"></script>

@@ -60,10 +60,13 @@ test('my page exposes five member tabs, with 실시간 연결 and a manager-only
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
  assert.deepEqual(tabs,['worship','devotion','community','giving','attendance']);
  const worshipTabs=[...html.matchAll(/data-worship-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(worshipTabs,['service','live','prep'],'실시간 연결·예배준비실 are 예배·방송 sub-tabs');
+ assert.deepEqual(worshipTabs,['prep'],'예배·방송 has no middle category tabs; only the manager 예배준비실 opens in place');
  assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
  const worship=html.slice(html.indexOf('id="panel-worship"'),html.indexOf('id="panel-devotion"'));
- for(const id of ['worship-panel-service','worship-panel-live','panel-prep'])assert.match(worship,new RegExp('id="'+id+'"'));
+ assert.match(worship,/class="member-subtabs member-quicktabs"/);
+ for(const href of ['/ekodichurch/#weekly-worship','/ekodichurch/#worship','/live/church/','/live/church/?mode=studio&amp;activity=sunday','https://www.youtube.com/@ekodichurch'])assert.ok(worship.includes('href="'+href+'"'),href);
+ assert.doesNotMatch(worship,/member-action-grid|worship-panel-service|worship-panel-live/);
+ assert.match(worship,/id="panel-prep"/);
  assert.match(script,/worshipKinds\.has\(name\)/,'old ?tab=live / ?tab=prep addresses open the matching sub-tab');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
  for(const id of ['service','onsite','summary'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));

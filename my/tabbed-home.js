@@ -8,7 +8,7 @@
   const kinds = new Set(tabs.map(node => node.dataset.memberTab));
   const attendance = [...document.querySelectorAll('[data-attendance-tab]')];
   const attendanceKinds = new Set(attendance.map(node => node.dataset.attendanceTab));
-  // 예배·방송 세부 메뉴: 실시간 연결·예배준비실은 예배·방송 탭 안의 세부 탭이다.
+  // 예배·방송: 메뉴는 바로가기 탭 버튼이고, 예배준비실(관리자)만 이 자리에서 펼쳐진다.
   const worship = [...document.querySelectorAll('[data-worship-tab]')];
   const worshipKinds = new Set(worship.map(node => node.dataset.worshipTab));
   const worshipPanel = name => name === 'prep' ? 'panel-prep' : 'worship-panel-' + name;
@@ -34,7 +34,7 @@
     for (const button of worship) {
       const selected = button.dataset.worshipTab === name;
       button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
+      button.setAttribute('aria-pressed', String(selected));
       const panel = document.getElementById(worshipPanel(button.dataset.worshipTab));
       if (panel) panel.hidden = !selected;
     }
@@ -83,9 +83,11 @@
       selectMain(name, { scroll: true, updateUrl: true })));
   });
   worship.forEach(button => {
-    const open = name => { selectWorship(name); selectMain('worship', { updateUrl: true }); };
-    button.addEventListener('click', () => open(button.dataset.worshipTab));
-    button.addEventListener('keydown', event => keyboard(event, worship.filter(item => !item.hidden), 'worshipTab', open));
+    // 다시 누르면 접는다.
+    button.addEventListener('click', () => {
+      const name = currentWorship() === button.dataset.worshipTab ? 'service' : button.dataset.worshipTab;
+      selectWorship(name); selectMain('worship', { updateUrl: true });
+    });
   });
   attendance.forEach(button => {
     button.addEventListener('click', () => selectAttendance(button.dataset.attendanceTab));
