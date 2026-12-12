@@ -97,15 +97,15 @@ test('an authenticated member gets an explicit read-only permission diagnostic',
   await expect(role).toBeHidden();
 });
 test('manager creates own schedule without writing Mission records',async({page})=>{
-  // 화면은 지난 날짜 신규 등록을 막으므로, 고정 날짜 대신 항상 미래인 7일 뒤를 쓴다(2026-12-12 날짜 경과로 실패).
-  const day=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  // A future date: the home editor refuses new schedules in the past.
+  const future=new Date(Date.now()+9*3600000+7*86400000).toISOString().slice(0,10);
   await boot(page,true);
   const toggle=page.locator('[data-church-inline-manage="schedule"]');
   await expect(toggle).toBeVisible();
   await toggle.click();
   const form=page.locator('[data-church-home-manage] form');
   await form.locator('[name="title"]').fill('교회 행사');
-  await form.locator('[name="date"]').fill(day);
+  await form.locator('[name="date"]').fill(future);
   await form.locator('[name="time"]').fill('10:00');
   await form.locator('[name="venue"]').fill('예배실');
   await form.locator('[name="body"]').fill('준비모임');
@@ -113,6 +113,6 @@ test('manager creates own schedule without writing Mission records',async({page}
   await expect.poll(()=>page.evaluate(()=>window.__mutations.some(x=>x.method==='POST'&&x.data.categoryId==='schedule'))).toBeTruthy();
   const mutations=await page.evaluate(()=>window.__mutations);
   const saved=mutations.find(x=>x.method==='POST'&&x.data.categoryId==='schedule');
-  expect(JSON.parse(saved.data.body)).toMatchObject({date:day,time:'10:00',venue:'예배실'});
+  expect(JSON.parse(saved.data.body)).toMatchObject({date:future,time:'10:00',venue:'예배실'});
   expect(mutations.some(x=>x.path.includes('ekodimission'))).toBeFalsy();
 });
