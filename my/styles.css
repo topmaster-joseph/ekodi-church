@@ -178,3 +178,4 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .church-member-shared-footer .church-footer-legal,.church-member-shared-footer .church-footer-bottom{width:100%;max-width:none}
 @media(max-width:620px){footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:calc(100% - 28px)!important}}
 .church-member-shared-footer .church-footer-info{max-width:none}
+.member-cross-site{display:inline-block;margin:.55rem 0 .2rem;color:#2f5d46;font-size:.86rem;font-weight:800}

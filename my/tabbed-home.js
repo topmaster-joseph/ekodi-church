@@ -93,6 +93,28 @@
   });
   document.querySelectorAll('.church-mobile-nav nav a').forEach(link =>
     link.addEventListener('click', () => { const menu = link.closest('details'); if (menu) menu.open = false; }));
+  // Header menu on the mypage switches tabs in place, so the header and the tab menu stay
+  // the same (2026-12-12). Other pages are reached from the cards inside each tab.
+  const HEADER_TABS = [
+    [/\/ekodichurch\/devotion/, 'devotion'],
+    [/\/ekodichurch\/(?:#worship|worship\/?$|weekly-worship|live)|\/live\/church/, 'worship'],
+    [/\/ekodichurch\/(?:notices|schedule|#together|together|community)|\/qtin\/church/, 'community']
+  ];
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    const shell = link?.closest('header');
+    if (!link || !shell || link.closest('.brand') || link.closest('[data-ekodi-header-actions]')) return;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    let url; try { url = new URL(link.href, location.href); } catch { return; }
+    if (url.origin !== location.origin) return;
+    const hit = HEADER_TABS.find(([pattern]) => pattern.test(url.pathname + url.hash));
+    if (!hit || !kinds.has(hit[1])) return;
+    event.preventDefault();
+    const menu = link.closest('details'); if (menu) menu.open = false;
+    const toggle = document.querySelector('.menu-button[aria-expanded="true"]');
+    if (toggle) toggle.click();
+    selectMain(hit[1], { scroll: true, updateUrl: true });
+  }, true);
   window.addEventListener('popstate', () => {
     const next = new URLSearchParams(location.search).get('tab');
     selectMain(next);
