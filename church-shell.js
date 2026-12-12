@@ -70,6 +70,26 @@
     document.head.append(beacon, footer);
   }
   mountNativeVisitSummary();
+
+  // 계정·관리 버튼(로그인·「전체관리」·「사이트관리」·로그아웃)은 홈뿐 아니라 교회 모든 사용자 화면 머리글에 같게 보인다.
+  // 버튼은 서버가 확인한 권한일 때만 보이며, 실제 권한은 각 관리 화면이 다시 확인한다.
+  function mountAccountControls() {
+    if (!header || header.querySelector('[data-church-account]')) return;
+    if (/^\/ekodichurch\/admin(?:\/|$)/.test(location.pathname)) return;
+    if (!document.querySelector('link[href*="church-account-header.css"]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/ekodichurch/church-account-header.css?v=20261213';
+      document.head.appendChild(css);
+    }
+    if (document.querySelector('script[src*="church-account-header.js"]')) return;
+    const script = document.createElement('script');
+    script.src = '/ekodichurch/church-account-header.js?v=20261213';
+    script.defer = true;
+    script.dataset.churchAccountHeader = 'shell';
+    document.head.appendChild(script);
+  }
+  mountAccountControls();
   if (isHome) return;
 
   const absolutize = root => root.querySelectorAll('a[href^="#"]').forEach(a => {
