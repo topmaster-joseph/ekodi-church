@@ -38,7 +38,7 @@ test('Thirty-one 16:9 text slides keep the worship order, unconfirmed songs are 
 
 test('Online bulletin keeps the two-sheet shape, new issue number and no private items',()=>{
   assert.equal((html.match(/class="bp-sheet"/g)||[]).length,2);
-  for(const part of ['This Week’s Scripture for Meditation and Sharing · 12/13–12/19','Community Announce','Community Confession','Those who serve','[Community Sunday Worship Service]','[Worship committee]','[Sponsor or Cooperation(ABC)]','[Application question]','발행 26.12.13(50)','<th class="bp-now">12/13</th>','<td>애 3:40-54</td>','<td>요일 2:1-11</td>','Scripture Reading: 예레미야애가 3:40–54','Sermon - 스스로 살피고 여호와께 돌아가자','<td class="bp-now">정성</td>'])assert.ok(html.includes(part),part);
+  for(const part of ['This Week’s Scripture for Meditation and Sharing</h3>','Community Announce','Community Confession','Those who serve','[Community Sunday Worship Service]','예배위원 Worship Committee','협력기관 Sponsors &amp; Cooperation','적용질문 Application Question','발행 26.12.13(50)','<th class="bp-now">12/13</th>','<td>애 3:40-54</td>','<td>요일 2:1-11</td>','<th>Scripture Reading</th><td class="bp-detail">예레미야애가 3:40–54</td>','<th>Proclamation of the Word</th><td class="bp-detail">스스로 살피고 여호와께 돌아가자</td>','<td class="bp-now">정성</td>'])assert.ok(html.includes(part),part);
   assert.equal((html.match(/<ol class="bp-q">(.*?)<\/ol>/s)[1].match(/<li>/g)||[]).length,3,'three application questions');
   assert.doesNotMatch(html,/임진명/,'personal recovery prayer stays off the public web');
   assert.doesNotMatch(html,/핑크뮬리|국화축제/,'group photo stays off the public web');
@@ -62,4 +62,31 @@ test('Homepage, live viewer and weekly index point to December 13 (prepared, beh
   assert.equal(weekly.services.filter(s=>s.status==='prepared').length,1);
   for(const [p,rel] of [['index.html','../review-gate.js'],['sermon/index.html','../../review-gate.js'],['prayer/index.html','../../review-gate.js']])
     assert.ok(get(p).includes(`<script src="${rel}" data-date="2026-12-13"></script>`),p);
+});
+
+test('December 13 bulletin follows the Google original arrangement and never overlaps the footer',()=>{
+  const css=get('bulletin.css');
+  const page2=html.slice(html.indexOf('aria-label="주보 2면"'));
+  const order=page2.indexOf('bp-col-order'),committee=page2.indexOf('예배위원 Worship Committee'),sponsors=page2.indexOf('협력기관 Sponsors'),questions=page2.indexOf('적용질문 Application Question');
+  assert.ok(order>0&&order<committee&&committee<sponsors&&sponsors<questions,'order left; committee, sponsors, questions on the right in that order');
+  assert.equal((page2.match(/<td class="bp-detail">/g)||[]).length,14,'14-step order with a detail column like the original');
+  assert.equal((html.match(/class="bp-fit"/g)||[]).length,3,'page-1 columns and page-2 right column fit their own height');
+  assert.match(css,/\.bp-col\{min-height:0;overflow:hidden/);
+  assert.match(css,/figcaption:not\(:empty\):before\{content:"\("\}/);
+  assert.equal((html.match(/교회와 이웃 섬김을 위한 후원은/g)||[]).length,2);
+  const data=readFileSync(new URL('../worship/bulletin-data.js',import.meta.url),'utf8');
+  assert.match(data,/function fitColumns\(\)/);assert.match(data,/z > 0\.78/);
+  assert.match(data,/const detailOf = tr => tr\.querySelector\('\.bp-detail'\) \|\| tr\.children\[1\];/);
+});
+
+test('Bulletin photo: group photos shared in the last month are recommended in both editors',()=>{
+  const index=JSON.parse(readFileSync(new URL('../events/index.json',import.meta.url),'utf8'));
+  assert.ok(index.photos.some(p=>p.date==='2026-12-05'&&p.org==='church'));
+  const suggest=readFileSync(new URL('../worship/photo-suggest.js',import.meta.url),'utf8');
+  assert.match(suggest,/const DAYS = 31;/);assert.match(suggest,/SAFE_SRC = /);new Function(suggest);
+  const editor=readFileSync(new URL('../worship/bulletin-editor.js',import.meta.url),'utf8');
+  assert.match(editor,/await save\(\{ photo_url: url, bulletin \}\)/);assert.match(editor,/upload\(await suggest\.blob\(item\.src\), 'photo'\)/);
+  const gate=readFileSync(new URL('../worship/review-gate.js',import.meta.url),'utf8');assert.match(gate,/photo-suggest\.js\?v=/);
+  const my=readFileSync(new URL('../mypage/index.html',import.meta.url),'utf8');assert.match(my,/id="bePhotoSuggest"/);assert.ok(my.indexOf('photo-suggest.js')<my.indexOf('mypage/app.js'));
+  const app=readFileSync(new URL('../mypage/app.js',import.meta.url),'utf8');assert.match(app,/edit\.picked\|\|null/);
 });
