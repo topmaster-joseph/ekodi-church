@@ -22,3 +22,10 @@ test('live caption overlay only shows while a broadcast video is actually playin
   assert.match(cap, /\|\| !broadcastPlaying\(\)/);
   assert.match(cap, /!video\.paused && !video\.ended && video\.readyState >= 2/);
 });
+test('silence hallucination captions are dropped', () => {
+  const cap = readFileSync(new URL('../live/live-captions.js', import.meta.url), 'utf8');
+  const src = cap.match(/function isNoiseCaption\(text\) \{[\s\S]*?\n  \}/)[0];
+  const isNoiseCaption = new Function(src + '; return isNoiseCaption;')();
+  for (const t of ['한글자막 by 한효정', '고맙습니다.', '시청해 주셔서 감사합니다', '']) assert.equal(isNoiseCaption(t), true, t);
+  for (const t of ['오늘 말씀은 고린도전서입니다.', '함께 기도하겠습니다.']) assert.equal(isNoiseCaption(t), false, t);
+});

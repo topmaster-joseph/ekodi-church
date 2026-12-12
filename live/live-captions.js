@@ -57,6 +57,14 @@
     overlay.hidden = !state.text.length || select.value === 'original' && !state.session || !broadcastPlaying();
   }
 
+  // Speech recognition invents these lines on silence (well-known Korean
+  // subtitle-credit hallucinations). They are never real speech in a service.
+  function isNoiseCaption(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return true;
+    return /한글\s*자막\s*(by|제공)|자막\s*제공|시청해\s*주셔서\s*감사|구독(과|,)?\s*좋아요|MBC\s*뉴스|^(고맙습니다|감사합니다)[.!]?$/i.test(t);
+  }
+
   function broadcastPlaying() {
     const video = stage && stage.querySelector('video');
     return !!video && !video.paused && !video.ended && video.readyState >= 2;
@@ -76,7 +84,7 @@
       } else {
         if (session.id !== state.session) { state.session = session.id; state.after = 0; state.text = []; }
         setOptions(session);
-        for (const seg of data.segments || []) state.text.push(seg.text);
+        for (const seg of data.segments || []) if (!isNoiseCaption(seg.text)) state.text.push(seg.text);
         state.text = state.text.slice(-20);
         state.after = data.next || state.after;
         hint.textContent = `통역 중 · ${session.targetLangs.map(label).join(', ')}`;
