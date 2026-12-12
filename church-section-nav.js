@@ -102,4 +102,9 @@
   }
   window.addEventListener('hashchange',show);
   show();
+  // On a direct visit (e.g. /ekodichurch/#worship) the browser jumps to the anchor
+  // after this script runs, hiding the subnav under the sticky header. Re-apply once loaded.
+  const settle=()=>{if(location.hash&&!strip.hidden)window.scrollTo?.({top:0,behavior:'auto'})};
+  if(document.readyState==='complete')setTimeout(settle,60);
+  else window.addEventListener?.('load',()=>{settle();setTimeout(settle,250)},{once:true});
 })();
