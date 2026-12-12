@@ -70,3 +70,19 @@ test('write-back changes only the edited parts of a real 주보 structure', asyn
   assert.deepEqual(after.bulletin.committee, before.committee);
   assert.equal(W.apply(doc, { bulletin: edited, songs: '입례찬송: 새 곡' }, {}), 0, 'a second run changes nothing');
 });
+
+test('sponsors are written to the sponsors table, never the weekly scripture table (Apps Script fresh wrappers)', async () => {
+  const { fakeDocument, DocumentApp } = await import('./helpers/fake-docs.mjs');
+  globalThis.DocumentApp = DocumentApp;
+  const P = require('../worship/google-sync/parse-bulletin.js');
+  const tree = JSON.parse(readFileSync(new URL('./fixtures/google-bulletin-tree-20261129.json', import.meta.url), 'utf8'));
+  const doc = fakeDocument(tree, { freshWrappers: true });
+  const toTree = n => { n = n.children ? n : n; return n.children.map(c => c.type === 'TABLE' ? { t: c.children.map(r => r.children.map(cell => toTree(cell))) } : { p: c.getText() }); };
+  const before = P.parseBulletin(toTree(doc.getBody())).bulletin;
+  const edited = JSON.parse(JSON.stringify(before));
+  edited.sponsors = [...before.sponsors, '새 협력기관'];
+  W.apply(doc, { bulletin: edited, songs: '' }, {});
+  const after = P.parseBulletin(toTree(doc.getBody())).bulletin;
+  assert.deepEqual(after.week, before.week, 'weekly scripture table untouched');
+  assert.deepEqual(after.sponsors, edited.sponsors);
+});

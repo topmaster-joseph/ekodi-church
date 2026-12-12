@@ -1,14 +1,20 @@
 // Minimal stand-in for Apps Script DocumentApp, built from the simple tree
 // used by the Google sync fixtures ({ p } paragraphs, { t } tables, { img }).
 const T = { PARAGRAPH: 'PARAGRAPH', LIST_ITEM: 'LIST_ITEM', TABLE: 'TABLE', TABLE_ROW: 'TABLE_ROW', TABLE_CELL: 'TABLE_CELL', BODY_SECTION: 'BODY_SECTION', INLINE_IMAGE: 'INLINE_IMAGE' };
+// Apps Script hands out a fresh wrapper object on every lookup, so two lookups of
+// the same element are never ===. fakeDocument(tree, { freshWrappers: true }) mimics that.
+const RAW = Symbol('raw');
+let fresh = false;
+const wrap = n => (fresh && n ? new Proxy(n, { get: (t, k) => (k === RAW ? t : Reflect.get(t, k)) }) : n);
+const raw = n => (n && n[RAW]) || n;
 class Node {
   constructor(type) { this.type = type; this.children = []; this.parent = null; }
   getType() { return this.type; }
   getParent() { return this.parent; }
   getNumChildren() { return this.children.length; }
-  getChild(i) { return this.children[i]; }
-  getChildIndex(c) { return this.children.indexOf(c); }
-  removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); c.parent = null; return this; }
+  getChild(i) { return wrap(this.children[i]); }
+  getChildIndex(c) { return this.children.indexOf(raw(c)); }
+  removeChild(c) { c = raw(c); const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); c.parent = null; return this; }
   removeFromParent() { if (this.parent) this.parent.removeChild(this); return this; }
   add(c, i = this.children.length) { c.parent = this; this.children.splice(i, 0, c); return c; }
   getText() { return this.children.map(c => c.getText()).join(this.type === T.TABLE_CELL || this.type === T.BODY_SECTION ? '\n' : this.type === T.TABLE_ROW ? '\t' : '\n'); }
@@ -31,12 +37,12 @@ class Img extends Node {
 class Cell extends Node { constructor() { super(T.TABLE_CELL); } }
 class Row extends Node {
   constructor() { super(T.TABLE_ROW); }
-  getNumCells() { return this.children.length; } getCell(i) { return this.children[i]; }
+  getNumCells() { return this.children.length; } getCell(i) { return wrap(this.children[i]); }
   copy() { const r = new Row(); this.children.forEach(c => { const n = r.add(new Cell()); n.add(new Para(c.getText())); }); return r; }
 }
 class Table extends Node {
   constructor() { super(T.TABLE); }
-  getNumRows() { return this.children.length; } getRow(i) { return this.children[i]; }
+  getNumRows() { return this.children.length; } getRow(i) { return wrap(this.children[i]); }
   appendTableRow(r) { return this.add(r); }
 }
 class Container extends Node {
@@ -50,9 +56,11 @@ function build(tree, into) {
     else if (n.t) { const t = into.add(new Table()); n.t.forEach(r => { const row = t.add(new Row()); r.forEach(c => { const cell = row.add(new Cell()); build(c.length ? c : [{ p: '' }], cell); }); }); }
   });
 }
-export function fakeDocument(tree) {
+export function fakeDocument(tree, opts = {}) {
+  fresh = false;
   const body = new Container(T.BODY_SECTION);
   build(tree, body);
+  fresh = !!opts.freshWrappers;
   return { getBody: () => body };
 }
 export const DocumentApp = { ElementType: T };
