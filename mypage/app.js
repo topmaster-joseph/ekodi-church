@@ -307,6 +307,8 @@ async function loadBulletinEditor(){
       if(r?.photo_url){box.dataset.inherit=r.photo_url;box.dataset.inheritDate=r.service_date;if(!$('bePhotoCaption').value)$('bePhotoCaption').value=r.bulletin?.photoCaption||''}}catch{}
   }
   showPhotoPreview();
+  // Group photos shared in the month before this Sunday, ready to pick.
+  window.EkodiPhotoSuggest?.mount($('bePhotoSuggest'),date,pickSuggested).catch(()=>{});
   $('beStatus').textContent=b.week?'불러왔습니다. 고친 뒤 [주보 저장]을 누르세요.':'이 날짜의 예배 페이지가 아직 없습니다. 내용을 입력해 저장할 수 있습니다.';
 }
 function showPhotoPreview(){
@@ -341,13 +343,23 @@ function drawEdit(canvas,maxSide){
 function previewEdit(){if(drawEdit($('beCanvas'),900))$('beEditInfo').textContent='보이는 모습 그대로 저장됩니다. 크기는 주보에 맞게 자동으로 줄어듭니다.'}
 function resetEdit(){edit.rot=0;$('beRatio').value='1.3333';$('beZoom').value='1';$('beX').value='50';$('beY').value='50';$('beBright').value='100';previewEdit()}
 async function openEditor(file){
-  const box=$('bePhotoEdit');edit.img=null;box.hidden=true;if(!file)return;
+  const box=$('bePhotoEdit');edit.img=null;edit.picked=null;box.hidden=true;if(!file)return;
   // createImageBitmap decodes the file directly; a blob: image URL is blocked by the site CSP (img-src).
   let img;
   try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}
   catch{try{img=await createImageBitmap(file)}catch{$('beStatus').textContent='이 사진은 열 수 없습니다. 휴대폰 사진(HEIC)이면 JPG로 바꾸거나 구글 드라이브 링크를 써 주세요.';return}}
   edit.img=img;box.hidden=false;resetEdit();$('beStatus').textContent='사진을 불러왔습니다. 모양을 맞춘 뒤 [주보 저장]을 누르세요.';
   const mode=document.querySelector('input[name=bePhotoMode][value=photo]');if(mode)mode.checked=true;
+}
+async function pickSuggested(item){
+  try{
+    $('beStatus').textContent='추천 사진을 여는 중…';
+    const blob=await window.EkodiPhotoSuggest.blob(item.src);
+    await openEditor(blob);if(!edit.img)return;
+    edit.picked=blob;$('beRatio').value='0';previewEdit();
+    $('bePhotoCaption').value=window.EkodiPhotoSuggest.caption(item);
+    $('beStatus').textContent='추천 사진을 열었습니다. 모양을 맞춘 뒤 [주보 저장]을 누르면 주보에 들어갑니다.';
+  }catch(error){$('beStatus').textContent='추천 사진을 열지 못했습니다: '+error.message}
 }
 async function editedBlob(){
   const c=document.createElement('canvas');
@@ -380,14 +392,14 @@ async function saveBulletin(){
     bulletin.images=beImages;
     // The Google 주보 original takes the same edit (Apps Script write-back).
     bulletin._pendingOriginal={at:patch.updated_at,from:'mypage-form'};
-    const file=edit.img?$('bePhoto').files?.[0]:null;
+    const file=edit.img?($('bePhoto').files?.[0]||edit.picked||null):null;
     const drive=driveThumb($('beDriveLink').value);
     if($('beDriveLink').value.trim()&&!drive)throw new Error('구글 드라이브 파일 링크를 확인해 주세요.');
     if(file)patch.photo_url=await uploadPhoto(date);else if(drive)patch.photo_url=drive;else if(bulletin.photoMode==='photo'&&!$('bulletinEditor').dataset.photo&&$('bulletinEditor').dataset.inherit)patch.photo_url=$('bulletinEditor').dataset.inherit;
     if(bulletin.photoMode==='photo'&&!patch.photo_url&&!$('bulletinEditor').dataset.photo)bulletin.photoMode='blank';
     let saved=await rest(TABLE+'?service_type=eq.sunday&service_date=eq.'+date,{method:'PATCH',body:patch,prefer:'return=representation'});
     if(!saved?.length){const p=payload();await rest(TABLE+'?on_conflict=service_type,service_date',{method:'POST',body:{...record(p,false),...patch},prefer:'resolution=merge-duplicates,return=minimal'})}
-    $('bePhoto').value='';edit.img=null;$('bePhotoEdit').hidden=true;$('beDriveLink').value='';if(patch.photo_url){$('bulletinEditor').dataset.photo=patch.photo_url;$('bulletinEditor').dataset.inherit='';showPhotoPreview()}$('beStatus').textContent='저장했습니다. [주보 화면 열기]로 확인하세요.';
+    $('bePhoto').value='';edit.img=null;edit.picked=null;$('bePhotoEdit').hidden=true;$('beDriveLink').value='';if(patch.photo_url){$('bulletinEditor').dataset.photo=patch.photo_url;$('bulletinEditor').dataset.inherit='';showPhotoPreview()}$('beStatus').textContent='저장했습니다. [주보 화면 열기]로 확인하세요.';
   }catch(error){$('beStatus').textContent='저장 실패: '+error.message}
   finally{btn.disabled=false}
 }

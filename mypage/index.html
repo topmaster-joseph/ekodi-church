@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>에코디교회 예배준비실 · 원본 문서 편집</title>
   <meta name="description" content="에코디교회 예배준비실 · 예배 운영 콘솔에서 설교·주보·PPT Google 원본을 편집하고 예배자료를 관리합니다.">
-  <link rel="stylesheet" href="/ekodichurch/mypage/styles.css?v=20261208-date-tabs">
+  <link rel="stylesheet" href="/ekodichurch/mypage/styles.css?v=20261212-photo-suggest">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
@@ -59,6 +59,7 @@
           <label><input type="radio" name="bePhotoMode" value="blank"> 빈 공간</label>
           <label><input type="radio" name="bePhotoMode" value="text"> 문구</label>
         </fieldset>
+        <div class="photo-suggest"><b>최근 한 달 단체사진 추천</b><small class="hint">에코디교회·에코디선교회 행사에서 공유된 단체사진입니다. 누르면 아래 편집창에 열리고, [주보 저장]을 누르면 주보와 Google 주보 원본에 들어갑니다.</small><div id="bePhotoSuggest"></div></div>
         <label>사진 설명<input id="bePhotoCaption" placeholder="예: 2026년 10월 03일, 고창 핑크뮬리에서"></label>
         <label>내 컴퓨터에서 사진 올리기<input id="bePhoto" type="file" accept="image/*"><small class="hint">큰 사진도 그대로 고르세요. 저장할 때 주보에 맞는 크기로 자동으로 줄여 올립니다.</small></label>
         <label>또는 구글 드라이브 사진 링크<input id="beDriveLink" placeholder="드라이브에서 [공유 → 링크 복사] 후 붙여넣기"><small class="hint">드라이브 파일은 '링크가 있는 모든 사용자'로 공유되어 있어야 보입니다. <a href="https://drive.google.com/drive/search?q=type:image" target="_blank" rel="noopener">드라이브 사진 찾기 ↗</a></small></label>
@@ -155,7 +156,9 @@
     </div>
   </main>
 
-  <script src="/ekodichurch/mypage/app.js?v=20261208-date-tabs"></script>
-  <script src="/ekodichurch/mypage/bulletin-sheet.js?v=20261206"></script>
+  <script src="/ekodichurch/worship/photo-suggest.js?v=20261212"></script>
+  <script src="/ekodichurch/mypage/app.js?v=20261212-photo-suggest"></script>
+  <script src="/ekodichurch/mypage/bulletin-sheet.js?v=20261212orig"></script>
+<script src="/sosik/embed.js" defer data-ekodi-newsletter-embed="v1"></script>
 </body>
 </html>

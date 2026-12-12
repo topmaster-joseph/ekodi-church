@@ -1,0 +1,29 @@
+{
+  "schema": "ekodi.church.group-photos.v1",
+  "photos": [
+    {
+      "src": "/ekodichurch/events/2026-12-05-kpmc-christmas-caroling/01.webp",
+      "date": "2026-12-05",
+      "org": "church",
+      "title": "재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄찬양팀 방문",
+      "caption": "2026년 12월 05일, KPMC 순회 성탄찬양팀과 함께",
+      "event": "2026-12-05-kpmc-christmas-caroling"
+    },
+    {
+      "src": "/ekodichurch/events/2026-12-05-kpmc-christmas-caroling/08.webp",
+      "date": "2026-12-05",
+      "org": "church",
+      "title": "재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄찬양팀 방문",
+      "caption": "2026년 12월 05일, KPMC 순회 성탄찬양팀과 함께",
+      "event": "2026-12-05-kpmc-christmas-caroling"
+    },
+    {
+      "src": "/ekodichurch/events/2026-12-05-kpmc-christmas-caroling/09.webp",
+      "date": "2026-12-05",
+      "org": "church",
+      "title": "재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄찬양팀 방문",
+      "caption": "2026년 12월 05일, KPMC 순회 성탄찬양팀과 함께",
+      "event": "2026-12-05-kpmc-christmas-caroling"
+    }
+  ]
+}

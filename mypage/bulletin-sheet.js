@@ -78,7 +78,7 @@
     // The bulletin page's own overlay (saved edits, songs, photo) on these sheets.
     await new Promise(resolve => {
       const s = document.createElement('script');
-      s.src = '/ekodichurch/worship/bulletin-data.js?v=20261206sheet';
+      s.src = '/ekodichurch/worship/bulletin-data.js?v=20261212orig';
       s.dataset.date = date;
       s.dataset.manual = '1';
       s.onload = resolve; s.onerror = resolve;
@@ -98,8 +98,20 @@
     EDITABLE.forEach(name => { const el = box.querySelector(`[data-b="${name}"]`); if (el) { el.contentEditable = 'true'; el.classList.add('sheet-edit'); } });
     box.querySelectorAll('.bp-order table tr').forEach(tr => {
       const label = slot(tr.children[0] && tr.children[0].textContent);
-      const cell = tr.children[1];
+      // Original-style weeks have a separate detail column (td.bp-detail).
+      const detail = tr.querySelector('.bp-detail');
+      const cell = detail || tr.children[1];
       if (!cell) return;
+      if (detail && (/(찬양|찬송)$/.test(label) || label === '말씀봉독' || label === '말씀선포')) {
+        const value = (cell.querySelector('.bp-song') || cell).textContent.trim();
+        const span = document.createElement(label.startsWith('말씀') && !/(찬양|찬송)$/.test(label) ? 'span' : 'small');
+        span.className = /(찬양|찬송)$/.test(label) ? 'bp-song sheet-song sheet-edit' : 'sheet-edit sheet-order';
+        span.dataset.slot = label;
+        span.contentEditable = 'true';
+        span.textContent = value;
+        cell.replaceChildren(span);
+        return;
+      }
       if (/(찬양|찬송)$/.test(label)) {
         let song = cell.querySelector('.bp-song');
         if (!song) { song = document.createElement('small'); song.className = 'bp-song'; cell.appendChild(song); }
