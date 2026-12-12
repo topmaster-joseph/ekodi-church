@@ -63,6 +63,12 @@ body:has(main :target) .hero{display:none!important}
   min-height:430px;
   border-radius:16px;
 }
+/* YouTube card: video sits right under its description (no empty band), and the
+   one action stays readable on the dark card. The channel link lives once, below. */
+#online .online-triad--broadcast .media-card .compact-video{margin-top:18px}
+#online .online-triad--broadcast .media-card .youtube-direct-actions{margin-top:auto;padding-top:18px;justify-content:center}
+#online .online-triad--broadcast .media-card .youtube-direct-actions .button.primary{background:#fff;color:var(--deep);border:1px solid #fff}
+#online .online-triad--broadcast .media-card .youtube-direct-actions .button.primary:hover{background:#ffffffe6}
 #online .online-head,#online .giving-strip{max-width:var(--church-content-width);margin-inline:auto}
 .church-footer-inner{max-width:var(--church-content-width)!important}
 
