@@ -12,7 +12,7 @@ test('assembly page is member-facing, not indexed, and uses only same-origin scr
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   const srcs = [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]);
   assert.ok(srcs.length >= 2);
-  for (const s of srcs) assert.ok(s.startsWith('/ekodichurch/') || s === '/points-presence-boot.js', s); // same-origin EKODI points boot (#6739)
+  for (const s of srcs) assert.ok(s.startsWith('/ekodichurch/') || s === '/points-presence-boot.js' || s === '/sosik/embed.js', s); // + same-origin EKODI newsletter module (2026-12-12) // same-origin EKODI points boot (#6739)
   assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>/);
   assert.match(js, /const STATIC = '\/ekodichurch\/assembly\/2026\/assembly\.json'/);
   assert.match(html, /<title>2026년 제3회 공동의회 \| 에코디교회<\/title>/);
