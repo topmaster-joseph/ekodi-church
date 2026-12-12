@@ -1,0 +1,17 @@
+/* 예배·방송 > 주보 / PPT 바로 보기 */
+.church-worship-embed{width:min(1120px,calc(100% - 32px));margin:18px auto 40px}
+.church-worship-embed-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:0 0 10px}
+.church-worship-embed-bar h2{margin:0;font-size:clamp(19px,2.2vw,24px);color:#173b2d}
+.church-worship-embed-bar span{color:#5f7067;font-size:13px}
+.church-worship-embed-bar a{margin-left:auto;font-size:13px;font-weight:700;color:#2f5d46;text-underline-offset:3px}
+.church-worship-embed iframe{display:block;width:100%;border:1px solid #dfe6e0;border-radius:14px;background:#fff}
+#bulletin iframe{min-height:640px;height:1400px}
+#slides iframe{aspect-ratio:16/9;height:auto;background:#13382f}
+/* 온라인 방송과 유튜브 채널을 나눠 보인다 */
+body[data-church-selected-section="youtube"] #online .live-card,
+body[data-church-selected-section="youtube"] #online .giving-strip{display:none!important}
+body[data-church-selected-section="online"] #online .media-card,
+body[data-church-selected-section="online"] #online .church-live-youtube{display:none!important}
+body[data-church-selected-section="youtube"] #online .online-triad,
+body[data-church-selected-section="online"] #online .online-triad{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:560px){.church-worship-embed{width:calc(100% - 20px)}#bulletin iframe{height:1200px}}

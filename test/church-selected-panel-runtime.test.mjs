@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../church-section-nav.js',import.meta.url),'utf8');
 function harness(initial=''){
  const handlers={};
- const sectionNames=['hero','church-public-panels','church-live-entry','weekly-worship','about','worship','message','community','partner-news','online','location'];
+ const sectionNames=['hero','church-public-panels','church-live-entry','weekly-worship','bulletin','slides','about','worship','message','community','partner-news','online','location'];
  const createClassList=()=>{
    const set=new Set();
    return {
@@ -60,9 +60,15 @@ test('initial landing shows only welcome and previews; menu selects only its own
  assert.deepEqual(h.active(),['hero','church-public-panels']);
  h.location.hash='#worship';h.handlers.hashchange();
  assert.deepEqual(h.active(),['worship']);
- assert.equal(h.main.subnav.children.length,3);
+ assert.equal(h.main.subnav.children.length,5,'예배안내·주보·PPT·온라인 방송·유튜브 채널');
  h.location.hash='#weekly-worship';h.handlers.hashchange();
  assert.deepEqual(h.active(),['weekly-worship']);
+ h.location.hash='#bulletin';h.handlers.hashchange();
+ assert.deepEqual(h.active(),['bulletin']);
+ h.location.hash='#slides';h.handlers.hashchange();
+ assert.deepEqual(h.active(),['slides']);
+ h.location.hash='#youtube';h.handlers.hashchange();
+ assert.deepEqual(h.active(),['online']);
  h.location.hash='#together';h.handlers.hashchange();
  assert.deepEqual(h.active(),['community']);
  assert.equal(h.main.subnav.children.length,6);

@@ -12,10 +12,13 @@
   main.prepend(strip);
 
   const categories={
+    // 2026-12-12 owner: 주보·PPT를 주보와 PPT로 나누고, 유튜브 채널을 따로 바로 보인다.
     worship:[
       ['예배안내','#worship'],
-      ['주보·PPT','#weekly-worship'],
-      ['온라인 방송','#online']
+      ['주보','#bulletin'],
+      ['PPT','#slides'],
+      ['온라인 방송','#online'],
+      ['유튜브 채널','#youtube']
     ],
     together:[
       ['교회소개','#about'],
@@ -27,7 +30,7 @@
     ]
   };
   const match={
-    worship:'worship','weekly-worship':'worship',online:'worship',
+    worship:'worship','weekly-worship':'worship',bulletin:'worship',slides:'worship',online:'worship',youtube:'worship',
     together:'together',about:'together',community:'together',
     'partner-news':'together',location:'together'
   };
@@ -35,7 +38,10 @@
     home:['hero','church-public-panels'],
     worship:['worship'],
     'weekly-worship':['weekly-worship'],
+    bulletin:['bulletin'],
+    slides:['slides'],
     online:['online'],
+    youtube:['online'],
     together:['community'],
     about:['about'],
     community:['community'],
@@ -84,9 +90,13 @@
     window.EKODIChurchI18n?.refresh?.();
     // URL back/forward navigation also restores the selected content.
     if(key!=='home'){
-      const focus=strip.hidden?sections.find(node=>showing.has(name(node))):strip;
-      if(focus && location.hash){
-        requestAnimationFrame(()=>focus.scrollIntoView({block:'start',behavior:'auto'}));
+      // Only the selected content is shown, so the page top is the subnav itself.
+      // Scrolling the subnav into view hid it under the sticky header (2026-12-12).
+      if(location.hash){
+        if(strip.hidden){
+          const focus=sections.find(node=>showing.has(name(node)));
+          if(focus)requestAnimationFrame(()=>focus.scrollIntoView({block:'start',behavior:'auto'}));
+        }else requestAnimationFrame(()=>window.scrollTo?.({top:0,behavior:'auto'}));
       }
     }
   }

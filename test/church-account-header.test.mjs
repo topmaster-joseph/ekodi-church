@@ -23,7 +23,7 @@ class Element {
   addEventListener(type, callback) { this.listeners[type] = callback; }
 }
 
-function setup({ session = null, user = null, profile = null } = {}) {
+function setup({ session = null, user = null, profile = null, platformAdmin = false, siteAccess = null } = {}) {
   const header = new Element('header');
   const map = new Map();
   if (session) map.set(KEY, JSON.stringify(session));
@@ -50,14 +50,17 @@ function setup({ session = null, user = null, profile = null } = {}) {
     if (String(url).endsWith('/auth/v1/user')) return { ok: Boolean(user), json: async () => user };
     if (String(url).endsWith('/profile-api/me')) return { ok: Boolean(profile), json: async () => profile };
     if (String(url).includes('/auth/v1/logout')) return { ok: true };
+    if (String(url).endsWith('/rpc/is_platform_admin')) return { ok: true, json: async () => platformAdmin };
+    if (String(url).endsWith('/rpc/current_site_access')) return { ok: true, json: async () => siteAccess };
     throw new Error('unexpected network call: ' + url);
   };
   runInNewContext(script, { document, window, location, localStorage, fetch, Event, URL,
     AbortController, setTimeout, clearTimeout, Date });
   const account = header.children.at(-1);
   const [login, signed] = account.children;
-  const [name, logout] = signed.children;
-  return { login, signed, name, logout, account, map, events, requests,
+  const [admin, name, logout] = signed.children;
+  const [platformLink, siteLink] = admin.children;
+  return { login, signed, admin, platformLink, siteLink, name, logout, account, map, events, requests,
     get reloads() { return reloads; } };
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 15));
@@ -107,4 +110,18 @@ test('account names are truncated, not raw identity strings', async () => {
   await tick();
   assert.ok(Array.from(ui.name.textContent).length <= 13);
   assert.doesNotMatch(ui.name.textContent, /@|secret/);
+});
+
+test('admin buttons follow server-checked roles: 최고관리자 sees both, site admin sees 사이트관리 only, member sees none', async () => {
+  const mk = id => ({ access_token: 'token-'+id, expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id } });
+  const a = mk('p-admin'); const top = setup({ session: a, user: a.user, platformAdmin: true });
+  await tick();
+  assert.equal(top.admin.hidden, false); assert.equal(top.platformLink.hidden, false); assert.equal(top.siteLink.hidden, false);
+  assert.equal(top.platformLink.href, 'https://ekodi.kr/admin'); assert.equal(top.siteLink.href, '/ekodichurch/admin');
+  const b = mk('p-site'); const site = setup({ session: b, user: b.user, siteAccess: { status: 'active', role: 'tenant_admin' } });
+  await tick();
+  assert.equal(site.admin.hidden, false); assert.equal(site.platformLink.hidden, true); assert.equal(site.siteLink.hidden, false);
+  const c = mk('p-member'); const member = setup({ session: c, user: c.user, siteAccess: { status: 'active', role: 'member' } });
+  await tick();
+  assert.equal(member.admin.hidden, true); assert.equal(member.platformLink.hidden, true); assert.equal(member.siteLink.hidden, true);
 });

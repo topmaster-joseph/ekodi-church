@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="church-account-header.css">
   <link rel="stylesheet" href="church-shared-calendar.css">
   <script src="church-section-nav.js" defer></script>
+  <script src="church-worship-embeds.js" defer></script>
+  <link rel="stylesheet" href="church-worship-embeds.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
@@ -41,7 +43,6 @@
       <a href="/ekodichurch/notices/">공지사항</a>
       <a href="/ekodichurch/devotion/">매일묵상</a>
       <a href="/ekodichurch/#worship">예배·방송</a>
-      <a href="/ekodichurch/worship/">주보</a>
       <a href="/ekodichurch/schedule/">주요일정</a>
       <a href="/ekodichurch/#together">함께하기</a>
       <a href="/qtin/church">큐티인 신청</a>
@@ -69,7 +70,7 @@
         <p class="hero-copy">세상에서 구별된 에클레시아, 하나님과 하나된 코이노니아, 세상 속에 증인된 디아스포라.<br><strong class="hero-jubilee">그리고 자유와 회복을 일상과 관계 안에서 살아내는 희년.</strong></p>
         <div class="overview-grid" aria-label="에코디교회 주요 서비스">
           <a href="/ekodichurch/devotion/"><span>01</span><strong>매일묵상</strong><small>오늘의 말씀과 묵상기도</small></a>
-          <a href="/ekodichurch/#worship"><span>02</span><strong>예배·방송</strong><small>예배안내·주보·온라인 방송</small></a>
+          <a href="/ekodichurch/#worship"><span>02</span><strong>예배·방송</strong><small>예배안내·주보·PPT·온라인 방송</small></a>
           <a href="/ekodichurch/notices/"><span>03</span><strong>공지사항</strong><small>교회에서 전하는 알림</small></a>
           <a href="/ekodichurch/schedule/"><span>04</span><strong>주요일정</strong><small>교회·선교회 공개 일정</small></a>
           <a href="/ekodichurch/#together"><span>05</span><strong>함께하기</strong><small>공동체·협력소식·오시는 길</small></a>
@@ -147,6 +148,16 @@
         <article class="value-card reveal"><span>03 · DI</span><div class="line-icon ripple">◎</div><h3>디아스포라</h3><p>가정과 일터, 학교와 이웃에서 복음의 증인으로 살아가는 공동체입니다.</p></article>
         <article class="value-card jubilee-card reveal"><span>04 · JUBILEE</span><div class="line-icon jubilee-icon">↺</div><h3>희년</h3><p>하나님이 주신 자유와 회복을 삶과 관계, 공동체 안에 흘려보내며 모든 것이 제자리를 찾도록 살아냅니다.</p><small>레위기 25 · 누가복음 4</small></article>
       </div>
+    </section>
+
+    <section class="church-worship-embed" id="bulletin" data-church-worship-embed="bulletin" aria-labelledby="church-bulletin-heading">
+      <div class="church-worship-embed-bar"><h2 id="church-bulletin-heading">주보</h2><span data-embed-date></span><a data-embed-open target="_blank" rel="noopener">새 창으로 보기 ↗</a></div>
+      <iframe title="에코디교회 주보" data-embed-frame loading="lazy" referrerpolicy="same-origin"></iframe>
+    </section>
+
+    <section class="church-worship-embed" id="slides" data-church-worship-embed="stage" aria-labelledby="church-slides-heading">
+      <div class="church-worship-embed-bar"><h2 id="church-slides-heading">PPT</h2><span data-embed-date></span><a data-embed-open target="_blank" rel="noopener">전체 화면으로 보기 ↗</a></div>
+      <iframe title="에코디교회 예배 PPT 16:9" data-embed-frame loading="lazy" referrerpolicy="same-origin" allow="fullscreen" allowfullscreen></iframe>
     </section>
 
     <section class="worship section" id="worship">

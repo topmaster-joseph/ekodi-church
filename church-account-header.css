@@ -33,3 +33,14 @@
   .site-header .church-account-logout{padding:7px 8px}
   .site-header{gap:8px!important}
 }
+
+/* 권한별 관리 버튼 (전체관리·사이트관리) */
+.site-header .church-account:has(.church-account-admin:not([hidden])){max-width:390px}
+.site-header .church-account-admin{display:flex;align-items:center;gap:5px}
+.site-header .church-account-admin-link{
+  display:inline-flex;align-items:center;min-height:34px;padding:7px 11px;border-radius:999px;
+  background:#173b2d;border:1px solid #173b2d;color:#fff;text-decoration:none;white-space:nowrap;font:inherit;
+}
+.site-header .church-account-admin-link:hover,.site-header .church-account-admin-link:focus-visible{background:#22714e;border-color:#22714e}
+@media(max-width:1023px){.site-header .church-account:has(.church-account-admin:not([hidden])){max-width:min(70vw,330px)}}
+@media(max-width:560px){.site-header .church-account-admin-link{padding:6px 8px;font-size:11px}.site-header .church-account:has(.church-account-admin:not([hidden])) .church-account-name{display:none}}
