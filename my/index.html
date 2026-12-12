@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=20261208">
+  <link rel="stylesheet" href="./styles.css?v=20261212">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -46,19 +46,28 @@
         <button type="button" id="tab-worship" role="tab" data-member-tab="worship" aria-controls="panel-worship" aria-selected="true" tabindex="0"><small>WORSHIP</small><strong>예배·방송</strong></button>
         <button type="button" id="tab-devotion" role="tab" data-member-tab="devotion" aria-controls="panel-devotion" aria-selected="false" tabindex="-1"><small>DEVOTION</small><strong>매일묵상</strong></button>
         <button type="button" id="tab-community" role="tab" data-member-tab="community" aria-controls="panel-community" aria-selected="false" tabindex="-1"><small>COMMUNITY</small><strong>공동체 활동</strong></button>
-        <button type="button" id="tab-live" role="tab" data-member-tab="live" aria-controls="panel-live" aria-selected="false" tabindex="-1"><small>LIVE</small><strong>실시간 연결</strong></button>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
         <button type="button" id="tab-attendance" role="tab" data-member-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><small>MY ATTENDANCE</small><strong>나의 출결</strong></button>
-        <button type="button" id="tab-prep" role="tab" data-member-tab="prep" aria-controls="panel-prep" aria-selected="false" tabindex="-1" hidden><small>WORSHIP ROOM</small><strong>예배준비실</strong></button>
       </div>
     </nav>
     <div class="member-panel-stack" id="memberPanelStack">
-    <section class="member-panel member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
     <section class="member-panel" id="panel-worship" role="tabpanel" aria-labelledby="tab-worship" tabindex="0">
-      <div class="member-panel-heading"><h2>예배·방송</h2><p>모이는 예배에서 흩어지는 삶까지, 주일과 토요일의 말씀을 이어갑니다.</p></div>
+      <div class="member-panel-heading"><h2>예배·방송</h2><p>예배 안내와 실시간 방송, 예배 준비까지 한곳에서 이어갑니다.</p></div>
+      <div class="member-subtabs" role="tablist" aria-label="예배·방송 세부 메뉴">
+      <button type="button" role="tab" data-worship-tab="service" id="worship-tab-service" aria-controls="worship-panel-service" aria-selected="true" tabindex="0">예배·말씀</button>
+      <button type="button" role="tab" data-worship-tab="live" id="worship-tab-live" aria-controls="worship-panel-live" aria-selected="false" tabindex="-1">실시간 연결</button>
+      <button type="button" role="tab" data-worship-tab="prep" id="tab-prep" aria-controls="panel-prep" aria-selected="false" tabindex="-1" hidden>예배준비실</button>
+      </div>
+    <section class="worship-detail" id="worship-panel-service" role="tabpanel" aria-labelledby="worship-tab-service">
       <div class="member-action-grid"><a class="member-action" href="/ekodichurch/#weekly-worship"><strong>주일모임 예배자료</strong><span>주보·말씀·PPT 및 예배 진행</span><b aria-hidden="true">→</b></a>
 <a class="member-action" href="/ekodichurch/#worship"><strong>예배 안내</strong><span>주일·토요모임과 기도 시간</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/live/church/"><strong>예배 방송 시청</strong><span>현재 공개된 EKODI Live 보기</span><b aria-hidden="true">→</b></a></div>
+<a class="member-action" href="https://www.youtube.com/@ekodichurch"><strong>유튜브 채널</strong><span>에코디교회 지난 예배와 메시지</span><b aria-hidden="true">→</b></a></div>
+    </section>
+    <section class="worship-detail" id="worship-panel-live" role="tabpanel" aria-labelledby="worship-tab-live" hidden>
+      <div class="member-action-grid"><a class="member-action" href="/live/church/"><strong>EKODI Live 시청</strong><span>공개된 예배·모임 방송에 참여</span><b aria-hidden="true">→</b></a>
+<a class="member-action" href="/live/church/?mode=studio&activity=sunday"><strong>방송 준비실</strong><span>진행 권한 확인 후 스튜디오 이용</span><b aria-hidden="true">→</b></a></div>
+    </section>
+    <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
     </section>
     <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>매일묵상</h2><p>오늘의 말씀을 읽고 질문하며 작은 실천을 이어갑니다.</p></div>
@@ -71,12 +80,6 @@
 <a class="member-action" href="/ekodichurch/schedule/"><strong>주요일정</strong><span>모임·행사·선교 일정</span><b aria-hidden="true">→</b></a>
 <a class="member-action" href="/ekodichurch/notices/"><strong>공지사항</strong><span>교회가 전하는 소식</span><b aria-hidden="true">→</b></a>
 <a class="member-action" href="/ekodichurch/community/"><strong>교인 게시판</strong><span>교회 등록회원의 나눔·기도제목</span><b aria-hidden="true">→</b></a></div>
-    </section>
-    <section class="member-panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live" tabindex="0" hidden>
-      <div class="member-panel-heading"><h2>실시간 연결</h2><p>교회 예배와 활동을 라이브로 함께합니다.</p></div>
-      <div class="member-action-grid"><a class="member-action" href="/live/church/"><strong>EKODI Live 시청</strong><span>공개된 예배·모임 영상에 참여</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/live/church/?mode=studio&activity=sunday"><strong>방송 준비실</strong><span>진행 권한 확인 후 스튜디오 이용</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="https://www.youtube.com/@ekodichurch"><strong>유튜브 채널</strong><span>에코디교회 지난 예배와 메시지</span><b aria-hidden="true">→</b></a></div>
     </section>
     <section class="member-panel" id="panel-giving" role="tabpanel" aria-labelledby="tab-giving" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>나의 헌금</h2><p>헌금 기록은 로그인한 본인에게만 표시됩니다. 다른 교인의 자료는 보이지 않습니다.</p></div>
@@ -133,10 +136,10 @@
   <script src="./language.js" defer></script>
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./tabbed-home.js" defer></script>
+  <script src="./tabbed-home.js?v=20261212" defer></script>
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
-  <script src="./prep-tab.js?v=202612085" defer></script>
+  <script src="./prep-tab.js?v=20261212" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
   <script src="/ekodichurch/church-member-navigation.js" defer></script>
 </body>

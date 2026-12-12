@@ -1,4 +1,4 @@
-// 예배준비실 inside 마이페이지: shown only to church worship managers.
+// 예배준비실 inside 마이페이지 › 예배·방송: a sub-tab shown only to church worship managers.
 // The 예배준비실 markup, styles and app stay in /ekodichurch/mypage/ as the single
 // source; this tab loads them into the member page on first open.
 (() => {
@@ -69,9 +69,10 @@
     if (ok) {
       tab.hidden = false;
       if (wanted) { tab.click(); void load(); }
+      else if (tab.getAttribute('aria-selected') === 'true') void load();
     } else if (wanted) {
       panel.hidden = true;
-      document.getElementById('tab-worship')?.click();
+      document.getElementById('worship-tab-service')?.click();
     }
   });
 })();
