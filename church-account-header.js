@@ -29,7 +29,22 @@
   logout.className = 'church-account-logout';
   logout.type = 'button';
   logout.textContent = '로그아웃';
-  signed.append(name, logout);
+  // 관리 버튼: 서버가 확인한 권한일 때만 보인다. 보이기만 할 뿐, 실제 권한은 각 관리 화면이 다시 확인한다.
+  const adminLinks = document.createElement('span');
+  adminLinks.className = 'church-account-admin';
+  adminLinks.hidden = true;
+  const platformAdmin = document.createElement('a');
+  platformAdmin.className = 'church-account-admin-link';
+  platformAdmin.href = 'https://ekodi.kr/admin';
+  platformAdmin.textContent = '전체관리';
+  platformAdmin.hidden = true;
+  const siteAdmin = document.createElement('a');
+  siteAdmin.className = 'church-account-admin-link';
+  siteAdmin.href = '/ekodichurch/admin';
+  siteAdmin.textContent = '사이트관리';
+  siteAdmin.hidden = true;
+  adminLinks.append(platformAdmin, siteAdmin);
+  signed.append(adminLinks, name, logout);
   account.append(login, signed);
   header.append(account);
 
@@ -50,7 +65,36 @@
     url.searchParams.set('return_to', location.origin + location.pathname + location.search);
     return url.href;
   }
+  function hideAdmin() {
+    adminLinks.hidden = true;
+    platformAdmin.hidden = true;
+    siteAdmin.hidden = true;
+  }
+  async function rpc(fn, body, token) {
+    try {
+      const response = await request(AUTH + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { apikey: PUBLIC_KEY, authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  }
+  async function showAdmin(token, version) {
+    const [platform, site] = await Promise.all([
+      rpc('is_platform_admin', {}, token),
+      rpc('current_site_access', { p_site_key: 'church' }, token)
+    ]);
+    if (version !== generation || read().token !== token) return;
+    const isPlatform = platform === true;
+    // 최고관리자는 모든 사이트 관리 권한을 함께 가진다.
+    const isSite = isPlatform || (site?.status === 'active' && site?.role === 'tenant_admin');
+    platformAdmin.hidden = !isPlatform;
+    siteAdmin.hidden = !isSite;
+    adminLinks.hidden = !(isPlatform || isSite);
+  }
   function guest() {
+    hideAdmin();
     login.href = loginUrl();
     login.hidden = false;
     signed.hidden = true;
@@ -133,6 +177,7 @@
       if (version !== generation || !user?.id || user.id !== read().session?.user?.id ||
           read().token !== token) return;
       member(safeName(null, user));
+      void showAdmin(token, version);
       // The server-owned Person display name overrides optional provider metadata.
       try {
         const profileResponse = await request(PROFILE, {

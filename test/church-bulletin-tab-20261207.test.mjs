@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('주보 tab sits right after 예배·방송 on every Church header and points to the latest-bulletin page', () => {
+test('주보 lives inside 예배·방송 (2026-12-12), not in the header; the latest-bulletin page stays reachable', () => {
   for (const path of ['index.html', 'devotion/index.html', 'notices/index.html', 'schedule/index.html', 'together/index.html']) {
     const nav = read(path).match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0] || '';
-    assert.match(nav, /예배·방송<\/a>\s*<a href="\/ekodichurch\/worship\/">주보<\/a>/, path);
+    assert.doesNotMatch(nav, />주보<\/a>/, path);
   }
+  assert.match(read('church-section-nav.js'), /\['주보','#bulletin'\]/);
   const page = read('worship/index.html');
   assert.match(page, /<script src="\.\/latest\.js\?v=20261207" defer><\/script>/);
   assert.doesNotMatch(page, /<script>(?!<)/, 'no inline script (CSP script-src self)');
