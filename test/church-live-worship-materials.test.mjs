@@ -70,7 +70,7 @@ test('broadcast live defaults to the verified latest Sunday while keeping dated 
  assert.equal(next.slides[11].sermonTitle,true);
  assert.equal(next.slides[12].title,'마음과 손을 들고 돌아가자');
  const bulletin=read('worship/2026-12-13/index.html');
- assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing · 12\/13–12\/19/);
+ assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing<\/h3>/);assert.match(bulletin,/<th>일 <b>12\/13<\/b><\/th>/);assert.match(bulletin,/<th>토 <b>12\/19<\/b><\/th>/);
  assert.doesNotMatch(bulletin,/12\/06–12\/12/);
  new Function(js);
 });

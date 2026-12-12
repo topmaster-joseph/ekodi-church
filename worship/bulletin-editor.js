@@ -95,9 +95,9 @@
     return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('이미지를 처리하지 못했습니다'))), 'image/jpeg', 0.86));
   }
 
-  async function upload(file) {
+  async function upload(file, kind = 'image') {
     const blob = await shrink(file);
-    const path = `sunday/${date}/image-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+    const path = `sunday/${date}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
     const response = await fetch(`${SUPABASE_URL}/storage/v1/object/church-bulletin/${path}`, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + key, 'content-type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
     if (!response.ok) throw new Error('이미지 업로드 실패 (' + response.status + ')');
     return `${SUPABASE_URL}/storage/v1/object/public/church-bulletin/${path}`;
@@ -114,6 +114,7 @@
   panel.setAttribute('aria-label', '주보 바로 편집');
   panel.innerHTML = '<header><strong>주보 바로 편집 · 공개 전</strong><button type="button" data-be="close">닫기</button></header>'
     + '<div class="be-body">'
+    + '<div><h4>주보 사진 · 최근 한 달 단체사진 추천</h4><div data-be="suggest"></div><label>사진 설명<input type="text" data-be="photocap" maxlength="120" placeholder="예: 2026년 12월 05일, 에코디교회에서"></label><p class="be-note">추천 사진을 누르면 주보 1면 사진 자리에 바로 들어가고 저장됩니다(Google 주보 원본에도 1~2분 안에 반영). 얼굴이 나온 단체사진은 당사자 동의를 확인한 뒤 골라 주세요.</p></div>'
     + '<div><h4>찬양 곡명</h4>' + SLOTS.map(s => `<label>${s}<input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
     + '<div><h4>주보 글</h4><div class="be-row"><button type="button" data-be="edit">본문 직접 고치기 켜기</button></div><p class="be-note">켜면 노란 점선 칸(매일묵상·교회소식·봉사·통계·위원회·협력기관·적용질문)을 주보 위에서 바로 고칠 수 있습니다. 소식 줄 끝에서 Enter를 누르면 새 줄이 생깁니다.</p></div>'
     + '<div><h4>사진·안내 이미지 (최대 ' + MAX_IMAGES + '장)</h4><div class="be-thumbs" data-be="thumbs"></div><label>설명(선택)<input type="text" data-be="caption" maxlength="120" placeholder="예: 11월 15일 공동의회"></label><div class="be-row"><label class="be-file"><input type="file" accept="image/*" multiple data-be="file" hidden><button type="button" data-be="pick">이미지 추가</button></label></div><p class="be-note">추가한 이미지는 주보 3면에 실립니다. 얼굴이 나온 단체 사진은 당사자 동의를 확인한 뒤 올려 주세요.</p></div>'
@@ -146,7 +147,29 @@
   // Re-draw only the song titles and the image sheet; unsaved text edits stay.
   function refresh() {
     const b = current.bulletin || {};
-    data.render({ images, photoMode: b.photoMode, photoCaption: b.photoCaption, photoText: b.photoText }, current.photo_url, songsText());
+    const caption = $('photocap') ? $('photocap').value.trim() : b.photoCaption;
+    data.render({ images, photoMode: b.photoMode, photoCaption: caption, photoText: b.photoText }, current.photo_url, songsText());
+  }
+
+  // Recommended group photo → upload as this week's bulletin photo and save.
+  async function pickPhoto(item) {
+    const suggest = window.EkodiPhotoSuggest;
+    say('사진을 넣는 중… (' + item.date + ')');
+    try {
+      const url = await upload(await suggest.blob(item.src), 'photo');
+      const caption = suggest.caption(item);
+      const bulletin = { ...current.bulletin, photoMode: 'photo', photoCaption: caption, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page-photo' } };
+      delete bulletin._sync;
+      await save({ photo_url: url, bulletin });
+      current.photo_url = url; current.bulletin = bulletin; current.exists = true;
+      $('photocap').value = caption;
+      refresh();
+      say('주보 사진을 바꿨습니다. 설명을 고치려면 위 칸을 고친 뒤 [저장]을 누르세요.');
+    } catch (error) { say(error.message || '사진을 넣지 못했습니다.'); }
+  }
+  function mountSuggest() {
+    if (window.EkodiPhotoSuggest) window.EkodiPhotoSuggest.mount($('suggest'), date, pickPhoto).catch(() => {});
+    else $('suggest').innerHTML = '<p class="be-note">사진 추천을 불러오지 못했습니다. 아래 [이미지 추가]로 올려 주세요.</p>';
   }
 
   open.addEventListener('click', () => { panel.hidden = false; open.hidden = true; });
@@ -154,6 +177,7 @@
   $('edit').addEventListener('click', () => setEditing(!editing));
   $('pick').addEventListener('click', () => $('file').click());
   panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', refresh));
+  $('photocap').addEventListener('input', refresh);
   $('thumbs').addEventListener('click', event => {
     const i = event.target && event.target.dataset ? event.target.dataset.remove : undefined;
     if (i === undefined) return;
@@ -184,7 +208,7 @@
     $('save').disabled = true;
     say('저장 중…');
     try {
-      const bulletin = { ...current.bulletin, ...fromPage(), images, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page' } };
+      const bulletin = { ...current.bulletin, ...fromPage(), images, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page' }, photoCaption: $('photocap').value.trim() };
       delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
@@ -197,9 +221,10 @@
   $('reload').addEventListener('click', async () => {
     setEditing(false);
     say('불러오는 중…');
-    try { await loadRow(); fillSongs(); drawThumbs(); say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
+    try { await loadRow(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
   });
 
-  loadRow().then(() => { fillSongs(); drawThumbs(); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
+  mountSuggest();
+  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
     .catch(error => say(error.message || '불러오기에 실패했습니다.'));
 })();

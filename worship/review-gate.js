@@ -126,10 +126,13 @@
   function openEditor(key) {
     if (view !== 'bulletin' || !document.querySelector('[data-bulletin-date]')) return;
     window.EkodiReview = { date, key };
+    // Group-photo recommendations first, then the editor that shows them.
+    const photos = document.createElement('script');
+    photos.src = '/ekodichurch/worship/photo-suggest.js?v=20261212';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=20261109a';
-    editor.defer = true;
-    document.body.appendChild(editor);
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=20261212';
+    photos.onload = photos.onerror = () => document.body.appendChild(editor);
+    document.body.appendChild(photos);
   }
 
   async function latestPublished() {
