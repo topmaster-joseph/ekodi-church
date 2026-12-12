@@ -1,4 +1,4 @@
-// 예배준비실 inside 마이페이지: shown only to church worship managers.
+// 예배준비실 inside 마이페이지 › 예배·방송: a sub-tab shown only to church worship managers.
 // The 예배준비실 markup, styles and app stay in /ekodichurch/mypage/ as the single
 // source; this tab loads them into the member page on first open.
 (() => {
@@ -10,20 +10,16 @@
   if (!tab || !panel) return;
   let loaded = false;
 
-  function session() {
-    try {
-      const raw = localStorage.getItem('sb-renzehysxirjilvdxacv-auth-token');
-      const s = raw && JSON.parse(raw);
-      const v = s && (s.currentSession || s.session || s);
-      return v && v.access_token && Number(v.expires_at || 0) > Date.now() / 1000 + 15 ? v : null;
-    } catch { return null; }
+  async function accessToken() {
+    if (typeof window.ekodiChurchToken === 'function') { try { return await window.ekodiChurchToken(); } catch { return ''; } }
+    return '';
   }
 
   async function isManager() {
-    const s = session();
-    if (!s) return false;
+    const t = await accessToken();
+    if (!t) return false;
     try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/current_site_access', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ p_site_key: 'church' }), cache: 'no-store' });
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/current_site_access', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ p_site_key: 'church' }), cache: 'no-store' });
       const a = r.ok ? await r.json() : null;
       return !!a && a.status === 'active' && a.role === 'tenant_admin';
     } catch { return false; }
@@ -48,7 +44,7 @@
     panel.innerHTML = '<p class="prep-loading">예배준비실을 불러오는 중입니다…</p>';
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/ekodichurch/mypage/styles.css?v=20261206b-in-my';
+    link.href = '/ekodichurch/mypage/styles.css?v=20261208-date-tabs';
     link.addEventListener('load', () => { try { scope(link.sheet.cssRules); } catch { /* keep unscoped */ } });
     const html = await fetch('/ekodichurch/mypage/', { cache: 'no-store' }).then(r => r.text());
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -60,7 +56,7 @@
     document.head.append(link);
     panel.replaceChildren(wrap);
     const app = document.createElement('script');
-    app.src = '/ekodichurch/mypage/app.js?v=20261206b-in-my';
+    app.src = '/ekodichurch/mypage/app.js?v=20261208-date-tabs';
     document.body.append(app);
     const sheet = document.createElement('script');
     sheet.src = '/ekodichurch/mypage/bulletin-sheet.js?v=20261206';
@@ -73,9 +69,10 @@
     if (ok) {
       tab.hidden = false;
       if (wanted) { tab.click(); void load(); }
+      else if (tab.getAttribute('aria-selected') === 'true') void load();
     } else if (wanted) {
       panel.hidden = true;
-      document.getElementById('tab-worship')?.click();
+      document.getElementById('worship-tab-service')?.click();
     }
   });
 })();

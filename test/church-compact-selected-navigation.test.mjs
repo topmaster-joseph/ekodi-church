@@ -4,13 +4,13 @@ import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
 test('six primary links are canonical, ordered and consistent across Church pages',()=>{
- const names=['매일묵상','예배·방송','공지사항','주요일정','함께하기','큐티인 신청'];
+ const names=['공지사항','매일묵상','예배·방송','주보','주요일정','함께하기','큐티인 신청'];
  const paths=['index.html','devotion/index.html','notices/index.html','schedule/index.html'];
  for(const path of paths){
    const page=read(path);
    const nav=page.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0]||'';
    assert.ok(nav,path+' has a header');
-   assert.equal((nav.match(/<a\b/g)||[]).length,6,path+' exposes six first-level links');
+   assert.equal((nav.match(/<a\b/g)||[]).length,7,path+' exposes seven first-level links (주보 added 2026-12-07)');
    let last=-1;
    for(const name of names){
      const pos=nav.indexOf('>'+name+'</a>');

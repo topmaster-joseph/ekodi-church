@@ -4,23 +4,19 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('mypage/index.html'),js=read('mypage/app.js'),css=read('mypage/styles.css');
-const pure=js.slice(js.indexOf('const ORIGINAL_TYPES='),js.indexOf('async function loadOriginals(){'));
+const pure=js.slice(js.indexOf('const ORIGINAL_TYPES='),js.indexOf('// 원본 바로 편집 카드는'));
 if(!pure.startsWith('const ORIGINAL_TYPES='))throw new Error('originals pure helpers missing');
 const {originalName,originalGoogleUrl}=runInNewContext(pure+';({originalName,originalGoogleUrl})',{URL});
 
-test('worship preparation room renders three Google-native edit cards only after authorization',()=>{
-  assert.match(html,/id="originalWorkbench" hidden/);
-  for(const kind of ['sermon','bulletin','slides'])assert.match(html,new RegExp('data-original-kind="'+kind+'"'));
-  assert.equal((html.match(/data-original-edit hidden target="_blank" rel="noopener noreferrer"/g)||[]).length,3);
-  assert.match(html,/id="originalDate"/);
-  assert.match(html,/id="originalStatus"/);
+test('Google originals sit beside each date in one 3-week list (separate workbench removed)',()=>{
+  assert.doesNotMatch(html,/id="originalWorkbench"/);
+  assert.doesNotMatch(js,/initOriginalWorkbench|loadOriginals/);
+  assert.match(js,/\[\['sermon','설교'\],\['bulletin','주보'\],\['slides','PPT'\]\]/);
+  assert.match(js,/originalGoogleUrl\(o\[ORIGINAL_TYPES\[kind\]\.column\],kind\)/);
   assert.match(js,/status!=='active'\|\|role!=='tenant_admin'/);
-  assert.match(js,/await initOriginalWorkbench\(\)/);
-  assert.match(js,/if\(!box\|\|!accessReady\|\|!sb.ready\)return/);
   assert.match(js,/church_worship_sources\?select=service_date,bulletin_url,sermon_url,slides_url/);
-  assert.match(js,/if\(!accessReady\|\|!sb.ready\|\|pick.value!==date\)return/);
+  assert.match(js,/function meetingWeeks\(\)/);
   assert.doesNotMatch(html,/1OMawt9zy1tM7S9JLlK|17MulbaPg33AKFFi|1EMoG2Q0zJW/,'Google IDs are fetched from private RLS data');
-  assert.match(css,/@media\(max-width:850px\)/);
 });
 
 test('file name convention is date plus exact type and no draft suffix',()=>{
@@ -67,5 +63,4 @@ test('verified Google originals preserve existing file IDs and publishing stage'
   assert.equal(old.sources.slides.title,'261108에코디PPT');
   assert.ok(old.sources.sermon.fileId,'unavailable 11/08 source preserved for manual verification, not overwritten');
   assert.match(js,/원본 수정은 Google Drive에 바로 저장되지만|원본 연결 저장 실패/);
-  assert.match(html,/1분 안에 웹 주보·설교 화면/);
 });

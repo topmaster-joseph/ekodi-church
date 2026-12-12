@@ -137,3 +137,31 @@ footer.site-footer.church-footer .church-footer-bottom{
  footer.site-footer.church-footer .church-footer-info,
  footer.site-footer.church-footer .church-footer-bottom{display:grid;gap:6px}
 }
+
+/* 큐티인 신청: shown (and emphasized) only during the monthly application
+   window. html[data-qtin-open] is set by church-qtin-period.js; outside the
+   window the link stays in the markup for the release gate but is hidden. */
+html:not([data-qtin-open]) header.site-header #main-nav a[href="/qtin/church"],
+html:not([data-qtin-open]) header.church-shell-header .church-shell-nav a[href="/qtin/church"]{display:none!important}
+html[data-qtin-open] header.site-header #main-nav a[href="/qtin/church"],
+html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/church"]{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px!important;border-radius:999px;
+  background:#c8a45d!important;color:#13332b!important;
+  text-decoration:none!important;box-shadow:0 2px 10px #c8a45d55
+}
+html[data-qtin-open] header.site-header #main-nav a[href="/qtin/church"]::before,
+html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/church"]::before{
+  content:"";width:7px;height:7px;border-radius:50%;background:#13332b;
+  animation:church-qtin-pulse 1.8s ease-in-out infinite
+}
+html[data-qtin-open] header.site-header #main-nav a[href="/qtin/church"]:hover,
+html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/church"]:hover{background:#d8b86f!important}
+@keyframes church-qtin-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){
+  html[data-qtin-open] header.site-header #main-nav a[href="/qtin/church"]::before,
+  html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/church"]::before{animation:none}
+}
+@media (max-width:1023px){
+  html[data-qtin-open] header.site-header #main-nav.open a[href="/qtin/church"]{justify-content:flex-start;border-radius:10px;padding:12px 14px!important;border-color:#c8a45d!important}
+}

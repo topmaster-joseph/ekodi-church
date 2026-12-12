@@ -28,13 +28,13 @@ test('community board: server decides the tier, official categories stay off, ow
   }
   const html = read('community/index.html');
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
-  for (const src of [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1])) assert.ok(src.startsWith('/ekodichurch/'), src);
+  for (const src of [...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1])) assert.ok(src.startsWith('/ekodichurch/') || src === '/points-presence-boot.js' || src === '/sosik/embed.js', src); // same-origin EKODI points boot (#6739)
 });
 
 test('my page shows the tier, the registration request, and minister approvals', () => {
   const html = read('my/index.html');
   assert.match(html, /id="churchMembership"/);
-  assert.match(html, /<script src="\.\/membership\.js" defer><\/script>/);
+  assert.match(html, /<script src="\.\/membership\.js(\?v=\d+)?" defer><\/script>/);
   assert.match(html, /href="\/ekodichurch\/community\/"><strong>교인 게시판<\/strong>/);
   const js = read('my/membership.js');
   for (const label of ['방문자', '홈페이지 회원', '교회 등록회원', '사역자']) assert.match(js, new RegExp(label));

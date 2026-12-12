@@ -44,5 +44,5 @@ test('presentation slides follow synced song titles, scripture and sermon title'
   assert.match(worship, /sermonTitleOverride\|\|SERMON_TITLES\[sermonLanguage\]/);
   const data = read('worship/bulletin-data.js');
   assert.match(data, /renderSlides\(songs, b && b\.order\)/);
-  assert.match(read('worship/2026-12-06/index.html'), /worship\.js\?v=20261206sync/);
+  assert.match(read('worship/2026-12-06/index.html'), /worship\.js\?v=20261208-menu/); // 2026-12-08 menu layout bump
 });
