@@ -103,7 +103,7 @@ test('manager creates own schedule without writing Mission records',async({page}
   await toggle.click();
   const form=page.locator('[data-church-home-manage] form');
   await form.locator('[name="title"]').fill('교회 행사');
-  await form.locator('[name="date"]').fill('2026-12-10');
+  await form.locator('[name="date"]').fill('2099-12-10');
   await form.locator('[name="time"]').fill('10:00');
   await form.locator('[name="venue"]').fill('예배실');
   await form.locator('[name="body"]').fill('준비모임');
@@ -111,6 +111,6 @@ test('manager creates own schedule without writing Mission records',async({page}
   await expect.poll(()=>page.evaluate(()=>window.__mutations.some(x=>x.method==='POST'&&x.data.categoryId==='schedule'))).toBeTruthy();
   const mutations=await page.evaluate(()=>window.__mutations);
   const saved=mutations.find(x=>x.method==='POST'&&x.data.categoryId==='schedule');
-  expect(JSON.parse(saved.data.body)).toMatchObject({date:'2026-12-10',time:'10:00',venue:'예배실'});
+  expect(JSON.parse(saved.data.body)).toMatchObject({date:'2099-12-10',time:'10:00',venue:'예배실'});
   expect(mutations.some(x=>x.path.includes('ekodimission'))).toBeFalsy();
 });
