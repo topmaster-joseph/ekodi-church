@@ -97,8 +97,8 @@ test('an authenticated member gets an explicit read-only permission diagnostic',
   await expect(role).toBeHidden();
 });
 test('manager creates own schedule without writing Mission records',async({page})=>{
-  // Past dates are rejected by the form, so always use a day ahead of today (Seoul).
-  const future=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date(Date.now()+30*864e5));
+  // A future date: the home editor refuses new schedules in the past.
+  const future=new Date(Date.now()+9*3600000+7*86400000).toISOString().slice(0,10);
   await boot(page,true);
   const toggle=page.locator('[data-church-inline-manage="schedule"]');
   await expect(toggle).toBeVisible();

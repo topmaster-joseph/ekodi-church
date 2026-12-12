@@ -43,10 +43,15 @@
     return out;
   }
 
+  // Weeks laid out like the Google original have a separate detail column
+  // (td.bp-detail: song title, scripture, sermon title); older weeks keep it
+  // inside the English cell.
+  const detailOf = tr => tr.querySelector('.bp-detail') || tr.children[1];
   function addSong(cell, title) {
     const tag = document.createElement('small');
     tag.className = 'bp-song';
-    tag.textContent = ' · ' + title;
+    if (cell.classList.contains('bp-detail')) { cell.textContent = ''; tag.textContent = title; }
+    else tag.textContent = ' · ' + title;
     cell.appendChild(tag);
   }
 
@@ -60,14 +65,14 @@
     const label = tr => slot(tr.children[0] && tr.children[0].textContent);
     named.forEach(key => {
       const tr = rows.find(r => label(r) === slot(key)) || (/결단찬양$/.test(key) ? rows.find(r => label(r) === '결단찬송') : null);
-      const cell = tr && tr.children[1];
+      const cell = tr && detailOf(tr);
       if (!cell) return;
       cell.querySelectorAll('.bp-song').forEach(el => el.remove());
       addSong(cell, songs[key]);
     });
     if (songs.기타.length) {
       const first = rows.find(r => label(r) === '경배찬양');
-      if (first && first.children[1]) addSong(first.children[1], songs.기타.join(', '));
+      if (first && detailOf(first)) addSong(detailOf(first), songs.기타.join(', '));
     }
   }
 
@@ -78,8 +83,9 @@
     [...order.querySelectorAll('tr')].forEach(tr => {
       const key = slot(tr.children[0] && tr.children[0].textContent);
       const value = typeof info[key] === 'string' ? info[key].trim() : '';
-      const cell = tr.children[1];
+      const cell = detailOf(tr);
       if (!value || !cell) return;
+      if (cell.classList.contains('bp-detail')) { cell.textContent = value; return; }
       const songs = [...cell.querySelectorAll('.bp-song')];
       const text = cell.textContent.replace(songs.map(s => s.textContent).join(''), '').trim();
       const m = text.match(/^(.*?)(\s*[:：]\s*|\s+-\s+)/);
@@ -183,6 +189,7 @@
       if (Array.isArray(b.sponsors) && block('sponsors')) block('sponsors').innerHTML = '<ul class="bp-sponsors">' + b.sponsors.filter(Boolean).map(a => `<li>${esc(a)}</li>`).join('') + '</ul>';
       if (Array.isArray(b.questions) && block('questions')) block('questions').innerHTML = '<ol class="bp-q">' + b.questions.filter(Boolean).map(a => `<li>${esc(a)}</li>`).join('') + '</ol>';
     }
+    scheduleFit();
     const photo = block('photo');
     if (photo) {
       // Photo slot: an uploaded photo, a public Google Drive photo, a blank
@@ -209,6 +216,27 @@
       }
     }
   }
+
+  // Each column keeps to its own height: when the text is longer than the
+  // printed sheet allows, the column's type shrinks (down to 78%) so nothing
+  // runs into the footer or the other column. Columns opt in with .bp-fit.
+  function fitColumns() {
+    pages.querySelectorAll('.bp-col').forEach(col => {
+      const box = col.querySelector(':scope > .bp-fit');
+      if (!box) return;
+      box.style.zoom = '';
+      let z = 1;
+      const over = () => box.getBoundingClientRect().height > col.getBoundingClientRect().height + 0.5;
+      while (over() && z > 0.78) { z = Math.round((z - 0.02) * 100) / 100; box.style.zoom = String(z); }
+    });
+  }
+  let fitTimer = 0;
+  const scheduleFit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitColumns, 60); };
+  window.addEventListener('resize', scheduleFit);
+  pages.addEventListener('input', scheduleFit);
+  pages.addEventListener('load', scheduleFit, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+  scheduleFit();
 
   async function load(override) {
     const key = override || token();
@@ -237,7 +265,7 @@
     return row;
   }
   // The in-page editor (bulletin-editor.js, reviewers only) re-renders through this.
-  window.EkodiBulletinData = { date, render, load, parseSongs, allowedImage: ALLOWED_IMAGE };
+  window.EkodiBulletinData = { date, render, load, parseSongs, fitColumns, allowedImage: ALLOWED_IMAGE };
   // 예배준비실 (mypage/bulletin-sheet.js) loads it itself, after the sheets are in place.
   if (!(script && script.dataset.manual)) load().catch(() => { /* keep the prepared bulletin */ });
 })();

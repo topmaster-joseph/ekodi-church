@@ -63,7 +63,7 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
 .member-intro .member-state{margin:12px 0 0;padding:9px 13px;font-size:12px;line-height:1.5}
 .member-intro .primary{margin-top:10px}
 .member-tabs{position:sticky;top:74px;z-index:40;margin:18px -10px 0;padding:8px 10px;background:rgba(245,243,237,.97);backdrop-filter:blur(9px);border-bottom:1px solid #d7dfd6;scroll-margin-top:74px}
-.member-tabs-inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.member-tabs-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .member-tabs [role="tab"]{display:flex;min-width:0;min-height:61px;flex-direction:column;gap:3px;justify-content:center;align-items:center;border:1px solid #d4dfd4;border-radius:12px;background:#fff;color:#3c5144;cursor:pointer;font:inherit;padding:9px 6px;text-align:center}
 .member-tabs [role="tab"] small{font-size:9px;letter-spacing:.08em;font-weight:700;white-space:nowrap;color:#6d826f}
 .member-tabs [role="tab"] strong{font-size:13px;line-height:1.3;white-space:nowrap;word-break:keep-all}
@@ -72,7 +72,7 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
 .member-tabs [role="tab"]:focus-visible,.member-subtabs [role="tab"]:focus-visible{outline:2px solid #377f55;outline-offset:2px}
 .member-panel-stack{padding-top:15px;min-height:260px}
 .member-panel{background:transparent;padding:0 0 14px;scroll-margin-top:160px}
-.member-panel[hidden],.attendance-detail[hidden]{display:none!important}
+.member-panel[hidden],.attendance-detail[hidden],.worship-detail[hidden]{display:none!important}
 .member-panel-heading{margin-bottom:14px}
 .member-panel-heading h2{font-size:clamp(19px,2.3vw,25px);line-height:1.4;margin:0 0 4px;color:#173b2d}
 .member-panel-heading p{margin:0;color:#6b786e;font-size:13px;line-height:1.65;word-break:keep-all}
@@ -105,7 +105,7 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
  .topbar .church-account-nav{margin-left:auto;order:2}
  .topbar .church-mobile-nav{display:block;order:3}
  .topbar .brand{order:1}
- .member-tabs-inner{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .member-tabs-inner{grid-template-columns:repeat(5,minmax(0,1fr))}
  .member-tabs{top:74px}
 }
 @media(max-width:620px){
@@ -140,8 +140,7 @@ body{min-width:0;min-height:100vh;display:flex;flex-direction:column}
 /* 예배준비실 tab (managers only) */
 #panel-prep .prep-wrap{max-width:none;padding:0;margin:0}
 #panel-prep .prep-loading{padding:24px;color:#5f7067}
-.member-tabs-inner [data-member-tab=prep]{border-style:dashed}
-@media (min-width:901px){.member-tabs-inner:has(#tab-prep:not([hidden])){grid-template-columns:repeat(7,minmax(0,1fr))}}
+.member-subtabs [data-worship-tab=prep]{border-style:dashed}
 
 /* 교회 등록·권한 단계 */
 .church-membership{margin:14px 0 0;padding:14px;border:1px solid #d8e2dc;border-radius:14px;background:#fff;font-size:14px;line-height:1.6}
@@ -179,3 +178,4 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .church-member-shared-footer .church-footer-legal,.church-member-shared-footer .church-footer-bottom{width:100%;max-width:none}
 @media(max-width:620px){footer.site-footer.church-footer.church-member-shared-footer .church-footer-inner{width:calc(100% - 28px)!important}}
 .church-member-shared-footer .church-footer-info{max-width:none}
+.member-cross-site{display:inline-block;margin:.55rem 0 .2rem;color:#2f5d46;font-size:.86rem;font-weight:800}
