@@ -68,11 +68,11 @@
   isManager().then(ok => {
     if (ok) {
       tab.hidden = false;
-      if (wanted) { tab.click(); void load(); }
+      if (wanted) { void load(); }
       else if (tab.getAttribute('aria-selected') === 'true') void load();
     } else if (wanted) {
       panel.hidden = true;
-      document.getElementById('worship-tab-service')?.click();
+      // 관리자가 아니면 예배준비실은 열리지 않는다.
     }
   });
 })();

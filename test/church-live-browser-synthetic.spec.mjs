@@ -52,16 +52,14 @@ test('virtual broadcaster -> virtual viewer delivers synthetic camera/audio over
   expect(result.height).toBe(640);
 });
 
-test('production live surface exposes required System Verified controls', async ({ page }) => {
-  const response=await page.goto('https://ekodi.kr/ekodichurch/live/',{waitUntil:'domcontentloaded'});
+test('production legacy Church studio address lands on the single EKODI Live page', async ({ page }) => {
+  // 2026-12-12: /ekodichurch/live/ is retired; every site broadcasts through EKODI Live.
+  const response=await page.goto('https://ekodi.kr/ekodichurch/live/?mode=studio',{waitUntil:'domcontentloaded'});
   expect(response?.ok()).toBeTruthy();
+  await page.waitForURL(/https:\/\/ekodi\.kr\/live\/church\/\?mode=studio/,{timeout:15000});
+  await expect(page.locator('body[data-tenant="ekodichurch"]')).toBeAttached();
   await expect(page.locator('#hostButton')).toBeAttached();
-  await expect(page.locator('#presentationFileInput')).not.toHaveAttribute('accept', /.+/);
-  await expect(page.locator('[data-share-mode="screen"]')).toBeAttached();
-  await expect(page.locator('[data-share-mode="window"]')).toBeAttached();
-  await expect(page.locator('[data-share-mode="tab"]')).toBeAttached();
-  await expect(page.locator('[data-layout="pip"]')).toBeAttached();
-  await expect(page.locator('[data-layout="side"]')).toBeAttached();
-  await expect(page.locator('[data-layout="equal"]')).toBeAttached();
-  await expect(page.locator('[data-layout="screen"]')).toBeAttached();
+  await expect(page.locator('#screenButton')).toBeAttached();
+  for(const mode of ['screen','window','tab'])await expect(page.locator(`#shareModeSelect option[value="${mode}"]`)).toBeAttached();
 });
+
