@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026121202">
+  <link rel="stylesheet" href="./styles.css?v=2026121203">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -49,9 +49,18 @@
         <button type="button" id="tab-community" role="tab" data-member-tab="community" aria-controls="panel-community" aria-selected="false" tabindex="-1"><small>COMMUNITY</small><strong>공동체 활동</strong></button>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
         <button type="button" id="tab-attendance" role="tab" data-member-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><small>MY ATTENDANCE</small><strong>나의 출결</strong></button>
+        <button type="button" id="tab-admin" role="tab" data-member-tab="admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden><small>ADMIN</small><strong>교회 관리</strong></button>
       </div>
     </nav>
     <div class="member-panel-stack" id="memberPanelStack">
+    <section class="member-panel member-panel-admin" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+      <div class="member-panel-heading"><h2>교회 관리</h2><p>관리 권한이 있는 계정에만 보입니다. 관리자 화면으로 옮겨 가지 않고 이 자리에서 바로 처리합니다.</p></div>
+      <div class="admin-quick">
+        <a class="member-action" id="presenceAdminLink" href="/ekodichurch/presence/" hidden style="display:none"><strong>현장 출결 관리</strong><span>현장 모임·행사 출결 등록</span><b aria-hidden="true">→</b></a>
+      </div>
+      <div id="adminMembership" class="admin-membership"></div>
+      <div class="admin-frame-wrap"><iframe id="adminFrame" title="에코디교회 관리" loading="lazy" referrerpolicy="same-origin"></iframe></div>
+    </section>
     <section class="member-panel" id="panel-worship" role="tabpanel" aria-labelledby="tab-worship" tabindex="0">
       <div class="member-panel-heading"><h2>예배·방송</h2><p>예배자료·방송·예배 준비를 바로 엽니다.</p></div>
       <nav class="member-subtabs member-quicktabs" aria-label="예배·방송 메뉴">
@@ -78,32 +87,26 @@
     </section>
     <section class="member-panel" id="panel-giving" role="tabpanel" aria-labelledby="tab-giving" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>나의 헌금</h2><p>헌금 기록은 로그인한 본인에게만 표시됩니다. 다른 교인의 자료는 보이지 않습니다.</p></div>
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/my/giving/"><strong>나의 헌금내역</strong><span>연도별 내역 확인·기부금영수증 요청</span><b aria-hidden="true">→</b></a></div><p class="member-privacy-note">개인 헌금정보는 이 안내 화면에서 미리 불러오지 않으며, 별도 보호된 개인 화면에서 확인합니다.</p>
+      <div id="inlineGiving" class="inline-page" aria-live="polite"><p class="inline-loading">헌금내역을 불러오고 있습니다.</p></div><p class="member-privacy-note">개인 헌금정보는 이 안내 화면에서 미리 불러오지 않으며, 별도 보호된 개인 화면에서 확인합니다.</p>
     </section>
     <section class="member-panel" id="panel-attendance" role="tabpanel" aria-labelledby="tab-attendance" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>나의 출결</h2><p>예배·모임과 현장활동을 구분해 찾습니다. 확인 가능한 출결만 기록 기준으로 표시합니다.</p></div>
       <div class="member-subtabs" role="tablist" aria-label="출결 세부 메뉴">
       <button type="button" role="tab" data-attendance-tab="service" id="attendance-tab-service" aria-controls="attendance-panel-service" aria-selected="true" tabindex="0">예배·모임</button>
       <button type="button" role="tab" data-attendance-tab="onsite" id="attendance-tab-onsite" aria-controls="attendance-panel-onsite" aria-selected="false" tabindex="-1">현장활동</button>
-      <button type="button" role="tab" data-attendance-tab="summary" id="attendance-tab-summary" aria-controls="attendance-panel-summary" aria-selected="false" tabindex="-1">출결 통계</button>
     </div>
     <section class="attendance-detail" id="attendance-panel-service" role="tabpanel" aria-labelledby="attendance-tab-service">
       <h3>예배·모임 출결</h3>
       <p>주일예배·토요모임 등 서버에 기록된 개인 출결을 확인합니다. 기록이 없다고 결석으로 계산하지 않습니다.</p>
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/my/attendance/"><strong>나의 예배·모임 출결 열기</strong><span>연도별 실제 기록과 출석 상태</span><b aria-hidden="true">→</b></a></div>
+      <div id="inlineAttendance" class="inline-page" aria-live="polite"><p class="inline-loading">출결 기록을 불러오고 있습니다.</p></div>
     </section>
     <section class="attendance-detail" id="attendance-panel-onsite" role="tabpanel" aria-labelledby="attendance-tab-onsite" hidden>
       <h3>현장활동</h3>
       <p>봉사·교제·행사 등의 현장 참여 정보는 승인된 기록이 연결되는 범위에서만 제공됩니다. 현재 개인 출결 API에서 현장활동의 별도 집계는 지원하지 않습니다.</p>
       <div class="member-action-grid">
         <a class="member-action" href="/ekodichurch/schedule/"><strong>공동체 현장 일정</strong><span>현장 모임·행사 일정 확인</span><b aria-hidden="true">→</b></a>
-        <a class="member-action" id="presenceAdminLink" href="/ekodichurch/presence/" hidden style="display:none"><strong>현장 출결 관리</strong><span>교회 관리 권한이 확인된 계정에서만 표시</span><b aria-hidden="true">→</b></a>
       </div>
-      <p class="member-privacy-note">현장 출결 등록은 본인의 출결 열람과 별개인 관리자 기능입니다.</p>
-    </section>
-    <section class="attendance-detail" id="attendance-panel-summary" role="tabpanel" aria-labelledby="attendance-tab-summary" hidden>
-      <h3>출결 통계</h3><p>연도별 기록 건수·출석률·월별 흐름을 본인에게만 보여줍니다.</p>
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/my/attendance/"><strong>나의 출결 통계 보기</strong><span>기록 기준 출석률과 연속 출석</span><b aria-hidden="true">→</b></a></div>
+      <p class="member-privacy-note">현장 출결 등록은 관리 권한이 있는 계정의 [교회 관리] 탭에 있습니다.</p>
     </section>
     </section>
     </div>
@@ -135,6 +138,8 @@
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
   <script src="./prep-tab.js?v=2026121202" defer></script>
+  <script src="./inline-pages.js?v=20261206" defer></script>
+  <script src="./admin-tab.js?v=20261206" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
   <script src="/ekodichurch/church-member-navigation.js" defer></script>
 <script src="/sosik/embed.js" defer data-ekodi-newsletter-embed="v1"></script>

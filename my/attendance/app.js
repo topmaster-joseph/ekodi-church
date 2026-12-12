@@ -1,8 +1,11 @@
+(()=>{
 const SUPABASE_URL='https://renzehysxirjilvdxacv.supabase.co';
 const PUBLISHABLE_KEY='sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
 const API=SUPABASE_URL+'/functions/v1/church-member-attendance-api';
 const SESSION_KEY='ekodi-church-member-session-v1';
-const $=id=>document.getElementById(id);
+// Inside My Page the same screen is placed in a tab (my/inline-pages.js) under data-root.
+const ROOT=(document.currentScript&&document.currentScript.dataset.root&&document.getElementById(document.currentScript.dataset.root))||document;
+const $=id=>ROOT===document?document.getElementById(id):ROOT.querySelector('#'+CSS.escape(id));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let session=null;
 
@@ -104,3 +107,4 @@ async function boot(){
 $('year').addEventListener('change',()=>void load());
 $('reload').addEventListener('click',()=>void load());
 void boot();
+})();

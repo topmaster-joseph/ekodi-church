@@ -55,10 +55,11 @@ test('shared header, main content and footer honor 1120px measure and responsive
  assert.match(css,/@media\(max-width:1023px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
 });
-test('my page exposes five member tabs, with 실시간 연결 and a manager-only 예배준비실 inside 예배·방송, and nested safe attendance categories',async()=>{
+test('my page exposes five member tabs (plus manager-only 교회 관리), with 실시간 연결 and a manager-only 예배준비실 inside 예배·방송, and nested safe attendance categories',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','community','giving','attendance']);
+ assert.deepEqual(tabs,['worship','devotion','community','giving','attendance','admin']);
+ assert.match(html,/id="tab-admin"[^>]*hidden>/,'교회 관리 tab is hidden until a manager is confirmed');
  const worshipTabs=[...html.matchAll(/data-worship-tab="([^"]+)"/g)].map(x=>x[1]);
  assert.deepEqual(worshipTabs,['prep'],'예배·방송 has no middle category tabs; only the manager 예배준비실 opens in place');
  assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
@@ -69,7 +70,7 @@ test('my page exposes five member tabs, with 실시간 연결 and a manager-only
  assert.match(worship,/id="panel-prep"/);
  assert.match(script,/worshipKinds\.has\(name\)/,'old ?tab=live / ?tab=prep addresses open the matching sub-tab');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
- for(const id of ['service','onsite','summary'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
+ for(const id of ['service','onsite'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);
  assert.match(html,/개인 출결 API에서 현장활동의 별도 집계는 지원하지 않습니다/);
  assert.match(script,/scrollTabsToTop/);
