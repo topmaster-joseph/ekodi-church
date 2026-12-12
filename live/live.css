@@ -141,6 +141,3 @@
 .viewer-stage{position:relative}.live-caption-overlay{position:absolute;left:5%;right:5%;bottom:12%;text-align:center;pointer-events:none}.live-caption-overlay p{display:inline-block;margin:2px 0;padding:4px 10px;border-radius:8px;background:#000000b3;color:#fff;font-size:clamp(14px,2.2vw,22px);line-height:1.45;word-break:keep-all}
 #viewerLanguageChips[hidden]{display:none!important}
 .live-caption-studio-status{margin:6px 0;font-size:14px;color:#4c6158}.live-caption-studio-status[data-state=on]{color:#1d4a35;font-weight:800}.live-caption-studio-link{display:inline-block;padding:8px 12px;border:1px solid #315b45;border-radius:10px;color:#315b45;font-weight:800;text-decoration:none;font-size:13px}#languageChips[hidden]{display:none!important}
-
-/* Inside the church homepage card the host page already has its own 도움 tab. */
-html[data-church-live-embed="viewer"] .ekodi-assist-tab,html[data-church-live-embed="viewer"] #ekodiAssistPanel{display:none!important}
