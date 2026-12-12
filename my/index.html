@@ -48,10 +48,15 @@
         <button type="button" id="tab-community" role="tab" data-member-tab="community" aria-controls="panel-community" aria-selected="false" tabindex="-1"><small>COMMUNITY</small><strong>공동체 활동</strong></button>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
         <button type="button" id="tab-attendance" role="tab" data-member-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><small>MY ATTENDANCE</small><strong>나의 출결</strong></button>
+        <button type="button" id="tab-work" role="tab" data-member-tab="work" aria-controls="panel-work" aria-selected="false" tabindex="-1" hidden><small>MY WORK</small><strong>담당 업무</strong></button>
         <button type="button" id="tab-admin" role="tab" data-member-tab="admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden><small>ADMIN</small><strong>교회 관리</strong></button>
       </div>
     </nav>
     <div class="member-panel-stack" id="memberPanelStack">
+    <section class="member-panel member-panel-work" id="panel-work" role="tabpanel" aria-labelledby="tab-work" tabindex="0" hidden>
+      <div class="member-panel-heading"><h2>담당 업무</h2><p>교회 관리자 화면의 전용메뉴(교인·돌봄, 예배·사역, 재정·증빙 등)를 로그인한 계정의 권한에 맞게 이 자리에서 엽니다.</p></div>
+      <div id="site-member-menu" data-ekodi-site-member-menu="ekodi-church" hidden></div>
+    </section>
     <section class="member-panel member-panel-admin" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>교회 관리</h2><p>관리 권한이 있는 계정에만 보입니다. 관리자 화면으로 옮겨 가지 않고 이 자리에서 바로 처리합니다.</p></div>
       <div class="admin-quick">
@@ -139,6 +144,8 @@
   <script src="./prep-tab.js?v=2026121202" defer></script>
   <script src="./inline-pages.js?v=20261206" defer></script>
   <script src="./admin-tab.js?v=20261206" defer></script>
+  <script src="./work-tab.js?v=20261213" defer></script>
+  <script src="/shell/site-member-menu.js?v=20261213-1" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
   <script src="/ekodichurch/church-member-navigation.js" defer></script>
 <script src="/sosik/embed.js" defer data-ekodi-newsletter-embed="v1"></script>
