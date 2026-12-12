@@ -21,7 +21,7 @@ test('approved homepage gives dated worship its own first-class route without du
 test('Online view uses exactly YouTube worship and shared EKODI Live, not a redundant meditation or old video room',async()=>{
  const html=await read('index.html');
  const online=html.slice(html.indexOf('<section class="online section"'),html.indexOf('<section class="community-visit"'));
- assert.match(online,/YOUTUBE · EKODI LIVE/);
+ assert.doesNotMatch(online,/online-head|YOUTUBE · EKODI LIVE/); // 2026-12-12: heading removed, cards first
  assert.match(online,/online-triad online-triad--broadcast/);
  assert.equal((online.match(/<article class="ministry-card /g)||[]).length,2);
  assert.match(online,/id="youtube-player"/);
