@@ -197,3 +197,5 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .member-quicktabs a:hover,.member-quicktabs a:focus-visible{background:#eef5ef;border-color:#679478}
 .member-quicktabs button[aria-pressed="true"]{background:#dcebe0;border-color:#679478;color:#173d28}
 @media(max-width:560px){.member-quicktabs{gap:6px}.member-quicktabs a,.member-quicktabs button{padding:7px 11px;font-size:12px;min-height:36px}}
+
+.inline-full-link{margin:10px 0 0;font-size:13px}.inline-full-link a{color:#2f5d46;font-weight:700;text-underline-offset:3px}
