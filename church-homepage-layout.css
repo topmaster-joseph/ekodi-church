@@ -184,3 +184,7 @@ body:not(:has(main :target)) main > .hero .overview-grid a:focus-visible{
 /* Keep a minimum mobile greeting clearance even as locale fonts and account header settle.
    This affects homepage presentation only; no new sticky stacking or hidden content. */
 @media(max-width:540px){body:not(:has(main :target)) main > .hero .eyebrow{scroll-margin-top:16px}}
+
+/* 에코디선교회 카드 → 국내외 선교여행 목록 (ekodi-platform #12047) */
+.community-card-link { display: inline-block; margin-top: .65rem; color: #1d4d3a; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.community-card-link:hover, .community-card-link:focus-visible { text-decoration: underline; }
