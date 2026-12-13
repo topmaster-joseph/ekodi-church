@@ -1,0 +1,470 @@
+{
+  "schema": "ekodi.worship.materials.v1",
+  "site": "ekodichurch",
+  "date": "2026-12-20",
+  "time": "11:00",
+  "title": "세상도 그 정욕도 지나가되",
+  "scripture": "요한일서 2:12–17",
+  "preacher": "정찬균 목사",
+  "order": [
+    [
+      "경배찬양",
+      "다같이"
+    ],
+    [
+      "예배부름 *",
+      "인도자"
+    ],
+    [
+      "입례찬송 *",
+      "다같이"
+    ],
+    [
+      "공동고백 *",
+      "다같이"
+    ],
+    [
+      "회개찬송",
+      "다같이"
+    ],
+    [
+      "대표기도",
+      "맡은이"
+    ],
+    [
+      "말씀봉독 — 요한일서 2:12–17",
+      "다같이"
+    ],
+    [
+      "말씀찬송",
+      "다같이"
+    ],
+    [
+      "말씀선포 — 세상도 그 정욕도 지나가되",
+      "정찬균 목사"
+    ],
+    [
+      "말씀기도",
+      "다같이"
+    ],
+    [
+      "결단찬송",
+      "다같이"
+    ],
+    [
+      "교회소식",
+      "인도자"
+    ],
+    [
+      "파송찬송 *",
+      "다같이"
+    ],
+    [
+      "주기도문 *",
+      "다같이"
+    ]
+  ],
+  "devotion": [
+    [
+      "12/20",
+      "요한일서 2:12–17"
+    ],
+    [
+      "12/21",
+      "요한일서 2:18–27"
+    ],
+    [
+      "12/22",
+      "요한일서 2:28–3:10"
+    ],
+    [
+      "12/23",
+      "요한일서 3:11–24"
+    ],
+    [
+      "12/24",
+      "요한일서 4:1–6"
+    ],
+    [
+      "12/25",
+      "요한일서 4:7–13"
+    ],
+    [
+      "12/26",
+      "요한일서 4:14–21"
+    ]
+  ],
+  "slides": [
+    {
+      "title": "에코디교회",
+      "kicker": "WHO IS GOD? WHO AM I? WHAT DO I DO?",
+      "lines": [
+        "잠시 후 예배가 시작됩니다",
+        "기대하는 마음으로 미리 준비해 주세요"
+      ],
+      "cover": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "Call to Worship *",
+      "kicker": "예배부름",
+      "lines": [
+        "지나가는 세상이 아니라 영원하신 하나님을 바라는 우리를 하나님이 예배에 초대하십니다"
+      ]
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "Community Confession *",
+      "kicker": "공동고백",
+      "lines": [
+        "우리 죄를 사하신 아버지 하나님 앞에서 공동체가 고백합니다"
+      ]
+    },
+    {
+      "title": "공동체 고백",
+      "kicker": "Community Confession",
+      "lines": [
+        "하나님은 우리를 세상에서 하나님의 구별된 백성으로 부르셨습니다.\n(갈 4:4-7, 롬 8:14-17, 벧전 2:9, 히 10:24-25)",
+        "하나님은 우리를 복음으로 서로 환대하며 나누는 공동체로 세우셨습니다.\n(창 1:27, 31, 행 2:42-47, 롬 12:13)",
+        "하나님은 우리를 세상에서 자기비움과 자기부정으로 자유롭고 거룩하게 하십니다.\n(행 1:8, 롬 8:28, 벧전 2:11-12, 렘 29:4-7, 빌 2:5-8, 눅 9:23)"
+      ]
+    },
+    {
+      "title": "Hymn of Repentance",
+      "kicker": "회개찬송",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "Congregational Prayer",
+      "kicker": "대표기도",
+      "lines": [
+        "맡은이"
+      ]
+    },
+    {
+      "title": "Scripture Reading",
+      "kicker": "말씀봉독",
+      "lines": [
+        "요한일서 2:12–17",
+        "EKODI 2026-12 공통본문"
+      ]
+    },
+    {
+      "title": "Hymn before the Sermon",
+      "kicker": "말씀찬송",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "자녀·아비·청년에게 · 세상을 사랑하지 말라",
+      "kicker": "요한일서 2장 배경",
+      "lines": [
+        "주후 1세기 말, 갈라진 공동체에 보낸 사랑의 편지",
+        "명령보다 먼저 들려주는 은혜(12–14절)",
+        "지나가는 세상과 영원한 하나님의 뜻(15–17절)"
+      ]
+    },
+    {
+      "title": "세상도 그 정욕도\n지나가되",
+      "kicker": "Sermon",
+      "lines": [
+        "2026.12.20 · 요한일서 2:12–17"
+      ],
+      "cover": true,
+      "sermonTitle": true
+    },
+    {
+      "title": "지나가는 세상, 영원한 뜻",
+      "kicker": "말씀나눔",
+      "lines": [
+        "요한은 먼저 우리가 누구인지 말합니다.\n죄 사함 받고 아버지를 아는 자녀입니다.",
+        "그러기에 세상과 그 안의 것을\n사랑하지 말라고 권합니다.",
+        "대림절 넷째 주일, 우리는\n지나가지 않는 하나님의 뜻을 따라 오실 주님을 기다립니다."
+      ]
+    },
+    {
+      "title": "1 | 너희는 누구인가",
+      "kicker": "말씀나눔",
+      "lines": [
+        "요한은 자녀·아비·청년을\n차례로 부릅니다.",
+        "죄 사함을 받았고, 아버지를 알며,\n악한 자를 이긴 사람들이라고 말합니다.",
+        "명령보다 먼저 주어진 이 정체성이\n세상을 이기는 출발점입니다."
+      ]
+    },
+    {
+      "title": "2 | 세상을 사랑하지 말라",
+      "kicker": "말씀나눔",
+      "lines": [
+        "세상을 향한 사랑과 아버지의 사랑은\n함께 머물 수 없습니다.",
+        "몸의 욕망, 눈의 욕망,\n가진 것의 자랑",
+        "이 세 가지 욕망은\n아버지께서 주신 길이 아닙니다."
+      ]
+    },
+    {
+      "title": "3 | 지나가는 것과 영원한 것",
+      "kicker": "말씀나눔",
+      "lines": [
+        "세상도, 세상을 향한 욕망도\n결국 다 지나갑니다.",
+        "하나님의 뜻을 행하는 사람은\n영원히 남습니다.",
+        "무엇을 사랑하느냐가\n어디에 영원히 머무를지를 정합니다."
+      ]
+    },
+    {
+      "title": "그리스도의 복음 | 세상을 사랑하여 오신 아들",
+      "kicker": "말씀나눔",
+      "lines": [
+        "하나님은 세상을 이처럼 사랑하셔서\n아들을 보내셨습니다(요 3:16).",
+        "예수께서 광야의 시험을 이기시고(마 4:1–11)\n우리 죄를 위한 화목제물이 되셨습니다(요일 2:2).",
+        "그 이름으로 우리 죄가 사함을 받았습니다.\n그래서 우리는 세상을 이기며 그분을 기다립니다."
+      ]
+    },
+    {
+      "title": "함께 나눌 세 가지 질문",
+      "kicker": "말씀나눔",
+      "lines": [
+        "나는 용서받고 하나님을 아는 자녀로서\n그 은혜를 날마다 기억하고 있습니까?",
+        "요즘 내 마음을 끌어당기는\n지나가는 세상의 것은 무엇입니까?",
+        "성탄을 앞두고 이번 주 내가 행할\n하나님의 뜻 한 가지는 무엇입니까?"
+      ]
+    },
+    {
+      "title": "공동체의 응답",
+      "kicker": "인도자 · 회중",
+      "lines": [
+        "죄 사함 받은 자녀로 / 아버지를 알고 사랑하겠습니다",
+        "세상의 욕망이 부를 때 / 아버지의 사랑을 택하겠습니다",
+        "지나가는 것보다 / 하나님의 뜻을 행하겠습니다",
+        "세상을 사랑하여 오신 주님을 따라 / 성탄의 빛 가운데 기다리겠습니다",
+        "다함께 / 말씀대로 살아내고 살려내겠습니다"
+      ]
+    },
+    {
+      "title": "이번 주 실천 한 걸음",
+      "kicker": "말씀나눔",
+      "lines": [
+        "날마다 5분, 요한일서를 읽으며\n내 마음을 끄는 세상의 것 하나를 적고 기도합니다.",
+        "성탄 전 한 사람에게\n하나님의 사랑을 말과 행동으로 전합니다.",
+        "상대의 형편과 동의를 존중합니다."
+      ]
+    },
+    {
+      "title": "Prayer in Response to the Word",
+      "kicker": "말씀기도",
+      "lines": [
+        "다같이"
+      ]
+    },
+    {
+      "title": "Hymn of Commitment",
+      "kicker": "결단찬송",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "이번 주 매일묵상 · 12/20–12/26",
+      "kicker": "EKODI 공통본문",
+      "lines": [
+        "일 12/20 요한일서 2:12–17 · 월 12/21 요한일서 2:18–27",
+        "화 12/22 요한일서 2:28–3:10 · 수 12/23 요한일서 3:11–24",
+        "목 12/24 요한일서 4:1–6 · 금 12/25 요한일서 4:7–13(성탄절)",
+        "토 12/26 요한일서 4:14–21"
+      ]
+    },
+    {
+      "title": "Community Announce",
+      "kicker": "교회소식",
+      "lines": [
+        "오늘은 대림절 넷째 주일입니다",
+        "지나가는 세상이 아니라 영원한 하나님의 뜻을 따라 오실 주님을 기다립니다",
+        "12/25(금) 성탄예배 · 24일까지 성탄 전 전도활동",
+        "12/27(주일) 주일모임 후 제3회 공동의회 · 세례교인 참석",
+        "이번 주 매일묵상은 요한일서 2–4장입니다"
+      ]
+    },
+    {
+      "title": "Sending Hymn *",
+      "kicker": "파송찬송",
+      "lines": [
+        "찬양곡: 확인필요",
+        "다같이"
+      ]
+    },
+    {
+      "title": "주기도문",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "한국어 · English · 中文 · 日本語 · Tiếng Việt",
+        "주기도문 5개 언어 전문 수록"
+      ]
+    },
+    {
+      "title": "주기도문 | 한국어",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "하늘에 계신 우리 아버지,",
+        "아버지의 이름을 거룩하게 하시며 아버지의 나라가 오게 하시며",
+        "아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지게 하소서.",
+        "오늘 우리에게 일용할 양식을 주시고",
+        "우리가 우리에게 잘못한 사람을 용서하여 준 것 같이",
+        "우리 죄를 용서하여 주시고 우리를 시험에 빠지지 않게 하시고",
+        "악에서 구하소서.",
+        "나라와 권능과 영광이 영원히 아버지의 것입니다. 아멘."
+      ]
+    },
+    {
+      "title": "주기도문 | English",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "Our Father which art in heaven,",
+        "Hallowed be thy name. Thy kingdom come.",
+        "Thy will be done in earth, as it is in heaven.",
+        "Give us this day our daily bread.",
+        "And forgive us our debts, as we forgive our debtors.",
+        "And lead us not into temptation, but deliver us from evil:",
+        "For thine is the kingdom, and the power, and the glory, for ever. Amen."
+      ]
+    },
+    {
+      "title": "주기도문 | 中文",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "我们在天上的父：",
+        "愿人都尊你的名为圣。愿你的国降临。",
+        "愿你的旨意行在地上，如同行在天上。",
+        "我们日用的饮食，今日赐给我们。",
+        "免我们的债，如同我们免了人的债。",
+        "不叫我们遇见试探，救我们脱离凶恶。",
+        "因为国度、权柄、荣耀，全是你的，直到永远。阿们。"
+      ]
+    },
+    {
+      "title": "주기도문 | 日本語",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "天にまします我らの父よ、",
+        "願わくは御名をあがめさせたまえ。御国を来たらせたまえ。",
+        "御心の天になるごとく、地にもなさせたまえ。",
+        "我らの日用の糧を、今日も与えたまえ。",
+        "我らに罪を犯す者を我らが赦すごとく、我らの罪をも赦したまえ。",
+        "我らを試みにあわせず、悪より救い出したまえ。",
+        "国と力と栄えとは、限りなく汝のものなればなり。アーメン。"
+      ]
+    },
+    {
+      "title": "주기도문 | Tiếng Việt",
+      "kicker": "THE LORD'S PRAYER",
+      "lines": [
+        "Lạy Cha chúng con ở trên trời,",
+        "danh Cha được thánh. Nước Cha được đến.",
+        "Ý Cha được nên, ở đất như trời.",
+        "Xin cho chúng con hôm nay đồ ăn đủ ngày.",
+        "Xin tha tội lỗi cho chúng con, như chúng con cũng tha kẻ phạm tội nghịch cùng chúng con.",
+        "Xin chớ để chúng con bị cám dỗ, mà cứu chúng con khỏi điều ác.",
+        "Vì nước, quyền, vinh hiển đều thuộc về Cha đời đời. A-men."
+      ]
+    }
+  ],
+  "publicBulletin": "/ekodichurch/worship/2026-12-20/",
+  "broadcastSafe": true,
+  "youtube": {
+    "channel": "https://www.youtube.com/@ekodichurch",
+    "title": "세상도 그 정욕도 지나가되 | 요한일서 2:12–17 | 2026.12.20 에코디교회 주일모임",
+    "description": "2026년 12월 20일(일) 오전 11시 에코디교회 주일모임 · 대림절 넷째 주일\n말씀제목 | 세상도 그 정욕도 지나가되\n공통본문 | 요한일서 2:12–17\n말씀나눔 | 정찬균 목사\n요한은 먼저 우리가 죄 사함을 받고 아버지를 아는 자녀임을 일깨운 뒤, 세상과 그 욕망을 사랑하지 말라고 권합니다. 세상은 지나가지만 하나님의 뜻을 행하는 사람은 영원히 머뭅니다. 세상을 사랑하셔서 오신 아들을 바라보며 성탄을 기다립니다.\n다국어 자막: 영어·중국어·일본어·베트남어·몽골어 (ekodi.kr/live/church/)\n에클레시아 · 코이노니아 · 디아스포라 · 희년\n#에코디교회 #요한일서 #대림절",
+    "visibility": "public",
+    "chat": true,
+    "dvr": true,
+    "latency": "normal",
+    "status": "metadata-prepared-not-scheduled"
+  },
+  "interpretation": {
+    "captions": true,
+    "sourceLang": "ko",
+    "targetLangs": [
+      "en",
+      "zh",
+      "ja",
+      "vi",
+      "mn"
+    ],
+    "console": "/live/church/?mode=studio",
+    "viewer": "/live/church/",
+    "engine": "EKODI Live interpretation captions (Workers AI m2m100)"
+  },
+  "occasion": "대림절 넷째 주일",
+  "sources": {
+    "bulletin": {
+      "title": "261220에코디주보",
+      "fileId": "1Z5iCxgpbZveU9rfJpL5vY9PmDmtuydH_gOPP4v-stbs",
+      "url": "https://docs.google.com/document/d/1Z5iCxgpbZveU9rfJpL5vY9PmDmtuydH_gOPP4v-stbs/edit"
+    },
+    "slides": {
+      "title": "261220에코디PPT",
+      "fileId": "1FPDZGh27qubgjekQ2rYy---pJqQ2vxk0sbdcOxLrDVM",
+      "url": "https://docs.google.com/presentation/d/1FPDZGh27qubgjekQ2rYy---pJqQ2vxk0sbdcOxLrDVM/edit"
+    },
+    "sermon": {
+      "title": "261220에코디설교",
+      "fileId": "1FTNzBNGVPJu-BpbHzNyW4Jp3Y0da6xf0TvIze3sdAlc",
+      "url": "https://docs.google.com/document/d/1FTNzBNGVPJu-BpbHzNyW4Jp3Y0da6xf0TvIze3sdAlc/edit"
+    }
+  },
+  "slideSource": {
+    "type": "google-slides-text",
+    "fileId": "1FPDZGh27qubgjekQ2rYy---pJqQ2vxk0sbdcOxLrDVM",
+    "sourcePages": 44,
+    "publishedPages": 33,
+    "omittedPages": [
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      14,
+      18,
+      19,
+      31,
+      34
+    ],
+    "omittedReason": "찬양 악보 화면(경배 3–6, 입례 9–10, 회개 14, 말씀찬송 18–19, 결단 31, 파송 34: 텍스트 없이 이미지만 있는 자리)은 저작권 보호를 위해 공개 웹에서 제외(현장 PPT에서 사용, 이번 주 곡 확정 후 교체 필요). 1번은 텍스트 없는 표지 이미지. 주기도문·설교 제목 언어 연습 슬라이드(35–44)는 웹에서 주기도문 6장·설교 제목 언어 버튼으로 제공",
+    "rendering": "원본 PPT 문구를 16:9 비율 고정 HTML 슬라이드로 표시"
+  },
+  "stage": "draft",
+  "lectionary": {
+    "source": "대한예수교장로회총회 매일성서정과",
+    "url": "https://www.pck.or.kr/bbs/board.php?bo_table=lectionary",
+    "status": "needs-verification",
+    "note": "예장통합 지정 본문·특별주일 명칭 확인필요(pck.or.kr 접근 미승인, 2026-12-14 초안 작성 시). EKODI 2026-12 공통본문 레지스트리 observances: 2026-12-20 대림절 넷째 주일. 아래는 RCL B년 대림절 넷째 주일 참고 본문(원출처 재확인 못함: 확인필요)",
+    "readings": [
+      "사무엘하 7:1–11, 16",
+      "누가복음 1:46b–55 또는 시편 89:1–4, 19–26",
+      "로마서 16:25–27",
+      "누가복음 1:26–38"
+    ]
+  },
+  "commonScripture": {
+    "registry": "ekodi-common-scripture-2026-12",
+    "week": "12/20–12/26 우리에게 오신 사랑 (요한일서 2–4장)"
+  }
+}
