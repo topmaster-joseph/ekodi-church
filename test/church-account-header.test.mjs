@@ -117,7 +117,7 @@ test('admin buttons follow server-checked roles: 최고관리자 sees both, site
   const a = mk('p-admin'); const top = setup({ session: a, user: a.user, platformAdmin: true });
   await tick();
   assert.equal(top.admin.hidden, false); assert.equal(top.platformLink.hidden, false); assert.equal(top.siteLink.hidden, false);
-  assert.equal(top.platformLink.href, 'https://ekodi.kr/admin'); assert.equal(top.siteLink.href, '/ekodichurch/admin');
+  assert.equal(top.platformLink.href, 'https://ekodi.kr/admin'); assert.equal(top.siteLink.href, '/ekodichurch/my/?tab=admin');
   const b = mk('p-site'); const site = setup({ session: b, user: b.user, siteAccess: { status: 'active', role: 'tenant_admin' } });
   await tick();
   assert.equal(site.admin.hidden, false); assert.equal(site.platformLink.hidden, true); assert.equal(site.siteLink.hidden, false);

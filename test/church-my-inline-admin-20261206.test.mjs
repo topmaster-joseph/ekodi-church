@@ -23,7 +23,12 @@ test('manager tools live in one 교회 관리 tab, no duplicate menus', () => {
   assert.equal((html.match(/id="presenceAdminLink"/g) || []).length, 1);
   assert.equal((html.match(/href="\/live\/church\/"/g) || []).length, 1, 'EKODI Live appears once (실시간 연결)');
   const admin = read('my/admin-tab.js');
-  assert.match(admin, /\/ekodichurch\/admin\/\?embed=my/);
-  assert.match(admin, /a\.role === 'tenant_admin'/);
+  // SITE-ADMIN-HUB-001: 메뉴·권한은 에코디 공통 모듈(site-chrome/access)이 정하고, 이 탭은 표시만.
+  assert.match(admin, /ekodi:site-admin-hub/);
+  assert.match(admin, /detail\.subject !== 'ekodi-church'/);
   assert.match(admin, /getElementById\('adminMembership'\)/);
+  assert.doesNotMatch(admin, /fetch\(|innerHTML/);
+  assert.match(html, /data-ekodi-site-admin-hub="ekodi-church"/);
+  assert.match(html, /<script src="\/shell\/site-admin-hub\.js\?v=[^"]+" defer><\/script>/);
+  assert.match(html, /<strong>사이트관리<\/strong>/);
 });

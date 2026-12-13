@@ -185,8 +185,7 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 #panel-admin .admin-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0 0 14px}
 #panel-admin .admin-membership:empty{display:none}
 #panel-admin .admin-membership{margin:0 0 14px}
-#panel-admin .admin-frame-wrap{border:1px solid #dfe6e0;border-radius:16px;overflow:hidden;background:#fff}
-#panel-admin iframe{display:block;width:100%;height:max(720px,calc(100vh - 180px));border:0}
+#panel-admin .ekodi-admin-hub{margin-top:10px}
 .inline-page{min-height:120px}
 .inline-loading,.inline-fallback{padding:18px;color:#5f7067}
 #inlineGiving,#inlineAttendance{padding:0!important;margin:0!important;width:auto!important;max-width:none!important}
@@ -199,6 +198,5 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 @media(max-width:560px){.member-quicktabs{gap:6px}.member-quicktabs a,.member-quicktabs button{padding:7px 11px;font-size:12px;min-height:36px}}
 
 .inline-full-link{margin:10px 0 0;font-size:13px}.inline-full-link a{color:#2f5d46;font-weight:700;text-underline-offset:3px}
-/* 담당 업무 탭(SITE-MY-DEDICATED-MENU-001): 보이는 탭 수에 맞춰 한 줄 유지 */
-@media (min-width:621px){.member-tabs-inner:has(#tab-work:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}.member-tabs-inner:has(#tab-work:not([hidden])):has(#tab-admin:not([hidden])){grid-template-columns:repeat(7,minmax(0,1fr))}}
-.member-panel-work #site-member-menu{margin:10px 0 0}
+/* 사이트관리 탭이 보이면 탭 6개를 한 줄에 */
+@media (min-width:621px){.member-tabs-inner:has(#tab-admin:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}}
