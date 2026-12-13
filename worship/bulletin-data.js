@@ -9,6 +9,29 @@
   const date = script && script.dataset.date;
   const pages = document.querySelector('[data-bulletin-date]');
   if (!date || !pages) return;
+
+  // EKODI-PRESENCE-QR-002 (2026-12-13): 주보 출석 QR. Same QR every week (ekodi.kr/checkin?site=church):
+  // a member scans it during a meeting, the request goes to the manager, and only an approved
+  // request counts in the member's own 출결. Placed in page 1's empty top-right corner so the
+  // fixed-size sheet layout (and print) does not move.
+  (function addCheckinQr() {
+    const head = pages.querySelector('.bp-sheet .bp-head');
+    if (!head || head.querySelector('.bp-checkin')) return;
+    const src = new URL('checkin-qr.png', (script && script.src) || location.href).href;
+    const link = document.createElement('a');
+    link.className = 'bp-checkin';
+    link.href = 'https://ekodi.kr/checkin?site=church';
+    link.setAttribute('aria-label', '출석 체크 QR — 휴대폰 카메라로 찍어 출석 요청');
+    link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1';
+    const img = document.createElement('img');
+    img.src = src; img.alt = '출석 체크 QR'; img.width = 54; img.height = 54;
+    img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
+    const cap = document.createElement('span');
+    cap.textContent = '출석 체크';
+    link.append(img, cap);
+    if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
+    head.append(link);
+  })();
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const block = name => pages.querySelector(`[data-b="${name}"]`);
   const rows = list => (Array.isArray(list) ? list : []).filter(r => Array.isArray(r) && r.some(c => String(c).trim()));
