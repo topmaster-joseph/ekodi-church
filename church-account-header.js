@@ -41,7 +41,8 @@
   platformAdmin.hidden = true;
   const siteAdmin = document.createElement('a');
   siteAdmin.className = 'church-account-admin-link';
-  siteAdmin.href = '/ekodichurch/admin';
+  // 사이트관리는 마이페이지 「사이트관리」 탭에서 연다(교회 머리글·바닥글 유지, SITE-ADMIN-HUB-001).
+  siteAdmin.href = '/ekodichurch/my/?tab=admin';
   siteAdmin.textContent = '사이트관리';
   siteAdmin.hidden = true;
   adminLinks.append(platformAdmin, siteAdmin);

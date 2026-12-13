@@ -1,50 +1,35 @@
-// 교회 관리 inside 마이페이지: shown only to church managers. The church admin
-// (/ekodichurch/admin, same site) opens inside this tab with ?embed=my, so
-// managers never leave My Page; access is still checked by the admin itself.
-// The minister tools that used to sit above every tab (교회 등록 관리) move here.
+// 사이트관리 inside 마이페이지 (SITE-ADMIN-HUB-001, 2026-12-13 소유자 지시):
+// 헤더 「사이트관리」는 이 탭(/ekodichurch/my/?tab=admin)으로 온다. 교회 머리글·바닥글은 그대로 두고,
+// 구체적인 사이트관리 메뉴(공통+전용)는 에코디 공통 모듈(/shell/site-admin-hub.js)이 서버 권한 확인 결과로 그리고,
+// 각 관리 화면은 같은 출처 프레임(?embed=my)에서 본문만 연다. 이 파일은 탭 표시 여부만 정한다(권한을 주지 않는다).
+// 교회 등록 관리(목회자 도구)도 이 탭 안으로 옮긴다.
 (() => {
   'use strict';
-  const SUPABASE_URL = 'https://renzehysxirjilvdxacv.supabase.co';
-  const KEY = 'sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
   const tab = document.getElementById('tab-admin');
   const panel = document.getElementById('panel-admin');
-  const frame = document.getElementById('adminFrame');
-  if (!tab || !panel || !frame) return;
-
-  function session() {
-    try {
-      const raw = localStorage.getItem('sb-renzehysxirjilvdxacv-auth-token');
-      const s = raw && JSON.parse(raw);
-      const v = s && (s.currentSession || s.session || s);
-      return v && v.access_token && Number(v.expires_at || 0) > Date.now() / 1000 + 15 ? v : null;
-    } catch { return null; }
-  }
-  async function isManager() {
-    const s = session();
-    if (!s) return false;
-    try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/current_site_access', { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ p_site_key: 'church' }), cache: 'no-store' });
-      const a = r.ok ? await r.json() : null;
-      return !!a && a.status === 'active' && a.role === 'tenant_admin';
-    } catch { return false; }
-  }
-
-  function openFrame() {
-    if (!frame.getAttribute('src')) frame.setAttribute('src', '/ekodichurch/admin/?embed=my');
-  }
-  // Minister tools (등록 신청 승인 등) live in this tab instead of above every tab.
+  if (!tab || !panel) return;
+  const wanted = new URLSearchParams(location.search).get('tab') === 'admin';
+  let settled = false;
   function moveMinisterTools() {
     const box = document.getElementById('churchMembership');
     const target = document.getElementById('adminMembership');
     if (box && target && box.parentElement !== target) target.appendChild(box);
   }
-
-  tab.addEventListener('click', openFrame);
-  const wanted = new URLSearchParams(location.search).get('tab') === 'admin';
-  isManager().then(ok => {
-    if (!ok) { tab.hidden = true; panel.hidden = true; return; }
-    tab.hidden = false;
+  function show(on) {
+    settled = true;
+    tab.hidden = !on;
+    if (!on) {
+      panel.hidden = true;
+      if (tab.getAttribute('aria-selected') === 'true') document.getElementById('tab-worship')?.click();
+      return;
+    }
     moveMinisterTools();
-    if (wanted) { tab.click(); openFrame(); }
+    if (wanted && tab.getAttribute('aria-selected') !== 'true') tab.click();
+  }
+  window.addEventListener('ekodi:site-admin-hub', event => {
+    const detail = event.detail || {};
+    if (detail.subject && detail.subject !== 'ekodi-church') return;
+    show(Number(detail.count || 0) > 0 || detail.platformAdmin === true);
   });
+  setTimeout(() => { if (!settled) show(false); }, 12000);
 })();
