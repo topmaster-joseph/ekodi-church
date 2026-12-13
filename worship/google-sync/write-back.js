@@ -129,7 +129,7 @@ var EkodiWriteBack = (function () {
       if (isHeadingText(text)) break;
       if (text) out.push(n);
     }
-    return { heading: nodes[start], paras: out };
+    return { heading: nodes[start], paras: out, nodes: nodes, index: start };
   }
 
   function setPara(para, text) {
@@ -234,8 +234,16 @@ var EkodiWriteBack = (function () {
     var sp = linesAfter(body, /sponsors|협력기관/i);
     var sponsors = null;
     if (sp) {
-      var nodes = allParas(body), at = nodes.indexOf(sp.heading);
-      for (var x = at + 1; x < nodes.length; x++) { if (!isPara(nodes[x])) { sponsors = nodes[x]; break; } }
+      // Apps Script returns a fresh wrapper object for every element lookup, so the
+      // heading must be located by its position in the same walk, never by indexOf
+      // (indexOf gave -1 and the sponsors were written into the weekly scripture table).
+      for (var x = sp.index + 1; x < sp.nodes.length; x++) {
+        if (isPara(sp.nodes[x])) continue;
+        var cand = sp.nodes[x].asTable();
+        var head = cand.getNumRows() ? norm(cand.getRow(0).getCell(0).getText()) : '';
+        if (!DAY.test(head)) sponsors = cand;
+        break;
+      }
     }
     if (sponsors && Array.isArray(b.sponsors) && b.sponsors.length) {
       var cols = sponsors.getRow(0).getNumCells();
