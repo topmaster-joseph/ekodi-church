@@ -1,6 +1,7 @@
 /* Church-local account controls. These are presentation only, never authorization. */
 (() => {
   'use strict';
+  // 교회 모든 사용자 화면의 머리글(홈·하위 페이지·마이페이지 공용 머리글).
   const header = document.querySelector('header.site-header');
   if (!header || location.origin !== 'https://ekodi.kr' || document.querySelector('[data-church-account]')) return;
   const KEY = 'sb-renzehysxirjilvdxacv-auth-token';
@@ -80,15 +81,26 @@
       return response.ok ? await response.json() : null;
     } catch { return null; }
   }
+  // 에코디 공통 사이트 권한 확인(헤더 「사이트관리」·「전체관리」와 같은 원천). 실패하면 없는 것으로 본다.
+  async function siteChrome(token) {
+    try {
+      const response = await request('https://ekodi.kr/workspace-api/v1/site-chrome/access?subject_key=ekodi-church', {
+        headers: { authorization: 'Bearer ' + token, accept: 'application/json' }, credentials: 'omit'
+      });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  }
   async function showAdmin(token, version) {
-    const [platform, site] = await Promise.all([
+    const [platform, site, chrome] = await Promise.all([
       rpc('is_platform_admin', {}, token),
-      rpc('current_site_access', { p_site_key: 'church' }, token)
+      rpc('current_site_access', { p_site_key: 'church' }, token),
+      siteChrome(token)
     ]);
     if (version !== generation || read().token !== token) return;
-    const isPlatform = platform === true;
+    const isPlatform = platform === true || chrome?.platformAdmin === true;
     // 최고관리자는 모든 사이트 관리 권한을 함께 가진다.
-    const isSite = isPlatform || (site?.status === 'active' && site?.role === 'tenant_admin');
+    const isSite = isPlatform || chrome?.canManage === true ||
+      (site?.status === 'active' && ['tenant_admin', 'senior_pastor'].includes(String(site?.role || '')));
     platformAdmin.hidden = !isPlatform;
     siteAdmin.hidden = !isSite;
     adminLinks.hidden = !(isPlatform || isSite);
