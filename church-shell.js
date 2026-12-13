@@ -5,6 +5,15 @@
 // 2) The header stays fixed at the top while scrolling on every church page.
 (() => {
   'use strict';
+  // SITE-MENU-UX-001 (2026-12-13 소유자 지시): 모든 사이트 공통 메뉴 규칙(햄버거 3줄 · 메뉴 밖을 누르면 닫힘).
+  // 공유 셸(ekodi.kr/shell)의 같은 스크립트를 한 번만 붙인다.
+  if (!document.querySelector('script[data-ekodi-site-menu-close]') && !window.__ekodiSiteMenuClose) {
+    const menuScript = document.createElement('script');
+    menuScript.src = '/shell/site-menu-close.js';
+    menuScript.defer = true;
+    menuScript.dataset.ekodiSiteMenuClose = 'v1';
+    (document.head || document.documentElement).appendChild(menuScript);
+  }
   const HOME = '/ekodichurch/';
   const header = document.querySelector('header.site-header');
   const isHome = location.pathname === HOME || location.pathname === '/ekodichurch' || location.pathname === '/ekodichurch/index.html';
