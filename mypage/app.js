@@ -104,6 +104,7 @@ async function ensureAuth(){
     const status2=document.querySelector('.status-card small');if(status2)status2.textContent=(activeSession.user?.email||'운영자')+' 계정으로 연결되었습니다.';
     await loadRemote();
     await loadReviews();
+    void loadPraise();
     await loadBulletinEditor();
     return true;
   }catch(error){
@@ -420,8 +421,8 @@ async function persist(published=false){
 async function saveDraft(){try{await persist(false);setStatus('webStatus','초안 저장됨')}catch(error){alert(`저장 실패: ${error.message}`)}}
 function bulletinHtml(p){return`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</title><style>body{font-family:serif;max-width:760px;margin:40px auto;padding:24px;color:#222}h1{text-align:center;margin-bottom:6px}.meta{text-align:center;color:#555;margin-bottom:30px}.row{padding:12px 0;border-bottom:1px solid #ddd}.row b{display:inline-block;width:110px}.notice{white-space:pre-wrap}@media print{button{display:none}}</style><h1>에코디교회 ${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</h1><div class="meta">${esc(p.date)} · ${esc(p.time)}</div><div class="row"><b>본문</b>${esc(p.scripture)}</div><div class="row"><b>말씀</b>${esc(p.title)}</div><div class="row"><b>설교</b>${esc(p.preacher)}</div><div class="row"><b>찬양</b><span style="white-space:pre-wrap">${esc(p.songs)}</span></div><div class="row"><b>대표기도</b>${esc(p.prayer)}</div><div class="row"><b>식사준비</b>${esc(p.meal)}</div><div class="row"><b>공지</b><span class="notice">${esc(p.notice)}</span></div><p style="margin-top:36px;text-align:center">말씀대로 살아내고 살려내는 공동체 · EKODI CHURCH</p><button onclick="print()">인쇄 / PDF 저장</button></html>`}
 function openBulletin(){saveLocal();const w=window.open('','_blank');w.document.write(bulletinHtml(payload()));w.document.close();setStatus('bulletinStatus')}
-function pptHtml(p){const slides=[['에코디교회 '+p.serviceName,`${p.date} · ${p.time}`],[p.scripture||'오늘의 말씀',p.title||'말씀으로 삶을 읽습니다'],['찬양',p.songs||'찬양 순서'],['말씀',`${p.title||''}\n${p.scripture||''}\n${p.preacher||''}`],['공동체 소식',p.notice||'함께 나눌 소식'],['보냄','들은 말씀을 오늘의 삶으로 살아냅니다.']];return`<html><head><meta charset="utf-8"><style>@page{size:13.333in 7.5in;margin:0}body{margin:0;font-family:Arial,sans-serif}.slide{page-break-after:always;width:13.333in;height:7.5in;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1in;box-sizing:border-box}.slide h1{font-size:34pt}.slide p{font-size:22pt;white-space:pre-wrap;line-height:1.5}</style></head><body>${slides.map(s=>`<section class="slide"><h1>${esc(s[0])}</h1><p>${esc(s[1])}</p></section>`).join('')}</body></html>`}
-function downloadPpt(){saveLocal();const p=payload();const blob=new Blob([pptHtml(p)],{type:'application/vnd.ms-powerpoint'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${p.date||'service'}-${p.serviceName}-EKODI.ppt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setStatus('pptStatus')}
+function pptHtml(p,songImages=[]){const slides=[['에코디교회 '+p.serviceName,`${p.date} · ${p.time}`],[p.scripture||'오늘의 말씀',p.title||'말씀으로 삶을 읽습니다'],['찬양',p.songs||'찬양 순서'],['말씀',`${p.title||''}\n${p.scripture||''}\n${p.preacher||''}`],['공동체 소식',p.notice||'함께 나눌 소식'],['보냄','들은 말씀을 오늘의 삶으로 살아냅니다.']];const imageSlides=songImages.map(s=>`<section class="slide img"><img src="${s.src}" alt="${esc(s.title)}"></section>`).join('');return`<html><head><meta charset="utf-8"><style>@page{size:13.333in 7.5in;margin:0}.slide.img{padding:0}.slide.img img{max-width:100%;max-height:100%;object-fit:contain}body{margin:0;font-family:Arial,sans-serif}.slide{page-break-after:always;width:13.333in;height:7.5in;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1in;box-sizing:border-box}.slide h1{font-size:34pt}.slide p{font-size:22pt;white-space:pre-wrap;line-height:1.5}</style></head><body>${slides.map((s,i)=>`<section class="slide"><h1>${esc(s[0])}</h1><p>${esc(s[1])}</p></section>`+(i===2?imageSlides:'')).join('')}</body></html>`}
+async function downloadPpt(){saveLocal();const p=payload();let songImages=[];try{songImages=await praiseImagesForPpt()}catch(e){console.warn('[praise images]',e.message)}const blob=new Blob([pptHtml(p,songImages)],{type:'application/vnd.ms-powerpoint'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${p.date||'service'}-${p.serviceName}-EKODI.ppt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setStatus('pptStatus')}
 async function publishWebsite(){try{await persist(true);setStatus('webStatus','홈페이지 게시됨');return true}catch(error){alert(`게시 실패: ${error.message}`);return false}}
 function openLive(){saveLocal();const p=payload();const q=new URLSearchParams({mode:'studio',service:p.serviceName,date:p.date,title:p.title,scripture:p.scripture,preacher:p.preacher,notice:p.notice});setStatus('liveStatus','스튜디오 연결');window.open(`../live/?${q.toString()}`,'_blank')}
 
@@ -433,7 +434,7 @@ function snapDate(){
   const diff=(target-d.getDay()+7)%7;if(!diff)return;
   d.setDate(d.getDate()+diff);el.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(applyCommonScripture).then(loadBulletinEditor)});
+$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(applyCommonScripture).then(loadBulletinEditor);void loadPraise()});
 $('beSave')?.addEventListener('click',()=>void saveBulletin());
 // Compact console: each editor opens below its button, one at a time.
 document.querySelectorAll('.panel-tabs [data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -485,5 +486,75 @@ function applySiteMode(){
   const scripture=$('scripture');if(scripture)scripture.placeholder='예: 고린도전서 15:1-11';
 }
 applySiteMode();
+// ── 찬양 담당자 링크 (EKODI-PRAISE-COLLAB-001) ─────────────────────────────
+// 찬양 준비자는 로그인 없이 전용 링크로 순서·곡명·구글 슬라이드·곡별 이미지를 보냅니다.
+// 링크(토큰)는 이 사이트 운영관리자만 데이터베이스 함수로 발급·교체·중지합니다.
+const PRAISE_PAGE=SITE==='mission'?'https://ekodi.kr/ekodimission/praise/':'https://ekodi.kr/ekodichurch/praise/';
+let praiseState=null;
+function praiseService(){return SITE==='mission'?'saturday':service}
+function praiseDate(){return $('serviceDate').value||todayFor(praiseService())}
+function praiseSongsText(items){const lines=[];let prev=null;for(const it of items||[]){const t=String(it.title||'').trim();if(!t)continue;const sec=String(it.section||'').trim();if(prev!==null&&sec&&sec===prev)lines[lines.length-1]+=', '+t;else lines.push(sec?sec+': '+t:t);prev=sec}return lines.join('\n')}
+async function praiseSign(path){const r=await fetch(`${SUPABASE_URL}/storage/v1/object/sign/worship-praise/${path}`,{method:'POST',headers:{apikey:PUBLISHABLE_KEY,authorization:'Bearer '+activeSession.access_token,'content-type':'application/json'},body:JSON.stringify({expiresIn:3600})});if(!r.ok)return'';const d=await r.json().catch(()=>({}));return d.signedURL?SUPABASE_URL+'/storage/v1'+d.signedURL:''}
+function praiseError(e){const m=String(e?.message||e);return /forbidden|42501/.test(m)?'이 모임의 운영관리자 권한이 필요합니다.':/date_weekday_mismatch/.test(m)?'모임 요일(주일/토요일) 날짜를 골라 주세요.':/meeting_in_past/.test(m)?'지난 모임에는 새 링크를 만들 수 없습니다.':/Could not find the function|schema cache|404/.test(m)?'찬양 링크 기능이 아직 데이터베이스에 적용되지 않았습니다.':m}
+async function loadPraise(){
+  const box=$('praiseResult');if(!box||!accessReady||!sb.ready)return;
+  const type=praiseService(),date=praiseDate();
+  $('praiseDate').textContent=`${date} ${names[type]}`;$('praiseLink').hidden=true;
+  try{
+    const rows=await rest(`church_worship_praise?select=items,slides_url,contributor_name,submitted_at,expires_at&service_type=eq.${type}&service_date=eq.${date}&limit=1`);
+    praiseState=rows?.[0]||null;
+  }catch(e){praiseState=null;box.innerHTML=`<p>${esc(praiseError(e))}</p>`;return}
+  const items=Array.isArray(praiseState?.items)?praiseState.items:[];
+  if(!praiseState?.submitted_at){box.innerHTML='<p>아직 받은 찬양이 없습니다.</p>';return}
+  const slides=/^https:\/\/(docs|drive)\.google\.com\//.test(praiseState.slides_url||'')?praiseState.slides_url:'';
+  box.innerHTML=`<p class="praise-meta"><b>${esc(praiseState.contributor_name||'찬양 담당자')}</b> · ${esc(new Date(praiseState.submitted_at).toLocaleString('ko-KR'))} 저장</p>
+    <ol class="praise-list">${items.map((it,i)=>`<li data-i="${i}"><span><b>${esc(it.section||'')}</b> ${esc(it.title||'(제목 없음)')}${it.note?` <small>${esc(it.note)}</small>`:''}</span>${it.image_path?'<a class="praise-thumb" target="_blank" rel="noopener"><img alt="곡 이미지"></a>':''}</li>`).join('')}</ol>
+    ${slides?`<p><a class="source" href="${esc(slides)}" target="_blank" rel="noopener">진행순서 구글 슬라이드 ↗</a></p>`:''}
+    <div class="praise-actions"><button type="button" id="praiseApply">찬양 칸에 넣기</button></div>`;
+  items.forEach((it,i)=>{if(!it.image_path)return;void praiseSign(it.image_path).then(u=>{const a=box.querySelector(`li[data-i="${i}"] .praise-thumb`);if(u&&a){a.href=u;a.querySelector('img').src=u}})});
+}
+async function praiseLink(rotate){
+  if(!sb.ready)return;
+  const type=praiseService(),date=praiseDate();
+  if(rotate&&!confirm(`${date} ${names[type]} 찬양 링크를 새로 만듭니다. 이전에 보낸 링크는 더 이상 열리지 않습니다.`))return;
+  try{
+    const res=await rest('rpc/worship_praise_issue_link',{method:'POST',body:{p_service_type:type,p_service_date:date,p_rotate:!!rotate}});
+    const url=PRAISE_PAGE+'#t='+res.token;
+    $('praiseLinkInput').value=url;$('praiseLink').hidden=false;
+    let copied=false;try{await navigator.clipboard.writeText(url);copied=true}catch{}
+    $('praiseLinkInput').select();
+    alert((copied?'링크를 복사했습니다. ':'링크를 길게 눌러 복사해 주세요. ')+`찬양 담당자에게 보내 주세요.\n(${new Date(res.expires_at).toLocaleDateString('ko-KR')}까지 열립니다)`);
+  }catch(e){alert('링크를 만들지 못했습니다: '+praiseError(e))}
+}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#praiseCopy'))return void praiseLink(false);
+  if(e.target.closest('#praiseRotate'))return void praiseLink(true);
+  if(e.target.closest('#praiseRevoke')){
+    const type=praiseService(),date=praiseDate();
+    if(!confirm(`${date} ${names[type]} 찬양 링크를 끕니다. 보낸 링크로는 더 이상 입력할 수 없습니다.`))return;
+    try{const r=await rest('rpc/worship_praise_revoke_link',{method:'POST',body:{p_service_type:type,p_service_date:date}});$('praiseLink').hidden=true;alert(r.revoked?'링크를 껐습니다.':'켜진 링크가 없습니다.')}catch(err){alert('링크를 끄지 못했습니다: '+praiseError(err))}
+    return;
+  }
+  if(e.target.closest('#praiseApply')){
+    const text=praiseSongsText(praiseState?.items);if(!text)return alert('넣을 곡명이 없습니다.');
+    if($('songs').value.trim()&&$('songs').value.trim()!==text&&!confirm('찬양 칸의 지금 내용을 받은 찬양 순서로 바꿉니다.'))return;
+    $('songs').value=text;render();saveLocal();alert('찬양 칸에 넣었습니다. 임시저장 또는 모두 준비하기로 저장해 주세요.');
+  }
+});
+async function praiseImagesForPpt(){
+  if(!sb.ready)return[];
+  const type=praiseService(),date=$('serviceDate').value;
+  const rows=await rest(`church_worship_praise?select=items&service_type=eq.${type}&service_date=eq.${date}&limit=1`);
+  const items=(rows?.[0]?.items||[]).filter(it=>it.image_path);
+  const out=[];
+  for(const it of items){
+    const url=await praiseSign(it.image_path);if(!url)continue;
+    const blob=await fetch(url).then(r=>r.ok?r.blob():null).catch(()=>null);if(!blob)continue;
+    const src=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>res('');fr.readAsDataURL(blob)});
+    if(src)out.push({title:it.title||'',src});
+  }
+  return out;
+}
+
 loadLocal();
 void ensureAuth();
