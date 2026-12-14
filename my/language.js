@@ -68,7 +68,9 @@ function persist(locale){
   try{document.cookie=`ekodi_locale=${encodeURIComponent(locale)}; Domain=.ekodi.kr; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;}catch{}
 }
 function ensureControl(){
-  const nav=document.querySelector('[data-ekodi-header-actions]');
+  // SITE-MY-SHARED-CHROME-001 (2026-12-14 소유자 지시): 마이페이지 머리글은 사용자 사이트와 같게 —
+  // 언어 선택은 홈처럼 주요 메뉴(#main-nav) 안에 두고, 메뉴가 없을 때만 계정 영역([data-ekodi-header-actions])을 쓴다.
+  const nav=document.querySelector('header.site-header #main-nav')||document.querySelector('[data-ekodi-header-actions]');
   if(!nav)return null;
   let control=nav.querySelector('[data-ekodi-language-control]');
   if(!control){
