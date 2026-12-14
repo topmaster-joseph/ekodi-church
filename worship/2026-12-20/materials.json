@@ -123,7 +123,7 @@
       "title": "Processional Hymn *",
       "kicker": "입례찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "예수 우리 왕이여",
         "다같이"
       ]
     },
@@ -147,7 +147,7 @@
       "title": "Hymn of Repentance",
       "kicker": "회개찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "나 주님의 기쁨되기 원하네",
         "다같이"
       ]
     },
@@ -306,7 +306,7 @@
       "title": "Sending Hymn *",
       "kicker": "파송찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "이 땅의 황무함을 보소서",
         "다같이"
       ]
     },
@@ -454,14 +454,15 @@
   "lectionary": {
     "source": "대한예수교장로회총회 매일성서정과",
     "url": "https://www.pck.or.kr/bbs/board.php?bo_table=lectionary",
-    "status": "needs-verification",
-    "note": "예장통합 지정 본문·특별주일 명칭 확인필요(pck.or.kr 접근 미승인, 2026-12-14 초안 작성 시). EKODI 2026-12 공통본문 레지스트리 observances: 2026-12-20 대림절 넷째 주일. 아래는 RCL B년 대림절 넷째 주일 참고 본문(원출처 재확인 못함: 확인필요)",
+    "status": "partially-verified",
+    "note": "예장통합 2026 목회달력 공개 사본과 Vanderbilt RCL B년 달력을 2026-12-14 대조: 대림절 넷째 주일, 별도 특별주일 표기 없음(목사님 Google 원고 기준). 총회 공식 사이트 원본은 확인필요. 아래는 RCL B년 대림절 넷째 주일 본문",
     "readings": [
       "사무엘하 7:1–11, 16",
       "누가복음 1:46b–55 또는 시편 89:1–4, 19–26",
       "로마서 16:25–27",
       "누가복음 1:26–38"
-    ]
+    ],
+    "rclSource": "https://lectionary.library.vanderbilt.edu/calendar/2026-27/?season=advent"
   },
   "commonScripture": {
     "registry": "ekodi-common-scripture-2026-12",

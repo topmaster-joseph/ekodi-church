@@ -44,7 +44,7 @@
       "title": "Processional Hymn *",
       "kicker": "입례찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "예수 우리 왕이여",
         "다같이"
       ]
     },
@@ -68,7 +68,7 @@
       "title": "Hymn of Repentance",
       "kicker": "회개찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "나 주님의 기쁨되기 원하네",
         "다같이"
       ]
     },
@@ -227,7 +227,7 @@
       "title": "Sending Hymn *",
       "kicker": "파송찬송",
       "lines": [
-        "찬양곡: 확인필요",
+        "이 땅의 황무함을 보소서",
         "다같이"
       ]
     },

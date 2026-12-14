@@ -11,7 +11,7 @@ test('December 20 draft uses the approved EKODI 2026-12 common reading (1 John 2
   assert.equal(packet.occasion,'대림절 넷째 주일');
   assert.equal(packet.commonScripture.registry,'ekodi-common-scripture-2026-12');
   assert.deepEqual(packet.devotion,[['12/20',registry],['12/21','요한일서 2:18–27'],['12/22','요한일서 2:28–3:10'],['12/23','요한일서 3:11–24'],['12/24','요한일서 4:1–6'],['12/25','요한일서 4:7–13'],['12/26','요한일서 4:14–21']]);
-  assert.equal(packet.lectionary.status,'needs-verification');assert.equal(packet.lectionary.readings.length,4);
+  assert.equal(packet.lectionary.status,'partially-verified');assert.match(packet.lectionary.note,/총회 공식 사이트 원본은 확인필요/);assert.equal(packet.lectionary.readings.length,4);
   assert.match(html,/요한일서 2:12–17/);assert.doesNotMatch(html,/스스로 살피고|2026-12-13|대림절 셋째|예레미야애가 3:40/);
   assert.doesNotMatch(get('prayer/index.html'),/2026-12-13|2026\.12\.06/);
 });
@@ -19,7 +19,8 @@ test('December 20 draft uses the approved EKODI 2026-12 common reading (1 John 2
 test('Thirty-one 16:9 text slides keep the worship order, unconfirmed songs are marked, score pages withheld',()=>{
   assert.equal(packet.slides.length,31);assert.equal((js.match(/"title":/g)||[]).length,31);
   assert.deepEqual(packet.slides.slice(1,10).map(s=>s.kicker),['경배찬양','예배부름','입례찬송','공동고백','Community Confession','회개찬송','대표기도','말씀봉독','말씀찬송']);
-  for(const i of [1,3,6,9,21,24])assert.deepEqual(packet.slides[i].lines,['찬양곡: 확인필요','다같이'],String(i));
+  for(const i of [1,9,21])assert.deepEqual(packet.slides[i].lines,['찬양곡: 확인필요','다같이'],String(i));
+  assert.deepEqual([3,6,24].map(i=>packet.slides[i].lines[0]),['예수 우리 왕이여','나 주님의 기쁨되기 원하네','이 땅의 황무함을 보소서'],'fixed songs follow the Google original');
   assert.ok(packet.slides.every(s=>!s.image&&s.title&&Array.isArray(s.lines)));
   assert.deepEqual(packet.slideSource.omittedPages,[3,4,5,6,9,10,14,18,19,31,34]);
   assert.equal(packet.slideSource.sourcePages,44);assert.equal(packet.slideSource.publishedPages,33);
@@ -42,14 +43,15 @@ test('Online bulletin keeps the two-sheet shape, new issue number and no private
   assert.equal((html.match(/<ol class="bp-q">(.*?)<\/ol>/s)[1].match(/<li>/g)||[]).length,3,'three application questions');
   assert.doesNotMatch(html,/임진명/,'personal recovery prayer stays off the public web');
   assert.doesNotMatch(html,/핑크뮬리|국화축제/,'group photo stays off the public web');
-  assert.doesNotMatch(html,/예수 우리 왕이여|나 주님의 기쁨되기 원하네|이 땅의 황무함을 보소서|주는 완전합니다|천부여 의지 없어서|무너진 이웃을 위해/,'last week\'s songs and questions are not carried over');
+  assert.doesNotMatch(html,/주는 완전합니다|천부여 의지 없어서|무너진 이웃을 위해/,'last week\'s weekly songs and questions are not carried over');
+  for(const s of ['<th>Processional Hymn</th><td class="bp-detail">예수 우리 왕이여</td>','<th>Hymn of Repentance</th><td class="bp-detail">나 주님의 기쁨되기 원하네</td>','<th>Sending Hymn</th><td class="bp-detail">이 땅의 황무함을 보소서</td>','<th>Hymn before the Sermon</th><td class="bp-detail">찬양곡: 확인필요</td>'])assert.ok(html.includes(s),s);
   assert.match(html,/\/live\/church\/\?mode=studio&amp;activity=sunday&amp;date=2026-12-20/);
   for(const b of ['week','announce','photo','serve','stats','committee','sponsors','questions'])assert.match(html,new RegExp(`data-b="${b}"`),b);
   assert.match(html,/bulletin-data\.js\?v=\w+" data-date="2026-12-20"/);
   const sermon=get('sermon/index.html');
   assert.match(sermon,/<h1>261220 \| 에코디교회 주일모임 말씀나눔<\/h1>/);
   for(const h of ['설교 한 문장','본문 내용 요약','설교 배경설명 4','들어가는 말','첫째 | 너희는 누구인가','둘째 |','셋째 |','그리스도의 복음 |','마치는 말','네 가지 응답','세 가지 질문','5분 공동체 실천','공동체의 응답','마침기도'])assert.ok(sermon.includes(h),h);
-  assert.match(sermon,/확인필요/,'unverified lectionary is marked, not guessed');
+  assert.match(sermon,/확인필요|미확인/,'unverified lectionary is marked, not guessed');
   assert.doesNotMatch(sermon,/예배 전 확인|봉사 예정|최종 확인 필요|\(초안\)|스트림 키|임진명|예레미야애가 3:40/,'internal checklist is not published');
 });
 
