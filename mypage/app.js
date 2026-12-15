@@ -104,7 +104,6 @@ async function ensureAuth(){
     const status2=document.querySelector('.status-card small');if(status2)status2.textContent=(activeSession.user?.email||'운영자')+' 계정으로 연결되었습니다.';
     await loadRemote();
     await loadReviews();
-    void loadPraise();
     await loadBulletinEditor();
     return true;
   }catch(error){
@@ -156,7 +155,7 @@ async function commonScripture(date){
     if(r.status===404)return {};
     if(!r.ok)return {error:'공통본문 레지스트리를 확인할 수 없어 저장하지 않았습니다.'};
     const c=await r.json();
-    return c.found&&c.status==='approved'&&c.passage?{passage:c.passage}:{};
+    return c.found&&c.status==='approved'&&c.passage?{passage:c.passage,title:c.title||''}:{};
   }catch{return {error:'공통본문 레지스트리를 확인할 수 없어 저장하지 않았습니다.'}}
 }
 async function applyCommonScripture(){
@@ -209,7 +208,8 @@ async function runAiCommand(event){
 }
 document.addEventListener('click',event=>{const t=event.target.closest('[data-review-tab]');if(!t)return;reviewTab=t.dataset.reviewTab;
   document.querySelectorAll('[data-review-tab]').forEach(b=>{const on=b===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});
-  document.querySelectorAll('#reviewList .review-row').forEach(r=>{r.hidden=r.dataset.date!==reviewTab})});
+  document.querySelectorAll('#reviewList .review-row').forEach(r=>{r.hidden=r.dataset.date!==reviewTab});
+  void renderSheet(reviewTab,{row:sheetCtx.rows?.[reviewTab],page:sheetCtx.pages?.[reviewTab]||'',src:sheetCtx.src?.[reviewTab]})});
 document.addEventListener('click',event=>{const b=event.target.closest('[data-load-date]');if(b)void openServiceDate(b.dataset.loadDate)});
 document.addEventListener('submit',event=>{if(event.target?.id==='aiCommand')void runAiCommand(event)});
 function meetingWeeks(){
@@ -229,7 +229,9 @@ async function loadReviews(){
     const pages=Object.fromEntries((weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.page).map(v=>[v.date,v.page]));
     const dates=meetingWeeks();
     const items=dates.map(date=>({date,page:pages[date]||''}));
-    const data=items.length?await rest(TABLE+'?select=service_date,title,is_published&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
+    // 초안 명령 없이: 이번·다음 모임 초안이 없으면 공통본문으로 자동 생성합니다(비공개).
+    await autoDrafts(dates.slice(1));
+    const data=items.length?await rest(TABLE+'?select=service_date,title,scripture,preacher,songs,notice,service_time,is_published&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     // Google Drive originals (managers only; the table is closed to the public).
     let src={};try{const s=SITE==='church'&&items.length?await rest('church_worship_sources?select=service_date,bulletin_url,sermon_url,slides_url&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];src=Object.fromEntries((s||[]).map(r=>[r.service_date,r]))}catch{}
@@ -240,7 +242,9 @@ async function loadReviews(){
     if(!items.some(v=>v.date===reviewTab))reviewTab=items[1]?.date||items[0]?.date||'';
     const active=reviewTab;
     const tabs=`<div class="review-tabs" role="tablist">${items.map(v=>`<button type="button" role="tab" data-review-tab="${esc(v.date)}" aria-selected="${v.date===active}" class="${v.date===active?'active':''}">${esc(Number(v.date.slice(5,7)))}/${esc(Number(v.date.slice(8,10)))}</button>`).join('')}</div>`;
-    list.innerHTML=tabs+items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}" role="tabpanel" ${v.date===active?'':'hidden'}><div class="review-line"><strong>${esc(v.date.slice(5).replace('-','/'))} ${SITE_INFO.meeting}</strong>${originals(v.date)}<span class="review-badge ${pub?'public':''}">${r.service_date?(pub?'공개됨':'비공개'):'자료 없음'}</span></div><small>${esc(r.title||'')}</small><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">편집</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a>`:''}${r.service_date?(pub?'<button type="button" data-review="hide">비공개로</button>':'<button type="button" class="primary" data-review="publish">검토 완료 · 공개</button>'):''}</div></div>`}).join('');
+    list.innerHTML=tabs+items.map(v=>{const r=rows[v.date]||{};const pub=r.is_published===true;return `<div class="review-row" data-date="${esc(v.date)}" role="tabpanel" ${v.date===active?'':'hidden'}><div class="review-line"><strong>${esc(v.date.slice(5).replace('-','/'))} ${SITE_INFO.meeting}</strong>${originals(v.date)}<span class="review-badge ${pub?'public':''}">${r.service_date?(pub?'공개됨':'비공개'):'자료 없음'}</span></div><small>${esc(r.title||'')}</small><div class="review-actions"><button type="button" data-load-date="${esc(v.date)}">편집</button><button type="button" data-praise-link="${esc(v.date)}">찬양 링크</button>${v.page?`<a href="${esc(v.page)}">검토 화면</a>`:''}${r.service_date?(pub?'<button type="button" data-review="hide">비공개로</button>':'<button type="button" class="primary" data-review="publish">검토 완료 · 공개</button>'):''}</div><div class="date-sheet" data-sheet="${esc(v.date)}"></div></div>`}).join('');
+    void renderSheet(active,{row:rows[active],page:pages[active]||'',src:src[active]});
+    sheetCtx={rows,pages,src};
   }catch(error){list.innerHTML=`<p>목록을 불러오지 못했습니다: ${esc(error.message)}</p>`}
 }
 document.addEventListener('click',async event=>{
@@ -434,7 +438,7 @@ function snapDate(){
   const diff=(target-d.getDay()+7)%7;if(!diff)return;
   d.setDate(d.getDate()+diff);el.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(applyCommonScripture).then(loadBulletinEditor);void loadPraise()});
+$('serviceDate').addEventListener('change',()=>{snapDate();render();void loadRemote().then(applyCommonScripture).then(loadBulletinEditor)});
 $('beSave')?.addEventListener('click',()=>void saveBulletin());
 // Compact console: each editor opens below its button, one at a time.
 document.querySelectorAll('.panel-tabs [data-panel]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -486,66 +490,99 @@ function applySiteMode(){
   const scripture=$('scripture');if(scripture)scripture.placeholder='예: 고린도전서 15:1-11';
 }
 applySiteMode();
-// ── 찬양 담당자 링크 (EKODI-PRAISE-COLLAB-001) ─────────────────────────────
-// 찬양 준비자는 로그인 없이 전용 링크로 순서·곡명·구글 슬라이드·곡별 이미지를 보냅니다.
-// 링크(토큰)는 이 사이트 운영관리자만 데이터베이스 함수로 발급·교체·중지합니다.
+// ── 날짜별 순서지 보기 · 찬양 담당자 링크 (EKODI-PRAISE-COLLAB-001 → ORDER-002, 2026-12-15) ──
+// 날짜를 고르면 그 모임의 순서(praise/order.js)대로 찬양 곡·이미지·PPT를 한 화면에서 봅니다.
+// 이번·다음 모임 초안은 공통본문으로 자동 생성되고(비공개), 공개는 여전히 '검토 완료 · 공개'로만 합니다.
+// 찬양 링크(토큰)는 이 사이트 운영관리자만 데이터베이스 함수로 발급·교체·중지합니다.
 const PRAISE_PAGE=SITE==='mission'?'https://ekodi.kr/ekodimission/praise/':'https://ekodi.kr/ekodichurch/praise/';
-let praiseState=null;
-function praiseService(){return SITE==='mission'?'saturday':service}
-function praiseDate(){return $('serviceDate').value||todayFor(praiseService())}
-function praiseSongsText(items){const lines=[];let prev=null;for(const it of items||[]){const t=String(it.title||'').trim();if(!t)continue;const sec=String(it.section||'').trim();if(prev!==null&&sec&&sec===prev)lines[lines.length-1]+=', '+t;else lines.push(sec?sec+': '+t:t);prev=sec}return lines.join('\n')}
+const WO=window.EkodiWorshipOrder;
+let sheetCtx={};
+function kstToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
 async function praiseSign(path){const r=await fetch(`${SUPABASE_URL}/storage/v1/object/sign/worship-praise/${path}`,{method:'POST',headers:{apikey:PUBLISHABLE_KEY,authorization:'Bearer '+activeSession.access_token,'content-type':'application/json'},body:JSON.stringify({expiresIn:3600})});if(!r.ok)return'';const d=await r.json().catch(()=>({}));return d.signedURL?SUPABASE_URL+'/storage/v1'+d.signedURL:''}
-function praiseError(e){const m=String(e?.message||e);return /forbidden|42501/.test(m)?'이 모임의 운영관리자 권한이 필요합니다.':/date_weekday_mismatch/.test(m)?'모임 요일(주일/토요일) 날짜를 골라 주세요.':/meeting_in_past/.test(m)?'지난 모임에는 새 링크를 만들 수 없습니다.':/Could not find the function|schema cache|404/.test(m)?'찬양 링크 기능이 아직 데이터베이스에 적용되지 않았습니다.':m}
-async function loadPraise(){
-  const box=$('praiseResult');if(!box||!accessReady||!sb.ready)return;
-  const type=praiseService(),date=praiseDate();
-  $('praiseDate').textContent=`${date} ${names[type]}`;$('praiseLink').hidden=true;
-  try{
-    const rows=await rest(`church_worship_praise?select=items,slides_url,contributor_name,submitted_at,expires_at&service_type=eq.${type}&service_date=eq.${date}&limit=1`);
-    praiseState=rows?.[0]||null;
-  }catch(e){praiseState=null;box.innerHTML=`<p>${esc(praiseError(e))}</p>`;return}
-  const items=Array.isArray(praiseState?.items)?praiseState.items:[];
-  if(!praiseState?.submitted_at){box.innerHTML='<p>아직 받은 찬양이 없습니다.</p>';return}
-  const slides=/^https:\/\/(docs|drive)\.google\.com\//.test(praiseState.slides_url||'')?praiseState.slides_url:'';
-  box.innerHTML=`<p class="praise-meta"><b>${esc(praiseState.contributor_name||'찬양 담당자')}</b> · ${esc(new Date(praiseState.submitted_at).toLocaleString('ko-KR'))} 저장</p>
-    <ol class="praise-list">${items.map((it,i)=>`<li data-i="${i}"><span><b>${esc(it.section||'')}</b> ${esc(it.title||'(제목 없음)')}${it.note?` <small>${esc(it.note)}</small>`:''}</span>${it.image_path?'<a class="praise-thumb" target="_blank" rel="noopener"><img alt="곡 이미지"></a>':''}</li>`).join('')}</ol>
-    ${slides?`<p><a class="source" href="${esc(slides)}" target="_blank" rel="noopener">진행순서 구글 슬라이드 ↗</a></p>`:''}
-    <div class="praise-actions"><button type="button" id="praiseApply">찬양 칸에 넣기</button></div>`;
-  items.forEach((it,i)=>{if(!it.image_path)return;void praiseSign(it.image_path).then(u=>{const a=box.querySelector(`li[data-i="${i}"] .praise-thumb`);if(u&&a){a.href=u;a.querySelector('img').src=u}})});
-}
-async function praiseLink(rotate){
+function praiseError(e){const m=String(e?.message||e);return /forbidden|42501/.test(m)?'이 모임의 운영관리자 권한이 필요합니다.':/date_weekday_mismatch/.test(m)?'모임 요일(주일/토요일) 날짜만 됩니다.':/meeting_in_past/.test(m)?'지난 모임에는 새 링크를 만들 수 없습니다.':/Could not find the function|schema cache|404/.test(m)?'찬양 링크 기능이 아직 데이터베이스에 적용되지 않았습니다.':m}
+
+// 초안 자동 생성: 없는 날짜만, 공통본문(승인분) 본문·제목으로. 있으면 건드리지 않습니다.
+async function autoDrafts(dates){
   if(!sb.ready)return;
-  const type=praiseService(),date=praiseDate();
-  if(rotate&&!confirm(`${date} ${names[type]} 찬양 링크를 새로 만듭니다. 이전에 보낸 링크는 더 이상 열리지 않습니다.`))return;
+  const want=(dates||[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=kstToday());
+  if(!want.length)return;
+  let have=[];try{have=(await rest(TABLE+'?select=service_date&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+want.join(',')+')')||[]).map(r=>r.service_date)}catch{return}
+  const missing=want.filter(d=>!have.includes(d));if(!missing.length)return;
+  let latest=null;try{latest=(await rest(TABLE+'?select=service_name,service_time,preacher&service_type=eq.'+SITE_SERVICE+'&order=service_date.desc&limit=1'))?.[0]||null}catch{}
+  for(const date of missing){
+    const common=await commonScripture(date);
+    const [,m,d]=date.split('-').map(Number);
+    const verse=common.passage?`이번 주 공통본문: ${common.passage}${common.title?' 「'+common.title+'」':''}.`:'공통본문 확인필요.';
+    const row={service_type:SITE_SERVICE,service_date:date,service_name:latest?.service_name||(SITE_SERVICE==='saturday'?'에코디 토요모임':'주일모임'),service_time:latest?.service_time||defaultTimes[SITE_SERVICE],
+      scripture:common.passage||'',title:common.title||'',preacher:latest?.preacher||'정찬균 목사',songs:'',prayer:'',meal:'',
+      notice:`${m}월 ${d}일 ${SITE_INFO.meeting} ${DOC_NAME} 초안입니다(자동 생성). ${verse} ${SITE_INFO.room}에서 검토 후 공개합니다.`,
+      is_published:false,created_by:activeSession?.user?.id||null,updated_at:new Date().toISOString()};
+    try{await rest(TABLE+'?on_conflict=service_type,service_date',{method:'POST',body:row,prefer:'resolution=ignore-duplicates,return=minimal'})}catch(e){console.warn('[auto draft]',date,e.message)}
+  }
+}
+
+async function praiseRow(date){
+  try{return (await rest(`church_worship_praise?select=items,slides_url,contributor_name,submitted_at,expires_at&service_type=eq.${SITE_SERVICE}&service_date=eq.${date}&limit=1`))?.[0]||null}catch{return null}
+}
+async function renderSheet(date,{row,page,src}={}){
+  const box=document.querySelector(`[data-sheet="${CSS.escape(date||'')}"]`);if(!box||!WO)return;
+  box.innerHTML='<p class="sheet-loading">순서지를 불러오는 중…</p>';
+  const [order,praise]=await Promise.all([WO.worshipOrder(SITE_SERVICE,date),praiseRow(date)]);
+  const items=praise?.submitted_at?(praise.items||[]):WO.parseSongs(row?.songs);
+  const bySlot=new Map();for(const it of items){const k=it.section||'기타';if(!bySlot.has(k))bySlot.set(k,[]);bySlot.get(k).push(it)}
+  const extra=[...bySlot.keys()].filter(k=>!order.rows.some(r=>r.name===k));
+  const rows=[...order.rows,...extra.map(k=>({name:k,detail:'',who:'',song:true}))];
+  const songHtml=list=>list?.length?list.map(it=>`<span class="sheet-song">${it.image_path?`<a class="sheet-img" data-img="${esc(it.image_path)}" target="_blank" rel="noopener"><img alt="${esc(it.title||'곡 이미지')}"></a>`:''}<span>${esc(it.title||'(제목 없음)')}${it.note?` <small>${esc(it.note)}</small>`:''}</span></span>`).join(''):'<span class="sheet-empty">곡 미정</span>';
+  const slides=/^https:\/\/(docs|drive)\.google\.com\//.test(praise?.slides_url||'')?praise.slides_url:'';
+  const original=SITE==='church'?originalGoogleUrl(src?.[ORIGINAL_TYPES.slides.column],'slides'):'';
+  const ppt=[slides&&`<a class="source" href="${esc(slides)}" target="_blank" rel="noopener noreferrer">찬양팀 구글 슬라이드 ↗</a>`,original&&`<a class="source" href="${esc(original)}" target="_blank" rel="noopener noreferrer">원본 PPT ↗</a>`,page&&`<a class="source" href="${esc(page)}?view=stage" target="_blank" rel="noopener">PPT 16:9 보기</a>`,`<button type="button" data-ppt-date="${esc(date)}">PPT 내려받기</button>`].filter(Boolean).join('');
+  const who=praise?.submitted_at?`찬양 담당 <b>${esc(praise.contributor_name||'이름 없음')}</b> · ${esc(new Date(praise.submitted_at).toLocaleString('ko-KR'))} 저장`:(praise?'찬양 링크를 보냈고 아직 저장 전입니다.':'아직 찬양 링크를 만들지 않았습니다.');
+  const text=praise?.submitted_at?WO.songsText(praise.items,order.rows):'';
+  const canApply=Boolean(text&&row&&!row.is_published&&text!==(row.songs||''));
+  box.innerHTML=`<div class="sheet">
+    <div class="sheet-head"><b>${esc(row?.title||'제목 미정')}</b><span>${esc([row?.scripture,row?.preacher].filter(Boolean).join(' · ')||'본문 확인필요')}</span></div>
+    <ol class="sheet-order">${rows.map(r=>r.song?`<li class="is-song"><span class="sheet-name">${esc(r.name)}</span><span class="sheet-songs">${songHtml(bySlot.get(r.name))}</span></li>`:`<li><span class="sheet-name">${esc(r.name)}</span><span class="sheet-detail">${esc(r.detail||r.who)}</span></li>`).join('')}</ol>
+    ${order.source==='default'?`<p class="sheet-note">${SITE_SERVICE==='saturday'?'토요모임 기본 순서입니다(확인필요).':'이 주일 자료가 아직 없어 기본 순서로 보여 줍니다.'}</p>`:''}
+    <div class="sheet-ppt">${ppt}</div>
+    <p class="sheet-who">${who}</p>
+    <div class="sheet-actions">${canApply?`<button type="button" data-praise-apply="${esc(date)}">받은 찬양을 ${DOC_NAME}에 반영</button>`:''}${praise?`<button type="button" data-praise-rotate="${esc(date)}">새 링크로 바꾸기</button><button type="button" data-praise-revoke="${esc(date)}">링크 끄기</button>`:''}</div>
+  </div>`;
+  box.querySelectorAll('[data-img]').forEach(a=>void praiseSign(a.dataset.img).then(u=>{if(u){a.href=u;a.querySelector('img').src=u}}));
+  box._apply={text,date};
+}
+function refreshSheet(date){return renderSheet(date,{row:sheetCtx.rows?.[date],page:sheetCtx.pages?.[date]||'',src:sheetCtx.src?.[date]})}
+
+async function praiseLink(date,rotate){
+  if(!sb.ready||!date)return;
+  if(rotate&&!confirm(`${date} ${SITE_INFO.meeting} 찬양 링크를 새로 만듭니다. 이전에 보낸 링크는 더 이상 열리지 않습니다.`))return;
   try{
-    const res=await rest('rpc/worship_praise_issue_link',{method:'POST',body:{p_service_type:type,p_service_date:date,p_rotate:!!rotate}});
+    const res=await rest('rpc/worship_praise_issue_link',{method:'POST',body:{p_service_type:SITE_SERVICE,p_service_date:date,p_rotate:!!rotate}});
     const url=PRAISE_PAGE+'#t='+res.token;
-    $('praiseLinkInput').value=url;$('praiseLink').hidden=false;
     let copied=false;try{await navigator.clipboard.writeText(url);copied=true}catch{}
-    $('praiseLinkInput').select();
-    alert((copied?'링크를 복사했습니다. ':'링크를 길게 눌러 복사해 주세요. ')+`찬양 담당자에게 보내 주세요.\n(${new Date(res.expires_at).toLocaleDateString('ko-KR')}까지 열립니다)`);
+    if(copied)alert(`찬양 링크를 복사했습니다. 찬양 담당자에게 보내 주세요.\n(${new Date(res.expires_at).toLocaleDateString('ko-KR')}까지 열립니다)`);
+    else prompt('아래 링크를 복사해 찬양 담당자에게 보내 주세요.',url);
+    await refreshSheet(date);
   }catch(e){alert('링크를 만들지 못했습니다: '+praiseError(e))}
 }
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#praiseCopy'))return void praiseLink(false);
-  if(e.target.closest('#praiseRotate'))return void praiseLink(true);
-  if(e.target.closest('#praiseRevoke')){
-    const type=praiseService(),date=praiseDate();
-    if(!confirm(`${date} ${names[type]} 찬양 링크를 끕니다. 보낸 링크로는 더 이상 입력할 수 없습니다.`))return;
-    try{const r=await rest('rpc/worship_praise_revoke_link',{method:'POST',body:{p_service_type:type,p_service_date:date}});$('praiseLink').hidden=true;alert(r.revoked?'링크를 껐습니다.':'켜진 링크가 없습니다.')}catch(err){alert('링크를 끄지 못했습니다: '+praiseError(err))}
-    return;
-  }
-  if(e.target.closest('#praiseApply')){
-    const text=praiseSongsText(praiseState?.items);if(!text)return alert('넣을 곡명이 없습니다.');
-    if($('songs').value.trim()&&$('songs').value.trim()!==text&&!confirm('찬양 칸의 지금 내용을 받은 찬양 순서로 바꿉니다.'))return;
-    $('songs').value=text;render();saveLocal();alert('찬양 칸에 넣었습니다. 임시저장 또는 모두 준비하기로 저장해 주세요.');
-  }
+  const t=e.target;
+  const link=t.closest('[data-praise-link]');if(link)return void praiseLink(link.dataset.praiseLink,false);
+  const rot=t.closest('[data-praise-rotate]');if(rot)return void praiseLink(rot.dataset.praiseRotate,true);
+  const off=t.closest('[data-praise-revoke]');
+  if(off){const date=off.dataset.praiseRevoke;if(!confirm(`${date} ${SITE_INFO.meeting} 찬양 링크를 끕니다. 보낸 링크로는 더 이상 입력할 수 없습니다.`))return;
+    try{const r=await rest('rpc/worship_praise_revoke_link',{method:'POST',body:{p_service_type:SITE_SERVICE,p_service_date:date}});alert(r.revoked?'링크를 껐습니다.':'켜진 링크가 없습니다.')}catch(err){alert('링크를 끄지 못했습니다: '+praiseError(err))}
+    return;}
+  const ap=t.closest('[data-praise-apply]');
+  if(ap){const date=ap.dataset.praiseApply;const box=ap.closest('[data-sheet]');const text=box?._apply?.text||'';if(!text)return;
+    if(!confirm(`${date} ${DOC_NAME} 초안의 찬양 칸을 받은 찬양 순서로 바꿉니다.\n\n${text}`))return;
+    try{await rest(TABLE+'?service_type=eq.'+SITE_SERVICE+'&service_date=eq.'+date+'&is_published=eq.false',{method:'PATCH',body:{songs:text,updated_at:new Date().toISOString()},prefer:'return=minimal'});if(sheetCtx.rows?.[date])sheetCtx.rows[date].songs=text;await refreshSheet(date);if($('serviceDate').value===date){$('songs').value=text;render()}}catch(err){alert('반영하지 못했습니다: '+err.message)}
+    return;}
+  const pp=t.closest('[data-ppt-date]');if(pp)return void downloadPptFor(pp.dataset.pptDate);
 });
-async function praiseImagesForPpt(){
+async function praiseImagesForPpt(date=$('serviceDate').value){
   if(!sb.ready)return[];
-  const type=praiseService(),date=$('serviceDate').value;
-  const rows=await rest(`church_worship_praise?select=items&service_type=eq.${type}&service_date=eq.${date}&limit=1`);
-  const items=(rows?.[0]?.items||[]).filter(it=>it.image_path);
+  const praise=await praiseRow(date);
+  const items=(praise?.items||[]).filter(it=>it.image_path);
   const out=[];
   for(const it of items){
     const url=await praiseSign(it.image_path);if(!url)continue;
@@ -554,6 +591,12 @@ async function praiseImagesForPpt(){
     if(src)out.push({title:it.title||'',src});
   }
   return out;
+}
+async function downloadPptFor(date){
+  const r=sheetCtx.rows?.[date]||{};
+  const p={service:SITE_SERVICE,serviceName:names[SITE_SERVICE],time:r.service_time||defaultTimes[SITE_SERVICE],date,scripture:r.scripture||'',title:r.title||'',preacher:r.preacher||'',songs:r.songs||'',notice:r.notice||''};
+  let imgs=[];try{imgs=await praiseImagesForPpt(date)}catch{}
+  const blob=new Blob([pptHtml(p,imgs)],{type:'application/vnd.ms-powerpoint'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${date}-${p.serviceName}-EKODI.ppt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 loadLocal();

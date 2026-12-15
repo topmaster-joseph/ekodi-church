@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>찬양 순서 입력 · 에코디</title>
-  <meta name="description" content="찬양 담당자 전용 입력 화면 · 찬양 순서와 곡명, 진행순서 구글 슬라이드, 곡별 이미지를 보냅니다.">
+  <meta name="description" content="찬양 담당자 전용 입력 화면 · 예배 순서에 맞춰 찬양 곡명과 곡별 이미지, 진행순서 구글 슬라이드를 보냅니다.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261214">
+  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261215">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
@@ -22,24 +22,28 @@
       <section class="card intro">
         <h1 id="meetingTitle">찬양 순서 입력</h1>
         <p id="meetingMeta" class="meta"></p>
-        <p class="hint">찬양 순서와 곡명을 적고, 필요하면 곡마다 가사 이미지(악보·가사 슬라이드)를 올려 주세요. 전체 진행순서를 구글 슬라이드로 만드셨다면 아래에 링크를 붙여 넣어 주세요. 저장하면 목사님이 모임준비실에서 확인한 뒤 공개합니다.</p>
+        <p class="hint">예배 순서대로 탭이 나뉘어 있습니다. 찬양 자리 탭을 눌러 곡명을 적고, 필요하면 곡마다 가사·악보 이미지를 올려 주세요. 진행순서를 구글 슬라이드로 만드셨다면 맨 앞 탭에 링크를 넣어 주세요. 저장하면 목사님이 준비실에서 확인한 뒤 공개합니다.</p>
         <label>입력하는 분 이름<input id="contributor" maxlength="40" autocomplete="name" placeholder="예: 찬양팀 홍길동"></label>
       </section>
 
-      <section class="card">
-        <div class="row-head"><h2>찬양 순서</h2><span id="count" class="count"></span></div>
-        <ol id="songs" class="songs"></ol>
-        <button type="button" id="addSong" class="ghost">＋ 곡 추가</button>
-        <datalist id="sections">
-          <option value="경배찬양"><option value="헌신찬양"><option value="결단찬양"><option value="봉헌찬양"><option value="파송찬양"><option value="특송">
-        </datalist>
-      </section>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="예배 순서"></nav>
 
-      <section class="card">
-        <h2>전체 진행순서 · 구글 슬라이드</h2>
+      <section class="card panel" id="panelSlides" role="tabpanel" hidden>
+        <h2>진행순서 · 구글 슬라이드</h2>
         <label>구글 슬라이드 링크 (선택)<input id="slidesUrl" type="url" inputmode="url" maxlength="500" placeholder="https://docs.google.com/presentation/d/…"></label>
         <p class="hint">구글 슬라이드에서 <b>공유 → 링크가 있는 모든 사용자(뷰어)</b>로 바꾼 뒤 링크를 복사해 붙여 넣어 주세요.</p>
         <p id="slidesOpen" hidden><a target="_blank" rel="noopener noreferrer">저장된 슬라이드 열기 ↗</a></p>
+      </section>
+
+      <section class="card panel" id="panelOrder" role="tabpanel" hidden>
+        <h2>전체 순서</h2>
+        <ol id="orderList" class="order"></ol>
+      </section>
+
+      <section class="card panel" id="panelSlot" role="tabpanel" hidden>
+        <div class="row-head"><h2 id="slotTitle">찬양</h2><span id="slotCount" class="count"></span></div>
+        <ol id="songs" class="songs"></ol>
+        <button type="button" id="addSong" class="ghost">＋ 곡 추가</button>
       </section>
 
       <div class="actions">
@@ -51,7 +55,6 @@
     <template id="songTpl">
       <li class="song">
         <div class="song-fields">
-          <label>순서<input class="sec" list="sections" maxlength="20" placeholder="경배찬양"></label>
           <label class="grow">곡명<input class="title" maxlength="120" placeholder="곡 제목"></label>
           <label class="grow">메모 (선택)<input class="note" maxlength="200" placeholder="키, 인도자, 반복 등"></label>
         </div>
@@ -69,6 +72,7 @@
       </li>
     </template>
   </main>
-  <script src="/ekodichurch/praise/app.js?v=20261214"></script>
+  <script src="/ekodichurch/praise/order.js?v=20261215"></script>
+  <script src="/ekodichurch/praise/app.js?v=20261215"></script>
 </body>
 </html>
