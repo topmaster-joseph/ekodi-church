@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>에코디교회 예배준비실 · 원본 문서 편집</title>
   <meta name="description" content="에코디교회 예배준비실 · 예배 운영 콘솔에서 설교·주보·PPT Google 원본을 편집하고 예배자료를 관리합니다.">
-  <link rel="stylesheet" href="/ekodichurch/mypage/styles.css?v=20261214-praise">
+  <link rel="stylesheet" href="/ekodichurch/mypage/styles.css?v=20261215-order">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
   <main class="wrap">
     <div class="console-head"><h1>에코디교회 예배준비실</h1><span>주일별 설교·주보·PPT의 Google 원본을 바로 수정하고, 웹 게시 전 최종 검토합니다.</span></div>
 
-    <section class="card ai-command-card" id="aiCommandCard">
+    <section class="card ai-command-card" id="aiCommandCard" hidden>
       <h2>에코디AI · 한 문장 준비</h2>
       <form id="aiCommand" class="ai-command"><label for="aiCommandText">예배 준비 명령</label><input id="aiCommandText" maxlength="1600" placeholder="2026년 12월 13일 주일모임 예배 및 유튜브 셋팅" required><button type="submit" class="primary">날짜 분석 · 초안 준비</button></form>
       <p id="aiCommandStatus" role="status" aria-live="polite">날짜를 인식해 승인된 공통본문과 기존 주보·PPT 자료를 불러옵니다. 방송을 임의로 시작하지 않습니다.</p>
@@ -36,7 +36,6 @@
       <button type="button" data-panel="panelSheet" aria-expanded="false">주보 앞·뒤 편집</button>
       <button type="button" data-panel="panelBulletin" aria-expanded="false">주보 편집 · 사진</button>
       <button type="button" data-panel="panelService" aria-expanded="false">모임 정보 입력</button>
-      <button type="button" data-panel="panelPraise" aria-expanded="false">찬양 담당자 링크</button>
       <button type="button" data-panel="panelOutputs" aria-expanded="false">자료 만들기 · 미리보기</button>
     </nav>
 
@@ -134,20 +133,6 @@
 
     </div>
 
-    <div class="panel" id="panelPraise" hidden>
-    <section class="card praise-card" id="praiseCard">
-      <h2>찬양 담당자 링크 <small id="praiseDate"></small></h2>
-      <p class="praise-help">찬양을 준비하는 분에게 이 링크를 보내면, 로그인 없이 찬양 순서·곡명을 적고 진행순서 구글 슬라이드 링크와 곡별 이미지를 올릴 수 있습니다. 링크는 이 모임 하나에만 쓰이고 모임 다음 날까지 열립니다. 저장된 찬양은 아직 공개 전인 순서지 초안의 찬양 칸에 자동으로 들어가며, 공개는 여기서 직접 합니다.</p>
-      <div class="praise-actions">
-        <button type="button" id="praiseCopy" class="primary">링크 만들기 · 복사</button>
-        <button type="button" id="praiseRotate">새 링크로 바꾸기</button>
-        <button type="button" id="praiseRevoke">링크 끄기</button>
-      </div>
-      <p id="praiseLink" class="praise-link" hidden><input id="praiseLinkInput" readonly aria-label="찬양 담당자 링크"></p>
-      <div id="praiseResult" class="praise-result"><p>아직 받은 찬양이 없습니다.</p></div>
-    </section>
-    </div>
-
     <div class="panel" id="panelOutputs" hidden>
     <section class="grid four outputs">
       <article class="card output-card">
@@ -172,7 +157,8 @@
   </main>
 
   <script src="/ekodichurch/worship/photo-suggest.js?v=20261212"></script>
-  <script src="/ekodichurch/mypage/app.js?v=20261214-praise"></script>
+  <script src="/ekodichurch/praise/order.js?v=20261215"></script>
+  <script src="/ekodichurch/mypage/app.js?v=20261215-order"></script>
   <script src="/ekodichurch/mypage/bulletin-sheet.js?v=20261212orig"></script>
 <script src="/sosik/embed.js" defer data-ekodi-newsletter-embed="v1"></script>
 </body>

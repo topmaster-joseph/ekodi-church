@@ -1,12 +1,14 @@
-// 찬양 담당자 전용 입력 화면 (EKODI-PRAISE-COLLAB-001, 2026-12-14)
+// 찬양 담당자 전용 입력 화면 (EKODI-PRAISE-COLLAB-001 → EKODI-PRAISE-ORDER-002, 2026-12-15)
 // 모임준비실이 발급한 링크(#t=토큰)로만 열립니다. 계정이 필요 없고, 저장은 데이터베이스 함수
-// worship_praise_submit 이 토큰·기한·형식을 검사합니다. 공개는 목사님이 모임준비실에서 합니다.
+// worship_praise_submit 이 토큰·기한·형식을 검사합니다. 공개는 목사님이 준비실에서 합니다.
+// 예배 순서(order.js)대로 탭을 보여 줍니다: [구글 슬라이드] [전체 순서] [찬양 자리…].
 (function(){
 'use strict';
 const SUPABASE_URL='https://renzehysxirjilvdxacv.supabase.co';
 const KEY='sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
 const BUCKET='worship-praise';
 const MAX_SONGS=20;
+const ORDER=window.EkodiWorshipOrder;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 
@@ -19,7 +21,9 @@ function readToken(){
   return /^[a-f0-9]{40}$/.test(token)?token:'';
 }
 const token=readToken();
-let meeting=null;
+let meeting=null,orderRows=[],slots=[],active='';
+// 자리별 곡: {title,note,image_path,file,preview}
+const bySlot=new Map();
 
 async function rpc(name,args){
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,'content-type':'application/json',accept:'application/json'},body:JSON.stringify(args),cache:'no-store'});
@@ -30,7 +34,7 @@ async function rpc(name,args){
 function friendly(code){
   return ({
     invalid_or_expired:'링크가 만료되었거나 새 링크로 바뀌었습니다. 목사님께 새 링크를 받아 주세요.',
-    too_many_items:'찬양은 최대 '+MAX_SONGS+'곡까지 저장할 수 있습니다.',
+    too_many_items:'찬양은 모두 합쳐 최대 '+MAX_SONGS+'곡까지 저장할 수 있습니다.',
     slides_url_must_be_google:'진행순서 링크는 docs.google.com 또는 drive.google.com 주소만 넣을 수 있습니다.',
     image_not_found:'올린 이미지를 찾지 못했습니다. 이미지를 다시 올려 주세요.',
     too_many_submissions:'저장 횟수가 너무 많습니다. 목사님께 새 링크를 받아 주세요.'
@@ -56,56 +60,110 @@ async function upload(blob){
   return path;
 }
 
-function addSong(item={}){
-  const list=$('songs');
-  if(list.children.length>=MAX_SONGS){setState('찬양은 최대 '+MAX_SONGS+'곡까지 넣을 수 있습니다.');return null}
-  const li=$('songTpl').content.firstElementChild.cloneNode(true);
-  li.querySelector('.sec').value=item.section||'';
-  li.querySelector('.title').value=item.title||'';
-  li.querySelector('.note').value=item.note||'';
-  li.dataset.image=item.image_path||'';
-  // 저장된 이미지는 보안상 이 링크로 다시 볼 수 없습니다(목사님만 열람). 있다는 표시만 합니다.
-  if(item.image_path){li.querySelector('.saved-image').hidden=false;li.querySelector('.clear-image').hidden=false}
-  list.append(li);updateCount();return li;
-}
-function showThumb(li,url){const img=li.querySelector('.thumb');img.src=url;img.hidden=false;li.querySelector('.clear-image').hidden=false}
-function clearThumb(li){li.querySelector('.saved-image').hidden=true;const img=li.querySelector('.thumb');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src');img.hidden=true;li.querySelector('.clear-image').hidden=true;li.dataset.image='';li._file=null;li.querySelector('.file-input').value=''}
-function updateCount(){const n=$('songs').children.length;$('count').textContent=n?n+'곡':'';$('addSong').disabled=n>=MAX_SONGS}
+function total(){let n=0;for(const list of bySlot.values())n+=list.filter(s=>s.title||s.image_path||s.file).length;return n}
 function setState(text,ok=false){const el=$('saveState');el.textContent=text;el.classList.toggle('ok',ok)}
+function slotList(name){if(!bySlot.has(name))bySlot.set(name,[]);return bySlot.get(name)}
 
-$('addSong').addEventListener('click',()=>{const li=addSong();li?.querySelector('.title').focus()});
+// ── 탭 ─────────────────────────────────────────────
+function renderTabs(){
+  const tabs=[['@slides','구글 슬라이드'],['@order','전체 순서'],...slots.map(s=>[s,s])];
+  $('tabs').innerHTML=tabs.map(([id,label])=>{
+    const n=id.startsWith('@')?0:slotList(id).filter(s=>s.title||s.image_path||s.file).length;
+    const mark=id==='@slides'&&$('slidesUrl').value.trim()?' ✓':n?` <b>${n}</b>`:'';
+    return `<button type="button" role="tab" data-tab="${esc(id)}" aria-selected="${id===active}" class="${id===active?'active':''}">${esc(label)}${mark}</button>`;
+  }).join('');
+}
+function show(id){
+  saveSlotFromDom();
+  active=id;renderTabs();
+  $('panelSlides').hidden=id!=='@slides';$('panelOrder').hidden=id!=='@order';$('panelSlot').hidden=id.startsWith('@');
+  if(id==='@order')renderOrder();
+  if(!id.startsWith('@'))renderSlot();
+  document.querySelector(`[data-tab="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest',inline:'center'});
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+
+// ── 전체 순서 ──────────────────────────────────────
+function renderOrder(){
+  $('orderList').innerHTML=orderRows.map(r=>{
+    if(!r.song)return `<li class="plain"><span>${esc(r.name)}${r.detail?` <small>${esc(r.detail)}</small>`:''}</span><em>${esc(r.who)}</em></li>`;
+    const list=slotList(r.name).filter(s=>s.title||s.image_path||s.file);
+    const songs=list.length?list.map(s=>`<span class="chip">${esc(s.title||'(제목 없음)')}${s.image_path||s.file?' <i>이미지</i>':''}</span>`).join(''):'<span class="empty">곡 미정</span>';
+    return `<li class="song-row"><button type="button" data-tab="${esc(r.name)}"><span><b>${esc(r.name)}</b><span class="chips">${songs}</span></span><em>입력 ›</em></button></li>`;
+  }).join('');
+}
+$('orderList').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+
+// ── 찬양 자리 ──────────────────────────────────────
+function renderSlot(){
+  $('slotTitle').textContent=active;
+  const list=$('songs');list.replaceChildren();
+  const items=slotList(active);
+  if(!items.length)items.push({title:'',note:'',image_path:null});
+  for(const it of items)list.append(songEl(it));
+  updateCount();
+}
+function songEl(it){
+  const li=$('songTpl').content.firstElementChild.cloneNode(true);
+  li.querySelector('.title').value=it.title||'';li.querySelector('.note').value=it.note||'';
+  li.dataset.image=it.image_path||'';li._file=it.file||null;
+  if(it.file&&it.preview)showThumb(li,it.preview);
+  // 저장된 이미지는 보안상 이 링크로 다시 볼 수 없습니다(목사님만 열람). 있다는 표시만 합니다.
+  else if(it.image_path){li.querySelector('.saved-image').hidden=false;li.querySelector('.clear-image').hidden=false}
+  return li;
+}
+function saveSlotFromDom(){
+  if(!active||active.startsWith('@'))return;
+  bySlot.set(active,[...$('songs').children].map(li=>({title:li.querySelector('.title').value.trim(),note:li.querySelector('.note').value.trim(),image_path:li.dataset.image||null,file:li._file||null,preview:li.querySelector('.thumb').hidden?'':li.querySelector('.thumb').src})));
+}
+function showThumb(li,url){const img=li.querySelector('.thumb');img.src=url;img.hidden=false;li.querySelector('.clear-image').hidden=false;li.querySelector('.saved-image').hidden=true}
+function clearThumb(li){li.querySelector('.saved-image').hidden=true;const img=li.querySelector('.thumb');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src');img.hidden=true;li.querySelector('.clear-image').hidden=true;li.dataset.image='';li._file=null;li.querySelector('.file-input').value=''}
+function updateCount(){const n=$('songs').children.length;$('slotCount').textContent=n?n+'곡':'';saveSlotFromDom();$('addSong').disabled=total()>=MAX_SONGS;renderTabs()}
+
+$('addSong').addEventListener('click',()=>{
+  saveSlotFromDom();if(total()>=MAX_SONGS){setState('찬양은 모두 합쳐 최대 '+MAX_SONGS+'곡까지 넣을 수 있습니다.');return}
+  const li=songEl({title:'',note:''});$('songs').append(li);updateCount();li.querySelector('.title').focus();
+});
 $('songs').addEventListener('click',e=>{
   const li=e.target.closest('.song');if(!li)return;
-  if(e.target.closest('.remove')){if(li.dataset.image||li.querySelector('.title').value){if(!confirm('이 곡을 목록에서 뺄까요?'))return}clearThumb(li);li.remove();updateCount()}
-  else if(e.target.closest('.up')&&li.previousElementSibling)li.previousElementSibling.before(li);
-  else if(e.target.closest('.down')&&li.nextElementSibling)li.nextElementSibling.after(li);
-  else if(e.target.closest('.clear-image'))clearThumb(li);
+  if(e.target.closest('.remove')){if((li.dataset.image||li.querySelector('.title').value)&&!confirm('이 곡을 목록에서 뺄까요?'))return;clearThumb(li);li.remove();updateCount()}
+  else if(e.target.closest('.up')&&li.previousElementSibling){li.previousElementSibling.before(li);saveSlotFromDom()}
+  else if(e.target.closest('.down')&&li.nextElementSibling){li.nextElementSibling.after(li);saveSlotFromDom()}
+  else if(e.target.closest('.clear-image')){clearThumb(li);updateCount()}
 });
+$('songs').addEventListener('input',()=>{saveSlotFromDom();renderTabs()});
 $('songs').addEventListener('change',e=>{
   const input=e.target.closest('.file-input');if(!input)return;
   const li=input.closest('.song');const file=input.files?.[0];if(!file)return;
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)){setState('JPG·PNG·WEBP 이미지만 올릴 수 있습니다.');input.value='';return}
-  li._file=file;li.dataset.image='';li.querySelector('.saved-image').hidden=true;showThumb(li,URL.createObjectURL(file));
+  li._file=file;li.dataset.image='';showThumb(li,URL.createObjectURL(file));
   if(!li.querySelector('.title').value)li.querySelector('.title').value=file.name.replace(/\.[^.]+$/,'').slice(0,120);
+  updateCount();
 });
+$('slidesUrl').addEventListener('input',renderTabs);
 
+// ── 저장 ───────────────────────────────────────────
 $('praiseForm').addEventListener('submit',async e=>{
-  e.preventDefault();
+  e.preventDefault();saveSlotFromDom();
   const slides=$('slidesUrl').value.trim();
-  if(slides&&!/^https:\/\/(docs|drive)\.google\.com\//.test(slides)){setState(friendly('slides_url_must_be_google'));$('slidesUrl').focus();return}
-  const rows=[...$('songs').children];
+  if(slides&&!/^https:\/\/(docs|drive)\.google\.com\//.test(slides)){setState(friendly('slides_url_must_be_google'));show('@slides');$('slidesUrl').focus();return}
   const btn=$('save');btn.disabled=true;
   try{
+    // 예배 순서대로 보냅니다(같은 자리 곡이 이어져 '자리: 곡, 곡' 한 줄이 됩니다).
+    const order=[...slots,...[...bySlot.keys()].filter(k=>!slots.includes(k))];
+    const pending=order.flatMap(k=>slotList(k).filter(s=>s.file));let done=0;
     const items=[];
-    for(const [i,li] of rows.entries()){
-      if(li._file){setState(`이미지 올리는 중… (${i+1}/${rows.length})`);li.dataset.image=await upload(await toJpeg(li._file));li._file=null}
-      const item={section:li.querySelector('.sec').value.trim(),title:li.querySelector('.title').value.trim(),note:li.querySelector('.note').value.trim(),image_path:li.dataset.image||null};
-      if(item.title||item.image_path)items.push(item);
+    for(const k of order){
+      for(const s of slotList(k)){
+        if(s.file){setState(`이미지 올리는 중… (${++done}/${pending.length})`);s.image_path=await upload(await toJpeg(s.file));s.file=null;s.preview='';}
+        if(s.title||s.image_path)items.push({section:k==='기타'?'':k,title:s.title,note:s.note,image_path:s.image_path||null});
+      }
     }
+    if(!active.startsWith('@'))renderSlot();
     setState('저장하는 중…');
     const res=await rpc('worship_praise_submit',{p_token:token,p_items:items,p_slides_url:slides,p_contributor:$('contributor').value.trim()});
-    setState(res.songs_applied?`저장했습니다 (${res.items}곡). 순서지 초안에 찬양 순서가 반영되었습니다. 링크 기한 안에는 언제든 고칠 수 있습니다.`:`저장했습니다 (${res.items}곡). 이미 공개된 순서지이거나 초안이 아직 없어, 목사님이 확인 후 반영합니다.`,true);
-    renderSlidesLink(slides);
+    setState(res.songs_applied?`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보'} 초안의 찬양 칸에 반영되었습니다. 링크 기한 안에는 언제든 고칠 수 있습니다.`:`저장했습니다 (${res.items}곡). 이미 공개된 자료이거나 초안이 아직 없어, 목사님이 확인 후 반영합니다.`,true);
+    renderSlidesLink(slides);renderTabs();
   }catch(err){setState('저장하지 못했습니다: '+err.message)}
   finally{btn.disabled=false}
 });
@@ -118,17 +176,22 @@ async function init(){
   try{meeting=await rpc('worship_praise_get',{p_token:token})}catch(err){$('state').innerHTML='<h1>잠시 연결할 수 없습니다</h1><p>'+esc(err.message)+'</p>';return}
   if(!meeting?.ok){$('state').innerHTML='<h1>사용할 수 없는 링크입니다</h1><p>'+esc(friendly('invalid_or_expired'))+'</p>';return}
   const mission=meeting.site==='mission';
-  const org=mission?'에코디선교회':'에코디교회';
+  const org=mission?'에코디선교회':'에코디교회',kind=mission?'토요모임':'주일모임';
   $('siteName').textContent=org;
-  document.title=`찬양 순서 입력 · ${org} ${mission?'토요모임':'주일모임'}`;
-  $('meetingTitle').textContent=`${kDate(meeting.service_date)} ${mission?'토요모임':'주일모임'} 찬양`;
-  $('meetingMeta').textContent=[meeting.title&&('말씀 「'+meeting.title+'」'),meeting.scripture,meeting.published?'이미 공개된 순서지입니다(저장은 되지만 목사님 확인 후 반영)':''].filter(Boolean).join(' · ');
+  document.title=`찬양 순서 입력 · ${org} ${kind}`;
+  $('meetingTitle').textContent=`${kDate(meeting.service_date)} ${kind} 찬양`;
+  $('meetingMeta').textContent=[meeting.title&&('말씀 「'+meeting.title+'」'),meeting.scripture,meeting.published?'이미 공개된 자료입니다(저장은 되지만 목사님 확인 후 반영)':''].filter(Boolean).join(' · ');
   $('contributor').value=meeting.contributor_name||'';
   $('slidesUrl').value=meeting.slides_url||'';renderSlidesLink(meeting.slides_url);
-  const items=Array.isArray(meeting.items)?meeting.items:[];
-  if(items.length)items.forEach(addSong);else ['경배찬양','경배찬양','헌신찬양'].forEach(s=>addSong({section:s}));
+  const order=await ORDER.worshipOrder(meeting.service_type,meeting.service_date);
+  orderRows=order.rows;slots=orderRows.filter(r=>r.song).map(r=>r.name);
+  // 이미 받은 찬양이 있으면 그것을, 없으면 순서지 초안의 찬양 칸(고정 찬송 등)을 그대로 불러옵니다.
+  const items=Array.isArray(meeting.items)&&meeting.items.length?meeting.items:ORDER.parseSongs(meeting.songs);
+  for(const it of items){const sec=slots.includes(it.section)?it.section:(it.section||'기타');slotList(sec).push({title:it.title||'',note:it.note||'',image_path:it.image_path||null})}
+  for(const k of bySlot.keys())if(!slots.includes(k))slots.push(k);
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
   $('state').hidden=true;$('praiseForm').hidden=false;
+  show(slots[0]||'@slides');
 }
 void init();
 })();
