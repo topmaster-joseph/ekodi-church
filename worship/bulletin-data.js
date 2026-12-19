@@ -10,27 +10,60 @@
   const pages = document.querySelector('[data-bulletin-date]');
   if (!date || !pages) return;
 
-  // EKODI-PRESENCE-QR-002 (2026-12-13): 주보 출석 QR. Same QR every week (ekodi.kr/checkin?site=church):
-  // a member scans it during a meeting, the request goes to the manager, and only an approved
-  // request counts in the member's own 출결. Placed in page 1's empty top-right corner so the
-  // fixed-size sheet layout (and print) does not move.
+  // EKODI-PRESENCE-QR-002 (2026-12-13) → EKODI-PRESENCE-WORSHIP-QR-001 (2026-12-19): 주보 출석 QR.
+  // The QR now carries this bulletin's Sunday (ekodi.kr/checkin?site=church&w=YYYY-MM-DD): EKODI sign-in
+  // checks 에코디교회 membership, members are recorded at once for this date's 주일예배 only, and
+  // non-members are guided to the church introduction and registration. Drawn in the browser per date;
+  // the generic checkin-qr.png (site QR) stays as the fallback. Placed in page 1's empty top-right
+  // corner so the fixed-size sheet layout (and print) does not move.
   (function addCheckinQr() {
     const head = pages.querySelector('.bp-sheet .bp-head');
     if (!head || head.querySelector('.bp-checkin')) return;
-    const src = new URL('checkin-qr.png', (script && script.src) || location.href).href;
+    const base = (script && script.src) || location.href;
+    const target = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? 'https://ekodi.kr/checkin?site=church&w=' + date
+      : 'https://ekodi.kr/checkin?site=church';
     const link = document.createElement('a');
     link.className = 'bp-checkin';
-    link.href = 'https://ekodi.kr/checkin?site=church';
-    link.setAttribute('aria-label', '출석 체크 QR — 휴대폰 카메라로 찍어 출석 요청');
-    link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1';
+    link.href = target;
+    link.dataset.checkinDate = date;
+    link.setAttribute('aria-label', date + ' 주일예배 출석 QR — 휴대폰 카메라로 찍으면 에코디 로그인 후 출석');
+    link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
     const img = document.createElement('img');
-    img.src = src; img.alt = '출석 체크 QR'; img.width = 54; img.height = 54;
+    img.src = new URL('checkin-qr.png', base).href; img.alt = '주일예배 출석 QR'; img.width = 54; img.height = 54;
     img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
     const cap = document.createElement('span');
     cap.textContent = '출석 체크';
     link.append(img, cap);
     if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
     head.append(link);
+    const draw = () => {
+      try {
+        const box = document.createElement('div');
+        new window.QRCode(box, { text: target, width: 216, height: 216, correctLevel: window.QRCode.CorrectLevel.M });
+        const canvas = box.querySelector('canvas');
+        const data = canvas && canvas.toDataURL('image/png');
+        if (data && data.startsWith('data:image/png')) { img.src = data; img.style.imageRendering = 'auto'; link.dataset.qr = 'dated'; }
+      } catch { /* keep the generic site QR */ }
+    };
+    if (window.QRCode) { draw(); return; }
+    const lib = document.createElement('script');
+    lib.src = new URL('vendor/qrcode.min.js', base).href;
+    lib.onload = draw;
+    document.head.append(lib);
+  })();
+
+  // Bulletin masthead weights (2026-12-19): address, phone·homepage, church name and 창립·발행 read clearly
+  // in a balanced hierarchy — name strongest, phone·homepage next, address and dates medium.
+  (function headWeights() {
+    if (document.getElementById('bp-head-weights')) return;
+    const style = document.createElement('style');
+    style.id = 'bp-head-weights';
+    style.textContent = '.bp-head .bp-addr{font-weight:600;color:#1f1f1f;letter-spacing:.01em}'
+      + '.bp-head .bp-addr strong{font-weight:800;color:#111}'
+      + '.bp-head .bp-name{font-weight:800;color:#1a1a1a}'
+      + '.bp-head .bp-brand small{font-weight:700;color:#222;letter-spacing:.02em}';
+    document.head.append(style);
   })();
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const block = name => pages.querySelector(`[data-b="${name}"]`);
