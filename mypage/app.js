@@ -118,6 +118,17 @@ async function loadRemote(){
   let data=null;
   try{const rows=await rest(TABLE+'?select=*&service_type=eq.'+service+'&service_date=eq.'+date+'&limit=1');data=rows?.[0]||null}catch(error){console.warn('[worship load]',error.message);return}
   if(data){fill(data);localStorage.setItem(`ekodi:church:worship:${service}`,JSON.stringify({...data,service,serviceName:data.service_name,time:data.service_time,date:data.service_date}))}
+  // 전주 기준 자동 입력(2026-12-20): 이번 주에 비어 있는 설교자·대표기도·식사준비는 바로 앞 모임 값으로 채운다(저장 전까지 수정 가능).
+  try{
+    const prev=(await rest(TABLE+'?select=service_date,preacher,prayer,meal&service_type=eq.'+service+'&service_date=lt.'+date+'&order=service_date.desc&limit=1'))?.[0];
+    if(prev){
+      const filled=[];
+      for(const [id,key] of [['preacher','preacher'],['prayer','prayer'],['meal','meal']]){
+        const el=$(id);if(el&&!el.value.trim()&&prev[key]){el.value=prev[key];filled.push(id)}
+      }
+      if(filled.length){render();const note=$('commonNote');if(note)note.dataset.prevFilled=prev.service_date;}
+    }
+  }catch(error){console.warn('[worship prev]',error.message)}
 }
 
 // The Google source inventory is read only after the existing tenant_admin
@@ -302,7 +313,20 @@ async function loadBulletinEditor(){
   if(!b){
     try{const html=await fetch(`/ekodichurch/worship/${date}/`,{cache:'no-store'}).then(r=>r.ok?r.text():'');if(html.includes('data-bulletin-date'))b=fromPage(new DOMParser().parseFromString(html,'text/html'))}catch{}
   }
-  b=b||{};beImages=Array.isArray(b.images)?b.images:[];
+  b=b||{};
+  // 전주 기준 자동 입력(2026-12-20): 이번 주 저장본이 없으면 매주 이어지는 항목(섬기는 이·통계·예배위원·협력기관)은
+  // 바로 앞 주일 저장본으로 채운다. 묵상본문·공지·적용질문은 이번 주 페이지 값을 쓴다. [주보 저장]을 눌러야 저장된다.
+  let prevFrom='';
+  if(!b.savedFromThisWeek){
+    try{
+      const own=await rest(TABLE+'?select=bulletin&service_type=eq.sunday&service_date=eq.'+date+'&limit=1');
+      if(!own?.[0]?.bulletin){
+        const prev=(await rest(TABLE+'?select=service_date,bulletin&service_type=eq.sunday&service_date=lt.'+date+'&bulletin=not.is.null&order=service_date.desc&limit=1'))?.[0];
+        if(prev?.bulletin){prevFrom=prev.service_date;for(const k of ['serve','stats','committee','sponsors'])if(Array.isArray(prev.bulletin[k])&&prev.bulletin[k].length)b[k]=prev.bulletin[k];}
+      }
+    }catch{}
+  }
+  beImages=Array.isArray(b.images)?b.images:[];
   $('beWeek').value=toText(b.week);$('beAnnounce').value=(b.announce||[]).join('\n');$('beServe').value=toText(b.serve);$('beStats').value=toText(b.stats);
   $('beCommittee').value=toText(b.committee);$('beSponsors').value=(b.sponsors||[]).join('\n');$('beQuestions').value=(b.questions||[]).join('\n');
   $('bePhotoCaption').value=b.photoCaption||'';$('bePhotoText').value=b.photoText||'';$('beDriveLink').value='';
@@ -317,7 +341,7 @@ async function loadBulletinEditor(){
   showPhotoPreview();
   // Group photos shared in the month before this Sunday, ready to pick.
   window.EkodiPhotoSuggest?.mount($('bePhotoSuggest'),date,pickSuggested).catch(()=>{});
-  $('beStatus').textContent=b.week?'불러왔습니다. 고친 뒤 [주보 저장]을 누르세요.':'이 날짜의 예배 페이지가 아직 없습니다. 내용을 입력해 저장할 수 있습니다.';
+  $('beStatus').textContent=(b.week?'불러왔습니다. 고친 뒤 [주보 저장]을 누르세요.':'이 날짜의 예배 페이지가 아직 없습니다. 내용을 입력해 저장할 수 있습니다.')+(prevFrom?' 섬기는 이·통계·예배위원·협력기관은 전주('+prevFrom.slice(5).replace('-','/')+') 기준으로 채웠습니다.':'');
 }
 function showPhotoPreview(){
   const box=$('bulletinEditor'),pv=$('bePhotoPreview'),note=$('bePhotoNote');const url=box.dataset.photo||box.dataset.inherit||'';
@@ -511,13 +535,13 @@ async function autoDrafts(dates){
   if(!want.length)return;
   let have=[];try{have=(await rest(TABLE+'?select=service_date&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+want.join(',')+')')||[]).map(r=>r.service_date)}catch{return}
   const missing=want.filter(d=>!have.includes(d));if(!missing.length)return;
-  let latest=null;try{latest=(await rest(TABLE+'?select=service_name,service_time,preacher&service_type=eq.'+SITE_SERVICE+'&order=service_date.desc&limit=1'))?.[0]||null}catch{}
+  let latest=null;try{latest=(await rest(TABLE+'?select=service_name,service_time,preacher,prayer,meal&service_type=eq.'+SITE_SERVICE+'&order=service_date.desc&limit=1'))?.[0]||null}catch{}
   for(const date of missing){
     const common=await commonScripture(date);
     const [,m,d]=date.split('-').map(Number);
     const verse=common.passage?`이번 주 공통본문: ${common.passage}${common.title?' 「'+common.title+'」':''}.`:'공통본문 확인필요.';
     const row={service_type:SITE_SERVICE,service_date:date,service_name:latest?.service_name||(SITE_SERVICE==='saturday'?'에코디 토요모임':'주일모임'),service_time:latest?.service_time||defaultTimes[SITE_SERVICE],
-      scripture:common.passage||'',title:common.title||'',preacher:latest?.preacher||'정찬균 목사',songs:'',prayer:'',meal:'',
+      scripture:common.passage||'',title:common.title||'',preacher:latest?.preacher||'정찬균 목사',songs:'',prayer:latest?.prayer||'',meal:latest?.meal||'',
       notice:`${m}월 ${d}일 ${SITE_INFO.meeting} ${DOC_NAME} 초안입니다(자동 생성). ${verse} ${SITE_INFO.room}에서 검토 후 공개합니다.`,
       is_published:false,created_by:activeSession?.user?.id||null,updated_at:new Date().toISOString()};
     try{await rest(TABLE+'?on_conflict=service_type,service_date',{method:'POST',body:row,prefer:'resolution=ignore-duplicates,return=minimal'})}catch(e){console.warn('[auto draft]',date,e.message)}

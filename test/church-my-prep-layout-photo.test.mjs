@@ -30,3 +30,11 @@ test('예배준비실 shows only the upcoming Sunday, with originals and the sam
   assert.match(app, /class="review-web-frame" src="\$\{esc\(v\.page\|\|\('\/ekodichurch\/worship\/'\+v\.date\+'\/'\)\)\}"/);
   assert.match(read('mypage/styles.css'), /\.review-web-frame\{/);
 });
+
+test('주보편집 and 모임 정보 fill leaders, preacher and worship committee from the previous week (2026-12-20)', () => {
+  const app = read('mypage/app.js');
+  assert.match(read('mypage/index.html'), />주보편집</);
+  assert.match(app, /service_date=lt\.'\+date\+'&order=service_date\.desc&limit=1'/);
+  assert.match(app, /for\(const k of \['serve','stats','committee','sponsors'\]\)/);
+  assert.match(app, /prayer:latest\?\.prayer\|\|'',meal:latest\?\.meal\|\|''/);
+});
