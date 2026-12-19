@@ -49,7 +49,7 @@
         <a class="member-tab-link" href="/ekodichurch/schedule/"><small>SCHEDULE</small><strong>주요일정</strong></a>
         <a class="member-tab-link" href="/ekodichurch/notices/"><small>NOTICES</small><strong>공지사항</strong></a>
         <a class="member-tab-link" href="/ekodichurch/community/"><small>BOARD</small><strong>교인 게시판</strong></a>
-        <a class="member-tab-link" href="/sosik/ekodichurch"><small>NEWSLETTER</small><strong>소식지</strong></a>
+        <button type="button" id="tab-newsletter" role="tab" data-member-tab="newsletter" aria-controls="panel-newsletter" aria-selected="false" tabindex="-1"><small>NEWSLETTER</small><strong>소식지</strong></button>
         <button type="button" id="tab-records" role="tab" data-member-tab="records" aria-controls="panel-records" aria-selected="false" tabindex="-1"><small>RECORDS</small><strong>헌금/출결</strong></button>
         <button type="button" id="tab-admin" role="tab" data-member-tab="admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden><small>ADMIN</small><strong>사이트관리</strong></button>
       </div>
@@ -106,6 +106,11 @@
     </section>
       </div>
     </section>
+    <section class="member-panel" id="panel-newsletter" role="tabpanel" aria-labelledby="tab-newsletter" tabindex="0" hidden>
+      <div class="member-panel-heading"><h2>소식지</h2><p>에코디교회 소식지를 메일로 받아 보고, 받은 소식지를 모아 봅니다.</p></div>
+      <!-- 머리글 「소식지」는 이 탭으로 옮겼다(2026-12-19). 신청 전이면 받기 신청, 신청했으면 받은 소식지 목록 — 에코디 공통 소식지 모듈(/sosik/embed.js)이 그린다. -->
+      <div class="member-newsletter" data-ekodi-newsletter-panel="church"></div>
+    </section>
     </div>
   </main>
 
@@ -118,6 +123,14 @@
         <span>고유번호 307-82-82097</span>
         <a href="mailto:ekodichurch@gmail.com">ekodichurch@gmail.com</a>
       </div>
+      <p class="church-footer-hours" aria-label="모임 안내"><span>주일모임 매주 일요일 오전 11시</span><span>토요모임 매주 토요일 오전 11시</span><span>심야기도 매일 밤 11시 30분</span></p>
+      <nav class="church-footer-links" aria-label="바로가기">
+        <a href="/ekodichurch/my/?tab=newsletter">소식지</a>
+        <a href="/ekodichurch/my/">마이페이지</a>
+        <a href="/ekodichurch/schedule/">주요일정</a>
+        <a href="https://www.youtube.com/@ekodichurch" rel="noopener noreferrer" target="_blank">유튜브</a>
+        <a href="/ekodimission">에코디선교회</a>
+      </nav>
       <nav class="church-footer-legal" aria-label="법적 고지">
         <a data-ekodi-i18n="privacy" href="https://ekodi.kr/privacy">개인정보처리방침</a>
         <a data-ekodi-i18n="terms" href="https://ekodi.kr/terms">이용약관</a>

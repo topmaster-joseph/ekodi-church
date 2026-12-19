@@ -56,9 +56,10 @@ test('shared header, main content and footer honor 1120px measure and responsive
 test('my page exposes three member tabs (헌금/출결 merged 2026-12-20) plus direct community links (plus manager-only 교회 관리), with 실시간 연결 and a manager-only 예배준비실 inside 예배·방송, and nested safe attendance categories',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','records','admin']);
+ assert.deepEqual(tabs,['worship','devotion','newsletter','records','admin'],'소식지는 마이페이지 안 탭(2026-12-19: 신청 전 받기 신청, 신청 후 받은 목록)');
+ assert.match(html,/data-ekodi-newsletter-panel="church"/);
  const direct=[...html.matchAll(/class="member-tab-link" href="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(direct,['/qtin/church','/ekodichurch/#together','/ekodichurch/schedule/','/ekodichurch/notices/','/ekodichurch/community/','/sosik/ekodichurch']);
+ assert.deepEqual(direct,['/qtin/church','/ekodichurch/#together','/ekodichurch/schedule/','/ekodichurch/notices/','/ekodichurch/community/']);
  assert.match(html,/id="tab-admin"[^>]*hidden>/,'교회 관리 tab is hidden until a manager is confirmed');
  const worshipTabs=[...html.matchAll(/data-worship-tab="([^"]+)"/g)].map(x=>x[1]);
  assert.deepEqual(worshipTabs,['prep'],'예배·방송 has no middle category tabs; only the manager 예배준비실 opens in place');
