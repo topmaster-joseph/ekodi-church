@@ -9,7 +9,7 @@ test('예배준비실 fills the same width as the header and footer', () => {
   assert.match(css, /footer\.site-footer\.church-footer\.church-member-shared-footer \.church-footer-inner\{width:min\(var\(--church-member-width\),calc\(100% - 40px\)\)!important/);
   assert.match(css, /#panel-prep \.prep-wrap \.card small[^{]*\{letter-spacing:normal/);
   assert.match(read('my/index.html'), /prep-tab\.js\?v=\d+/);
-  assert.match(read('my/prep-tab.js'), /20261208-date-tabs/);
+  assert.match(read('my/prep-tab.js'), /mypage\/(styles\.css|app\.js)\?v=\d{8}-[a-z-]+/);
 });
 
 test('bulletin photo defaults to the previous week, with a preview', () => {
@@ -21,4 +21,12 @@ test('bulletin photo defaults to the previous week, with a preview', () => {
   const page = read('worship/bulletin-data.js');
   assert.match(page, /show the most recent earlier week's photo/);
   assert.match(page, /ALLOWED_IMAGE\.test\(String\(p\.photo_url/);
+});
+
+test('예배준비실 shows only the upcoming Sunday, with originals and the same web document below for editing (2026-12-20)', () => {
+  const app = read('mypage/app.js');
+  assert.match(app, /const shown=SITE==='church'\?items\.filter\(/);
+  assert.match(app, /list\.innerHTML=tabs\+shown\.map\(/);
+  assert.match(app, /class="review-web-frame" src="\$\{esc\(v\.page\|\|\('\/ekodichurch\/worship\/'\+v\.date\+'\/'\)\)\}"/);
+  assert.match(read('mypage/styles.css'), /\.review-web-frame\{/);
 });
