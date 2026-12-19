@@ -239,6 +239,8 @@ const TEXT={
 '마이페이지':{en:'My Page','zh-CN':'我的页面',ja:'マイページ'},
 '큐티인 신청':{en:'QTIN Order','zh-CN':'QTIN 订购',ja:'QTIN申込'},
 '소식지':{en:'Newsletter','zh-CN':'通讯',ja:'ニュースレター'},
+'전체관리':{en:'Platform admin','zh-CN':'平台管理',ja:'全体管理'},
+'사이트관리':{en:'Site admin','zh-CN':'站点管理',ja:'サイト管理'},
 '말씀 묵상집 신청하기':{en:'Order the QTIN devotional booklet','zh-CN':'订购 QTIN 灵修读物',ja:'QTINデボーション冊子を申し込む'},
 '실시간 방송 시청':{en:'Watch live','zh-CN':'观看直播',ja:'ライブを見る'},
 '시청 종료':{en:'Stop watching','zh-CN':'停止观看',ja:'視聴を終了'},

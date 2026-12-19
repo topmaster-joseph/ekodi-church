@@ -5,12 +5,12 @@ import vm from 'node:vm';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const pages=['index.html','devotion/index.html','notices/index.html','schedule/index.html','together/index.html','community/index.html','assembly/2026/index.html','my/index.html','my/giving/index.html','my/attendance/index.html','presence/index.html','live/index.html'];
 
-test('header order is 공지사항 first and QTIN stays last in the markup',()=>{
+test('header order is 공지사항 first; QTIN moved out of the header into 마이페이지',()=>{
   for(const page of pages){
     const html=read(page);
     const nav=html.match(/<nav (?:id="main-nav"|class="church-shell-nav")[^>]*>([\s\S]*?)<\/nav>/)[1];
     const labels=[...nav.matchAll(/<a[^>]*>([^<]*)<\/a>/g)].map(m=>m[1].trim());
-    assert.deepEqual(labels,['공지사항','매일묵상','예배·방송','주요일정','함께하기','큐티인 신청'],page);
+    assert.deepEqual(labels,['공지사항','매일묵상','예배·방송','주요일정','함께하기'],page);
     assert.match(html,/<script src="\/ekodichurch\/church-qtin-period\.js"><\/script>/,page);
   }
   assert.match(read('script.js'),/label: '공지사항' },\n    \{ href: '\/ekodichurch\/devotion\/'/);

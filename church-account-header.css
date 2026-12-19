@@ -44,3 +44,27 @@
 .site-header .church-account-admin-link:hover,.site-header .church-account-admin-link:focus-visible{background:#22714e;border-color:#22714e}
 @media(max-width:1023px){.site-header .church-account:has(.church-account-admin:not([hidden])){max-width:min(70vw,330px)}}
 @media(max-width:560px){.site-header .church-account-admin-link{padding:6px 8px;font-size:11px}.site-header .church-account:has(.church-account-admin:not([hidden])) .church-account-name{display:none}}
+
+/* CHURCH-HEADER-SIMPLIFY-001 (2026-12-19): 머리글 = 공통메뉴 + KO/EN + (로그인 | 마이페이지).
+   큐티인 신청·소식지·전체관리·사이트관리·로그아웃은 마이페이지 안 바로가기로 옮겼다. */
+.site-header.church-header-simple #main-nav a[href^="/qtin"],
+.site-header.church-header-simple [data-ekodi-newsletter-link],
+.site-header.church-header-simple [data-ekodi-language-control],
+.site-header.church-header-simple .church-member-tools:empty{display:none!important}
+.site-header .church-account{max-width:none!important;gap:8px}
+.site-header .church-account-my{max-width:none;background:#173b2d;border-color:#173b2d;color:#fff;font-weight:700}
+.site-header .church-account-my:hover,.site-header .church-account-my:focus-visible{background:#22714e;border-color:#22714e}
+.site-header .church-account-lang{display:inline-flex;align-items:center;border:1px solid #cbd7cf;border-radius:999px;overflow:hidden;background:#fff;flex:0 0 auto}
+.site-header .church-account-lang-btn{min-height:32px;min-width:36px;padding:0 9px;border:0;background:transparent;color:#536a5d;font:700 11.5px/1 Pretendard,'Noto Sans KR',sans-serif;letter-spacing:.04em;cursor:pointer}
+.site-header .church-account-lang-btn+.church-account-lang-btn{border-left:1px solid #cbd7cf}
+.site-header .church-account-lang-btn[aria-pressed="true"]{background:#173b2d;color:#fff}
+.site-header .church-account-lang-btn:focus-visible{outline:2px solid #22714e;outline-offset:-2px}
+@media(max-width:420px){.site-header .church-account-lang-btn{min-width:30px;padding:0 6px}}
+
+.church-my-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px}
+.church-my-quick[hidden],.church-my-quick [hidden]{display:none!important}
+.church-my-quick a,.church-my-quick button{display:inline-flex;align-items:center;min-height:36px;padding:7px 14px;border:1px solid #cbd7cf;border-radius:999px;background:#fff;color:#214936;text-decoration:none;font:700 13px/1.2 Pretendard,'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
+.church-my-quick a:hover,.church-my-quick button:hover{border-color:#22714e}
+.church-my-quick .church-my-quick-admin{background:#173b2d;border-color:#173b2d;color:#fff}
+.church-my-quick .church-my-quick-logout{margin-left:auto;background:transparent;color:#536a5d}
+.church-my-quick-slot:empty{display:none}

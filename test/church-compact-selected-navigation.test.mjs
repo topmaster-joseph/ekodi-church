@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
-test('six primary links are canonical, ordered and consistent across Church pages',()=>{
- const names=['공지사항','매일묵상','예배·방송','주요일정','함께하기','큐티인 신청'];
+test('five primary links (큐티인 신청 moved into 마이페이지 2026-12-19) are canonical, ordered and consistent across Church pages',()=>{
+ const names=['공지사항','매일묵상','예배·방송','주요일정','함께하기'];
  const paths=['index.html','devotion/index.html','notices/index.html','schedule/index.html'];
  for(const path of paths){
    const page=read(path);
    const nav=page.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0]||'';
    assert.ok(nav,path+' has a header');
-   assert.equal((nav.match(/<a\b/g)||[]).length,6,path+' exposes six first-level links (주보 moved into 예배·방송 2026-12-12)');
+   assert.equal((nav.match(/<a\b/g)||[]).length,5,path+' exposes five first-level links (큐티인 신청 moved into 마이페이지 2026-12-19)');
    let last=-1;
    for(const name of names){
      const pos=nav.indexOf('>'+name+'</a>');
@@ -35,14 +35,15 @@ test('home selection filters unrelated sections, preserving existing deep-link t
  assert.match(js,/getElementById\(key\)/);
 });
 
-test('community and partner updates remain inside Together while QTIN is directly accessible',()=>{
+test('community and partner updates remain inside Together while QTIN lives in 함께하기 and 마이페이지',()=>{
  const html=read('index.html'),sub=read('church-section-nav.js'),runtime=read('script.js');
  const nav=html.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0]||'';
  for(const pair of [["공동체","#community"],["협력소식","#partner-news"],["오시는 길","#location"],]){
    assert.ok(sub.includes("['"+pair[0]+"','"+pair[1]+"']"));
    assert.ok(!nav.includes('>'+pair[0]+'</a>'));
  }
- assert.match(nav, /href="\/qtin\/church">큐티인 신청<\/a>/);
+ assert.doesNotMatch(nav, /\/qtin\/church/);
+ assert.match(html, /href="\/qtin\/church"/);
  assert.doesNotMatch(runtime,/label: '공동체'|label: '협력소식'/);
  assert.ok(html.includes('<strong>매일묵상</strong>'));
  assert.doesNotMatch(nav,/오늘의 삶/);

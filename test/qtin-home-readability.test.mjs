@@ -6,13 +6,13 @@ const home = source('index.html');
 const script = source('script.js');
 const layout = source('church-homepage-layout.css');
 
-test('church public landing exposes the canonical QTIN application twice, without member shortcut', () => {
+test('church public landing exposes the canonical QTIN application in the overview cards (header item moved into 마이페이지)', () => {
   const nav = home.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   const cards = home.match(/<div class="overview-grid"[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.match(nav, /href="\/qtin\/church">큐티인 신청<\/a>/);
+  assert.doesNotMatch(nav, /\/qtin\/church/);
   assert.match(cards, /href="\/qtin\/church"/);
   assert.doesNotMatch(nav + cards, /마이페이지|\/ekodichurch\/my\//);
-  assert.match(script, /href: '\/qtin\/church', label: '큐티인 신청'/);
+  assert.doesNotMatch(script, /href: '\/qtin\/church', label: '큐티인 신청'/);
   assert.equal((cards.match(/<a /g) ?? []).length, 6);
 });
 
