@@ -6,7 +6,7 @@
   'use strict';
   const API = '/api/realtime/captions';
   const TENANT = 'ekodichurch';
-  const LABELS = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語', vi: 'Tiếng Việt', mn: 'Монгол', uz: 'Oʻzbek', ru: 'Русский', th: 'ไทย', id: 'Bahasa Indonesia', ne: 'नेपाली', tl: 'Filipino', es: 'Español', fr: 'Français' };
+  const LABELS = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語', vi: 'Tiếng Việt', mn: 'Монгол', uz: 'Oʻzbek', ru: 'Русский', th: 'ไทย', id: 'Bahasa Indonesia', ne: 'नेपाली', tl: 'Filipino', es: 'Español', fr: 'Français', my: 'မြန်မာ', km: 'ខ្មែរ', lo: 'ລາວ', ms: 'Bahasa Melayu', bn: 'বাংলা', hi: 'हिन्दी', ur: 'اردو', si: 'සිංහල', kk: 'Қазақ', ar: 'العربية', tr: 'Türkçe', de: 'Deutsch', pt: 'Português' };
   const box = document.querySelector('.viewer-interpretation');
   if (!box) return;
   const title = box.querySelector('strong');

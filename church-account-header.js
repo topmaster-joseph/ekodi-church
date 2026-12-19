@@ -19,12 +19,15 @@
   const signed = document.createElement('span');
   signed.className = 'church-account-signed';
   signed.hidden = true;
-  // CHURCH-HEADER-SIMPLIFY-001 (2026-12-19): 로그인하면 머리글에는 이름 대신 「마이페이지」 버튼 하나만 둔다.
-  // 큐티인 신청·소식지·전체관리·사이트관리·로그아웃은 마이페이지 안 「바로가기」로 옮긴다.
+  // CHURCH-HEADER-USER-001 (2026-12-19 23:01 소유자 지시, CHURCH-HEADER-SIMPLIFY-001을 이어받음):
+  // 로그인하면 머리글에는 「사용자명」(→ 교회 마이페이지)과 「로그아웃」을 둔다.
+  // 큐티인 신청·소식지·전체관리·사이트관리는 마이페이지 안 「바로가기」에 있다.
   const name = document.createElement('a');
-  name.className = 'church-account-name church-account-my';
+  name.className = 'church-account-name';
+  // A verified user's display name may contain native-script characters.
+  // Localize account UI controls, never translate or audit a person's own name.
+  name.dataset.ekodiUserContent = '';
   name.href = '/ekodichurch/my/';
-  name.textContent = '마이페이지';
   name.setAttribute('aria-label', '내 교회 마이페이지');
   const logout = document.createElement('button');
   logout.className = 'church-account-logout';
@@ -46,7 +49,7 @@
   siteAdmin.textContent = '사이트관리';
   siteAdmin.hidden = true;
   adminLinks.append(platformAdmin, siteAdmin);
-  signed.append(name);
+  signed.append(name, logout);
   // 언어: 한국어·영어를 KO·EN 버튼으로 바로 전환(기존 언어 선택 상자는 머리글에서 숨김).
   const langs = document.createElement('span');
   langs.className = 'church-account-lang';
@@ -92,26 +95,23 @@
     const qtin = document.createElement('a');
     qtin.href = '/qtin/church';
     qtin.textContent = '큐티인 신청';
-    // 소식지 모듈(/sosik/embed.js)이 이 자리에 「소식지」 링크를 단다.
-    const sosik = document.createElement('span');
-    sosik.className = 'church-my-quick-slot';
-    sosik.dataset.ekodiNewsletterSlot = 'quick';
+    // 소식지: 마이페이지 「소식지」 탭(신청 전이면 받기 신청, 신청했으면 받은 소식지 목록)을 연다.
+    const sosik = document.createElement('a');
+    sosik.href = '/ekodichurch/my/?tab=newsletter';
+    sosik.textContent = '소식지';
+    sosik.addEventListener('click', event => {
+      const tab = document.getElementById('tab-newsletter');
+      if (tab && !tab.hidden) { event.preventDefault(); tab.click(); tab.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    });
     platformAdmin.className = siteAdmin.className = 'church-my-quick-admin';
     siteAdmin.addEventListener('click', event => {
       const tab = document.getElementById('tab-admin');
       if (tab && !tab.hidden) { event.preventDefault(); tab.click(); tab.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     });
-    logout.className = 'church-my-quick-logout';
-    quick.append(qtin, sosik, platformAdmin, siteAdmin, logout);
+    quick.append(qtin, sosik, platformAdmin, siteAdmin);
     const anchor = quickHost.querySelector('#churchMembership');
     if (anchor) anchor.before(quick); else quickHost.append(quick);
-    // 소식지 링크가 먼저 머리글에 달렸으면 바로가기 자리로 옮긴다.
-    const adoptNewsletter = () => {
-      const a = header.querySelector('[data-ekodi-newsletter-link="public"]');
-      if (a && !sosik.contains(a)) { a.className = ''; sosik.append(a); }
-    };
-    adoptNewsletter();
-    new MutationObserver(adoptNewsletter).observe(header, { childList: true, subtree: true });
+    // 교회 머리글에는 소식지 버튼을 달지 않는다(/sosik/embed.js 가 교회·선교회를 마이페이지 소식지 탭으로 보낸다).
   }
 
   let generation = 0;
@@ -175,6 +175,8 @@
     login.href = loginUrl();
     login.hidden = false;
     signed.hidden = true;
+    name.textContent = '';
+    name.removeAttribute('title');
     quick.hidden = true;
   }
   function shortName(value) {
@@ -189,7 +191,9 @@
       metadata.full_name || metadata.name || 'EKODI 회원').replace(/\s+/g, ' ').trim();
   }
   function member(value) {
+    name.textContent = shortName(value);
     name.title = '마이페이지 · ' + shortName(value);
+    name.setAttribute('aria-label', shortName(value) + ' · 마이페이지');
     login.hidden = true;
     signed.hidden = false;
     quick.hidden = !quickHost;

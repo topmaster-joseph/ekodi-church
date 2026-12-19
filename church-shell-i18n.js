@@ -13,10 +13,8 @@ const MAP=Object.freeze({
   'MR 끄기':{en:'Turn off MR','zh-CN':'关闭 MR',ja:'MR をオフ'},
   'MR 켜기':{en:'Turn on MR','zh-CN':'开启 MR',ja:'MR をオン'}
 });
-const LANGUAGES=Object.freeze([
-  ['ko-KR','한국어'],['en','English'],['zh-CN','中文'],['ja','日本語'],
-  ['my','မြန်မာ'],['kac','Jinghpaw'],['vi','Tiếng Việt'],['mn','Монгол'],['id','Bahasa']
-]);
+// CHURCH-LANG-KO-EN-001 (2026-12-19 소유자 지시): 언어 전환은 KO·EN 두 버튼만, 다른 언어는 생략한다.
+const LANGUAGES=Object.freeze([['ko-KR','KO','한국어'],['en','EN','English']]);
 const LANGUAGE_VALUES=new Set(LANGUAGES.map(([value])=>value));
 const states=new WeakMap();
 let scheduled=false;
@@ -43,54 +41,10 @@ function translated(source){
   if(lang==='ko-KR')return source;
   return MAP[source]?.[lang]||source;
 }
+// The single KO·EN switch lives in the church account header (church-account-header.js, CHURCH-HEADER-SIMPLIFY-001).
+// This shell only retires the old multi-language select so no other language is offered.
 function ensureLanguageControl(){
-  const nav=document.querySelector('#main-nav');
-  if(!nav)return;
-  let control=document.querySelector('[data-ekodi-language-control]');
-  if(!control){
-    control=document.createElement('label');
-    control.className='ekodi-user-language';
-    control.dataset.ekodiLanguageControl='v1';
-    control.setAttribute('aria-label','Language');
-    control.style.cssText='display:flex;align-items:center;gap:3px;';
-    const icon=document.createElement('span');
-    icon.className='ekodi-user-language__icon';
-    icon.textContent='🌐';
-    icon.setAttribute('aria-hidden','true');
-    const label=document.createElement('span');
-    label.className='ekodi-user-language__label';
-    label.textContent='Language';
-    const select=document.createElement('select');
-    select.className='ekodi-user-language__select';
-    select.setAttribute('aria-label','Language');
-    control.append(icon,label,select);
-    const my=nav.querySelector('.shell-my');
-    nav.insertBefore(control,my||null);
-  }
-  const select=control.querySelector('select');
-  if(!select)return;
-  const expected=LANGUAGES.map(([value,label])=>`${value}\u0000${label}`).join('\u0001');
-  const actual=[...select.options].map(option=>`${option.value}\u0000${option.textContent.trim()}`).join('\u0001');
-  if(actual!==expected){
-    const fragment=document.createDocumentFragment();
-    for(const [value,label] of LANGUAGES){
-      const option=document.createElement('option');
-      option.value=value;option.textContent=label;option.title=label;fragment.append(option);
-    }
-    select.replaceChildren(fragment);
-  }
-  const current=locale();
-  if(LANGUAGE_VALUES.has(current)&&select.value!==current)select.value=current;
-  if(!select.dataset.ekodiLanguageBound){
-    select.dataset.ekodiLanguageBound='true';
-    select.addEventListener('change',()=>{
-      const next=normalizeLocale(select.value);
-      if(!LANGUAGE_VALUES.has(next))return;
-      const url=new URL(location.href);
-      url.searchParams.set('lang',next);
-      location.assign(url.toString());
-    });
-  }
+  // No select is created any more: other languages are not offered (KO·EN buttons are in the account header).
 }
 function stateFor(node,value){
   let state=states.get(node);

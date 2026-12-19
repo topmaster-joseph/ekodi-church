@@ -160,3 +160,11 @@ html[data-ekodi-service="church"] .ekodi-user-ui-footer,
 
 /* Footer identity is the Church and its named responsible person, not a business label. */
 .church-footer-info .church-footer-identity{font-weight:800;color:rgba(255,255,255,.94);font-size:12px;letter-spacing:.01em}
+
+/* CHURCH-FOOTER-002 (2026-12-19 「푸터 내용 개선」): 모임 안내와 바로가기(소식지는 마이페이지 「소식지」 탭) */
+.church-footer-hours{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 16px;margin:0;color:rgba(255,255,255,.78);font-size:11.5px;line-height:1.6}
+.church-footer-hours span{display:inline-flex;align-items:center}
+.church-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 18px;font-size:12px;line-height:1.6}
+.church-footer-links a{color:#fff;font-weight:700;text-decoration:none}
+.church-footer-links a:hover,.church-footer-links a:focus-visible{text-decoration:underline;text-underline-offset:4px;outline:none}
+.member-newsletter{margin-top:4px}
