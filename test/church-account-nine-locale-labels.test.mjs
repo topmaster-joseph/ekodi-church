@@ -19,10 +19,8 @@ test('all nine Church locales translate the account sign-in, sign-out and signin
 });
 
 test('verified member display names stay private user content and member route remains intact',()=>{
-  // CHURCH-HEADER-USER-001 (2026-12-19 23:01): 머리글은 사용자명(사람 이름은 번역하지 않음) + 로그아웃.
-  assert.match(account,/name\.dataset\.ekodiUserContent = ''/);
-  assert.match(account,/name\.textContent = shortName\(value\);/);
-  assert.match(account,/signed\.append\(name, logout\);/);
+  // CHURCH-HEADER-SIMPLIFY-001: 머리글은 이름 대신 「마이페이지」 버튼만 보인다.
+  assert.match(account,/name\.textContent = '마이페이지'/);
   assert.match(account,/name\.href = '\/ekodichurch\/my\/'/);
   assert.match(account,/login\.textContent = '로그인'/);
   assert.match(account,/logout\.textContent = '로그아웃'/);

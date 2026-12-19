@@ -6,8 +6,8 @@
 (() => {
   'use strict';
   const PAGES = [
-    { panel: 'panel-giving', slot: 'inlineGiving', url: '/ekodichurch/my/giving/', v: '20261206' },
-    { panel: 'panel-attendance', slot: 'inlineAttendance', url: '/ekodichurch/my/attendance/', v: '20261206' }
+    { panel: 'panel-records', slot: 'inlineGiving', url: '/ekodichurch/my/giving/', v: '20261206' },
+    { panel: 'panel-records', slot: 'inlineAttendance', url: '/ekodichurch/my/attendance/', v: '20261206' }
   ];
 
   function scope(rules, prefix) {
@@ -55,7 +55,9 @@
   function check() {
     PAGES.forEach(page => {
       const panel = document.getElementById(page.panel);
-      if (panel && !panel.hidden) void mount(page);
+      const slot = document.getElementById(page.slot);
+      // 교인정보가 연결되기 전(헌금/출결 본문이 숨겨진 동안)에는 불러오지 않는다(member-link.js가 연결 후 다시 확인).
+      if (panel && !panel.hidden && slot && !slot.closest('[hidden]')) void mount(page);
     });
   }
   document.querySelectorAll('[data-member-tab]').forEach(tab => tab.addEventListener('click', () => setTimeout(check, 0)));

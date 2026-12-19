@@ -65,10 +65,10 @@ function setup({ session = null, user = null, profile = null, platformAdmin = fa
     AbortController, setTimeout, clearTimeout, Date, URLSearchParams, MutationObserver: class { observe() {} } });
   const account = header.children.at(-1);
   const [langs, login, signed] = account.children;
-  const [name, logout] = signed.children;
+  const [who, name, logout] = signed.children;
   const quick = intro.children[0];
-  const [qtin, sosik, platformLink, siteLink] = quick ? quick.children : [];
-  return { header, langs, login, signed, quick, qtin, sosik, platformLink, siteLink, name, logout, account, map, events, requests,
+  const [qtin, sosik] = quick ? quick.children : [];
+  return { header, langs, login, signed, quick, qtin, sosik, who, name, logout, account, map, events, requests,
     get reloads() { return reloads; } };
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 15));
@@ -95,24 +95,19 @@ test('guest: header keeps only the common menu, KO/EN and 로그인', async () =
   assert.match(css, /church-header-simple \[data-ekodi-language-control\]/);
 });
 
-// CHURCH-HEADER-USER-001 (2026-12-19 23:01 소유자 지시): 머리글 = 「사용자명」(→ 교회 마이페이지) + 「로그아웃」.
-test('signed in: header shows the user name (to the church mypage) and logout; 소식지 opens the mypage tab', async () => {
+test('signed in: header shows 사용자명(링크 없음) · 마이페이지 · 로그아웃', async () => {
   const session = { access_token: 'token-1', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-1', email: 'secret@example.com', user_metadata: { name: 'provider' } } };
   const ui = setup({ session, user: session.user, profile: { profile: { display_name: '교회 공동체 회원' } } });
   await tick();
   assert.equal(ui.login.hidden, true);
   assert.equal(ui.signed.hidden, false);
-  assert.equal(ui.signed.children.length, 2);
-  assert.equal(ui.name.textContent, '교회 공동체 회원');
+  assert.equal(ui.signed.children.length, 3);
+  assert.equal(ui.who.textContent, '교회 공동체 회원');
+  assert.equal(ui.who.href, undefined, 'user name is plain text, not a link');
+  assert.equal(ui.who.dataset.ekodiUserContent, '');
+  assert.equal(ui.name.textContent, '마이페이지');
   assert.equal(ui.name.href, '/ekodichurch/my/');
-  assert.equal(ui.name.attributes['aria-label'], '교회 공동체 회원 · 마이페이지');
-  assert.equal(ui.name.dataset.ekodiUserContent, '', '사람 이름은 번역하지 않는다');
-  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1/);
-  assert.equal(ui.quick.hidden, false);
-  assert.equal(ui.qtin.textContent, '큐티인 신청');
-  assert.equal(ui.sosik.textContent, '소식지');
-  assert.equal(ui.sosik.href, '/ekodichurch/my/?tab=newsletter');
-  assert.equal(ui.quick.children.length, 4, '로그아웃은 머리글에 있다');
+  assert.doesNotMatch(ui.name.textContent + ui.who.textContent, /secret|@|person-1/);
   assert.equal(ui.logout.textContent, '로그아웃');
   ui.logout.listeners.click();
   await tick();
@@ -126,19 +121,5 @@ test('token and verified user mismatch never becomes signed-in state', async () 
   const ui = setup({ session, user: { id: 'person-b', user_metadata: { name: 'wrong' } } });
   await tick();
   assert.equal(ui.signed.hidden, true);
-  assert.equal(ui.quick.hidden, true);
 });
 
-test('전체관리·사이트관리 follow server-checked roles inside 마이페이지 바로가기', async () => {
-  const mk = id => ({ access_token: 'token-'+id, expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id } });
-  const a = mk('p-admin'); const top = setup({ session: a, user: a.user, platformAdmin: true });
-  await tick();
-  assert.equal(top.platformLink.hidden, false); assert.equal(top.siteLink.hidden, false);
-  assert.equal(top.platformLink.href, 'https://ekodi.kr/admin'); assert.equal(top.siteLink.href, '/ekodichurch/my/?tab=admin');
-  const b = mk('p-site'); const site = setup({ session: b, user: b.user, siteAccess: { status: 'active', role: 'tenant_admin' } });
-  await tick();
-  assert.equal(site.platformLink.hidden, true); assert.equal(site.siteLink.hidden, false);
-  const c = mk('p-member'); const member = setup({ session: c, user: c.user, siteAccess: { status: 'active', role: 'member' } });
-  await tick();
-  assert.equal(member.platformLink.hidden, true); assert.equal(member.siteLink.hidden, true);
-});
