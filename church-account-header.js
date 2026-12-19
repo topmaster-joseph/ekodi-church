@@ -47,7 +47,12 @@
   siteAdmin.hidden = true;
   adminLinks.append(platformAdmin, siteAdmin);
   // 로그아웃은 머리글 「마이페이지」 옆에 둔다(2026-12-19). 전체관리·사이트관리는 마이페이지 상단 탭(사이트관리·플랫폼관리)이 맡는다.
-  signed.append(name, logout);
+  // 로그인하면 「사용자명(링크 없음) · 마이페이지 · 로그아웃」(소유자 2026-12-20).
+  const who = document.createElement('span');
+  who.className = 'church-account-who';
+  // A member's own name is user content: never translated or audited as UI text.
+  who.dataset.ekodiUserContent = '';
+  signed.append(who, name, logout);
   // 언어: 한국어·영어를 KO·EN 버튼으로 바로 전환(기존 언어 선택 상자는 머리글에서 숨김).
   const langs = document.createElement('span');
   langs.className = 'church-account-lang';
@@ -143,6 +148,7 @@
     login.href = loginUrl();
     login.hidden = false;
     signed.hidden = true;
+    who.textContent = '';
   }
   function shortName(value) {
     const normalized = String(value || '').replace(/\s+/g, ' ').trim();
@@ -156,7 +162,8 @@
       metadata.full_name || metadata.name || 'EKODI 회원').replace(/\s+/g, ' ').trim();
   }
   function member(value) {
-    name.title = '마이페이지 · ' + shortName(value);
+    who.textContent = shortName(value);
+    who.title = shortName(value);
     login.hidden = true;
     signed.hidden = false;
   }

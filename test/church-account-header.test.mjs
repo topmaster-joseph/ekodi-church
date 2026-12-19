@@ -65,10 +65,10 @@ function setup({ session = null, user = null, profile = null, platformAdmin = fa
     AbortController, setTimeout, clearTimeout, Date, URLSearchParams, MutationObserver: class { observe() {} } });
   const account = header.children.at(-1);
   const [langs, login, signed] = account.children;
-  const [name, logout] = signed.children;
+  const [who, name, logout] = signed.children;
   const quick = intro.children[0];
   const [qtin, sosik] = quick ? quick.children : [];
-  return { header, langs, login, signed, quick, qtin, sosik, name, logout, account, map, events, requests,
+  return { header, langs, login, signed, quick, qtin, sosik, who, name, logout, account, map, events, requests,
     get reloads() { return reloads; } };
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 15));
@@ -95,16 +95,19 @@ test('guest: header keeps only the common menu, KO/EN and 로그인', async () =
   assert.match(css, /church-header-simple \[data-ekodi-language-control\]/);
 });
 
-test('signed in: header shows 마이페이지 + 로그아웃 (no name)', async () => {
+test('signed in: header shows 사용자명(링크 없음) · 마이페이지 · 로그아웃', async () => {
   const session = { access_token: 'token-1', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-1', email: 'secret@example.com', user_metadata: { name: 'provider' } } };
   const ui = setup({ session, user: session.user, profile: { profile: { display_name: '교회 공동체 회원' } } });
   await tick();
   assert.equal(ui.login.hidden, true);
   assert.equal(ui.signed.hidden, false);
-  assert.equal(ui.signed.children.length, 2);
+  assert.equal(ui.signed.children.length, 3);
+  assert.equal(ui.who.textContent, '교회 공동체 회원');
+  assert.equal(ui.who.href, undefined, 'user name is plain text, not a link');
+  assert.equal(ui.who.dataset.ekodiUserContent, '');
   assert.equal(ui.name.textContent, '마이페이지');
   assert.equal(ui.name.href, '/ekodichurch/my/');
-  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1|교회 공동체 회원/);
+  assert.doesNotMatch(ui.name.textContent + ui.who.textContent, /secret|@|person-1/);
   assert.equal(ui.logout.textContent, '로그아웃');
   ui.logout.listeners.click();
   await tick();

@@ -61,3 +61,7 @@
 .site-header .church-account-lang-btn:focus-visible{outline:2px solid #22714e;outline-offset:-2px}
 @media(max-width:420px){.site-header .church-account-lang-btn{min-width:30px;padding:0 6px}}
 
+
+/* 사용자명(링크 없음) · 마이페이지 · 로그아웃 (2026-12-20) */
+.site-header .church-account-who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#214936;font-weight:700}
+@media(max-width:560px){.site-header .church-account-who{display:none}}

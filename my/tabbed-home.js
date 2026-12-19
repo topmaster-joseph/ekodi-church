@@ -41,6 +41,8 @@
     return name;
   }
   function selectMain(name, { scroll = false, updateUrl = false } = {}) {
+    // 나의 헌금·나의 출결은 「헌금/출결」 한 탭으로 합쳤다(2026-12-20). 예전 주소도 그 탭으로 연다.
+    if (name === 'giving' || name === 'attendance') name = 'records';
     // 예전 주소(?tab=live, ?tab=prep)는 예배·방송 탭의 해당 세부 탭으로 연다.
     let sub = '';
     if (worshipKinds.has(name) && name !== 'service') { sub = name; name = 'worship'; }
@@ -51,6 +53,7 @@
       const next = new URL(location.href);
       const key = name === 'worship' ? (sub === 'service' ? '' : sub) : name;
       if (name !== 'devotion') next.searchParams.delete('date');
+      next.searchParams.delete('link');
       if (!key) next.searchParams.delete('tab');
       else next.searchParams.set('tab', key);
       // Preserve any existing handoff query and do not add identity to URL.
