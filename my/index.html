@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026121204">
+  <link rel="stylesheet" href="./styles.css?v=2026122001">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -43,7 +43,8 @@
     </section>
     <nav class="member-tabs" id="memberTabs" aria-label="마이페이지 서비스 메뉴">
       <div class="member-tabs-inner" role="tablist" aria-label="나의 교회 활동">
-        <button type="button" id="tab-worship" role="tab" data-member-tab="worship" aria-controls="panel-worship" aria-selected="true" tabindex="0"><small>WORSHIP</small><strong>예배·방송</strong></button>
+        <button type="button" id="tab-worship" role="tab" data-member-tab="worship" aria-controls="panel-worship" aria-selected="true" tabindex="0"><small>WORSHIP</small><strong>예배설정</strong></button>
+        <button type="button" id="tab-broadcast" role="tab" data-member-tab="broadcast" aria-controls="panel-broadcast" aria-selected="false" tabindex="-1"><small>BROADCAST</small><strong>방송설정</strong></button>
         <button type="button" id="tab-devotion" role="tab" data-member-tab="devotion" aria-controls="panel-devotion" aria-selected="false" tabindex="-1"><small>DEVOTION</small><strong>매일묵상</strong></button>
         <button type="button" id="tab-community" role="tab" data-member-tab="community" aria-controls="panel-community" aria-selected="false" tabindex="-1"><small>COMMUNITY</small><strong>공동체 활동</strong></button>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
@@ -61,16 +62,20 @@
       <div id="siteAdminHub" data-ekodi-site-admin-hub="ekodi-church" hidden></div>
     </section>
     <section class="member-panel" id="panel-worship" role="tabpanel" aria-labelledby="tab-worship" tabindex="0">
-      <div class="member-panel-heading"><h2>예배·방송</h2><p>예배자료·방송·예배 준비를 바로 엽니다.</p></div>
-      <nav class="member-subtabs member-quicktabs" aria-label="예배·방송 메뉴">
+      <div class="member-panel-heading"><h2>예배설정</h2><p>이번 주 예배자료(주보·PPT·말씀나눔)를 이 자리에서 바로 준비하고 검토합니다.</p></div>
+      <nav class="member-subtabs member-quicktabs" aria-label="예배설정 바로가기">
       <a href="/ekodichurch/#weekly-worship">주일모임 예배자료</a>
       <a href="/ekodichurch/#worship">예배 안내</a>
-      <a href="/live/church/">EKODI Live 시청</a>
-      <a href="/live/church/?mode=studio&amp;activity=sunday">방송 준비실</a>
-      <a href="https://www.youtube.com/@ekodichurch" rel="noopener noreferrer" target="_blank">유튜브 채널</a>
-      <button type="button" data-worship-tab="prep" id="tab-prep" aria-controls="panel-prep" aria-selected="false" aria-pressed="false" hidden>예배준비실</button>
       </nav>
-    <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
+    <section class="worship-detail member-panel-prep" id="panel-prep" aria-label="예배준비실" tabindex="0" data-prep-state="checking"><p class="prep-loading">예배준비실 권한을 확인하고 있습니다…</p></section>
+    </section>
+    <section class="member-panel" id="panel-broadcast" role="tabpanel" aria-labelledby="tab-broadcast" tabindex="0" hidden>
+      <div class="member-panel-heading"><h2>방송설정</h2><p>EKODI Live 방송 준비실을 이 자리에서 바로 열어 카메라·마이크·송출을 준비합니다.</p></div>
+      <nav class="member-subtabs member-quicktabs" aria-label="방송설정 바로가기">
+      <a href="/live/church/">EKODI Live 시청</a>
+      <a href="https://www.youtube.com/@ekodichurch" rel="noopener noreferrer" target="_blank">유튜브 채널</a>
+      </nav>
+    <section class="broadcast-detail" id="panel-studio" aria-label="방송 준비실" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage"><p class="studio-loading">방송설정을 누르면 방송 준비실이 여기에 열립니다.</p></section>
     </section>
     <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>매일묵상</h2><p>오늘의 말씀을 읽고 질문하며 작은 실천을 이어갑니다.</p></div>
@@ -132,10 +137,11 @@
   <script src="./language.js?v=20261214" defer></script>
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./tabbed-home.js?v=2026121202" defer></script>
+  <script src="./tabbed-home.js?v=2026122001" defer></script>
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
-  <script src="./prep-tab.js?v=2026121202" defer></script>
+  <script src="./prep-tab.js?v=2026122001" defer></script>
+  <script src="./studio-tab.js?v=2026122001" defer></script>
   <script src="./inline-pages.js?v=20261206" defer></script>
   <script src="./admin-tab.js?v=20261206" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>

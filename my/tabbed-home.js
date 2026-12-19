@@ -8,11 +8,8 @@
   const kinds = new Set(tabs.map(node => node.dataset.memberTab));
   const attendance = [...document.querySelectorAll('[data-attendance-tab]')];
   const attendanceKinds = new Set(attendance.map(node => node.dataset.attendanceTab));
-  // 예배·방송: 메뉴는 바로가기 탭 버튼이고, 예배준비실(관리자)만 이 자리에서 펼쳐진다.
-  const worship = [...document.querySelectorAll('[data-worship-tab]')];
-  const worshipKinds = new Set(worship.map(node => node.dataset.worshipTab));
-  const worshipPanel = name => name === 'prep' ? 'panel-prep' : 'worship-panel-' + name;
-
+  // 예배설정·방송설정 (2026-12-20): 예전 예배·방송 탭을 둘로 나눴다. 예전 주소는 새 탭으로 연다.
+  const LEGACY_TABS = { prep: 'worship', service: 'worship', live: 'broadcast', studio: 'broadcast' };
   function selectGroup(buttons, name, dataKey, panelPrefix) {
     if (!buttons.some(item => item.dataset[dataKey] === name)) return false;
     for (const button of buttons) {
@@ -29,36 +26,19 @@
     const top = root.getBoundingClientRect().top + window.scrollY - offset;
     window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
   }
-  function selectWorship(name) {
-    if (!worshipKinds.has(name)) name = 'service';
-    for (const button of worship) {
-      const selected = button.dataset.worshipTab === name;
-      button.setAttribute('aria-selected', String(selected));
-      button.setAttribute('aria-pressed', String(selected));
-      const panel = document.getElementById(worshipPanel(button.dataset.worshipTab));
-      if (panel) panel.hidden = !selected;
-    }
-    return name;
-  }
   function selectMain(name, { scroll = false, updateUrl = false } = {}) {
-    // 예전 주소(?tab=live, ?tab=prep)는 예배·방송 탭의 해당 세부 탭으로 연다.
-    let sub = '';
-    if (worshipKinds.has(name) && name !== 'service') { sub = name; name = 'worship'; }
+    if (LEGACY_TABS[name]) name = LEGACY_TABS[name];
     if (!kinds.has(name)) name = 'worship';
     selectGroup(tabs, name, 'memberTab', 'panel-');
-    if (name === 'worship') sub = selectWorship(sub || currentWorship());
     if (updateUrl) {
       const next = new URL(location.href);
-      const key = name === 'worship' ? (sub === 'service' ? '' : sub) : name;
-      if (!key) next.searchParams.delete('tab');
-      else next.searchParams.set('tab', key);
+      if (name === 'worship') next.searchParams.delete('tab');
+      else next.searchParams.set('tab', name);
       // Preserve any existing handoff query and do not add identity to URL.
       history.replaceState(history.state, '', next.pathname + next.search + next.hash);
     }
     if (scroll) scrollTabsToTop();
-  }
-  function currentWorship() {
-    return worship.find(button => button.getAttribute('aria-selected') === 'true')?.dataset.worshipTab || 'service';
+    document.dispatchEvent(new CustomEvent('ekodi:member-tab', { detail: { name } }));
   }
   function selectAttendance(name) {
     if (attendanceKinds.has(name)) selectGroup(attendance, name, 'attendanceTab', 'attendance-panel-');
@@ -82,13 +62,6 @@
     button.addEventListener('keydown', event => keyboard(event, tabs, 'memberTab', name =>
       selectMain(name, { scroll: true, updateUrl: true })));
   });
-  worship.forEach(button => {
-    // 다시 누르면 접는다.
-    button.addEventListener('click', () => {
-      const name = currentWorship() === button.dataset.worshipTab ? 'service' : button.dataset.worshipTab;
-      selectWorship(name); selectMain('worship', { updateUrl: true });
-    });
-  });
   attendance.forEach(button => {
     button.addEventListener('click', () => selectAttendance(button.dataset.attendanceTab));
     button.addEventListener('keydown', event => keyboard(event, attendance, 'attendanceTab', selectAttendance));
@@ -99,7 +72,8 @@
   // the same (2026-12-12). Other pages are reached from the cards inside each tab.
   const HEADER_TABS = [
     [/\/ekodichurch\/devotion/, 'devotion'],
-    [/\/ekodichurch\/(?:#worship|worship\/?$|weekly-worship|live)|\/live\/church/, 'worship'],
+    [/\/live\/church\/?$|\/ekodichurch\/live/, 'broadcast'],
+    [/\/ekodichurch\/(?:#worship|worship\/?$|#weekly-worship|weekly-worship)/, 'worship'],
     [/\/ekodichurch\/(?:notices|schedule|#together|together|community)|\/qtin\/church/, 'community']
   ];
   document.addEventListener('click', event => {

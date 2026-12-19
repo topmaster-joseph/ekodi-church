@@ -19,9 +19,9 @@ test('giving and attendance lists show in place, scoped to their tab', () => {
 
 test('manager tools live in one 교회 관리 tab, no duplicate menus', () => {
   const html = read('my/index.html');
-  assert.equal((html.match(/mode=studio/g) || []).length, 1, '방송 준비실 appears once (예배·방송 > 실시간 연결)');
+  assert.equal((html.match(/mode=studio/g) || []).length, 1, '방송 준비실 appears once (방송설정 > 방송 준비실, opened in place)');
   assert.equal((html.match(/id="presenceAdminLink"/g) || []).length, 1);
-  assert.equal((html.match(/href="\/live\/church\/"/g) || []).length, 1, 'EKODI Live appears once (실시간 연결)');
+  assert.equal((html.match(/href="\/live\/church\/"/g) || []).length, 1, 'EKODI Live appears once (방송설정)');
   const admin = read('my/admin-tab.js');
   // SITE-ADMIN-HUB-001: 메뉴·권한은 에코디 공통 모듈(site-chrome/access)이 정하고, 이 탭은 표시만.
   assert.match(admin, /ekodi:site-admin-hub/);
