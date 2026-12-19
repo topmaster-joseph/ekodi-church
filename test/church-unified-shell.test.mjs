@@ -11,7 +11,6 @@ const routes = [
  '/ekodichurch/#worship',
  '/ekodichurch/schedule/',
  '/ekodichurch/#together',
- '/qtin/church'
 ];
 function mainNavigation(html){
  const match = html.match(/<nav (?:id="main-nav"|class="church-shell-nav")[^>]*>([\s\S]*?)<\/nav>/);
@@ -19,12 +18,12 @@ function mainNavigation(html){
  const anchors = [...match[1].matchAll(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
  return anchors.map(a=>({href:a[1],label:a[2].replace(/<[^>]+>/g,'').trim()}));
 }
-test('six canonical Church destinations appear in identical order on all menus',async()=>{
+test('five canonical Church destinations appear in identical order on all menus',async()=>{
  for (const page of [...publicPages,...memberPages,'live/index.html']){
   const html=await read(page);
   const anchors=mainNavigation(html);
   assert.deepEqual(anchors.map(x=>x.href),routes, page);
-  assert.deepEqual(anchors.map(x=>x.label),['공지사항','매일묵상','예배·방송','주요일정','함께하기','큐티인 신청'],page);
+  assert.deepEqual(anchors.map(x=>x.label),['공지사항','매일묵상','예배·방송','주요일정','함께하기'],page);
   assert.match(html,/church-site-shell\.css/,page);
   assert.match(html,/class="site-footer church-footer/,page);
   assert.match(html,/data-ekodi-service-footer/,page);

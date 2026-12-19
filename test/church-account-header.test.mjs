@@ -21,10 +21,15 @@ class Element {
   setAttribute(key, value) { (this.attributes ||= {})[key] = value; }
   removeAttribute(key) { if (this.attributes) delete this.attributes[key]; }
   addEventListener(type, callback) { this.listeners[type] = callback; }
+  querySelector() { return null; }
+  querySelectorAll() { return this.children; }
+  before(item) { this.beforeItem = item; }
+  get classList() { const self = this; return { add: c => { (self.classes ||= new Set()).add(c); } }; }
 }
 
-function setup({ session = null, user = null, profile = null, platformAdmin = false, siteAccess = null } = {}) {
+function setup({ session = null, user = null, profile = null, platformAdmin = false, siteAccess = null, path = '/ekodichurch/my/' } = {}) {
   const header = new Element('header');
+  const intro = new Element('section');
   const map = new Map();
   if (session) map.set(KEY, JSON.stringify(session));
   const localStorage = {
@@ -35,10 +40,12 @@ function setup({ session = null, user = null, profile = null, platformAdmin = fa
   const events = {};
   const requests = [];
   let reloads = 0;
-  const location = { origin: 'https://ekodi.kr', pathname: '/ekodichurch/', search: '', reload: () => { reloads++; } };
+  const location = { origin: 'https://ekodi.kr', pathname: path, search: '', reload: () => { reloads++; } };
   const document = {
-    querySelector: value => value === 'header.site-header' ? header : null,
+    querySelector: value => value === 'header.site-header' ? header : value === '.member-intro' ? intro : null,
     createElement: tag => new Element(tag),
+    documentElement: { dataset: {}, lang: 'ko' },
+    getElementById: () => null,
   };
   const window = {
     location,
@@ -55,12 +62,13 @@ function setup({ session = null, user = null, profile = null, platformAdmin = fa
     throw new Error('unexpected network call: ' + url);
   };
   runInNewContext(script, { document, window, location, localStorage, fetch, Event, URL,
-    AbortController, setTimeout, clearTimeout, Date });
+    AbortController, setTimeout, clearTimeout, Date, URLSearchParams, MutationObserver: class { observe() {} } });
   const account = header.children.at(-1);
-  const [login, signed] = account.children;
-  const [admin, name, logout] = signed.children;
-  const [platformLink, siteLink] = admin.children;
-  return { login, signed, admin, platformLink, siteLink, name, logout, account, map, events, requests,
+  const [langs, login, signed] = account.children;
+  const [name] = signed.children;
+  const quick = intro.children[0];
+  const [qtin, sosik, platformLink, siteLink, logout] = quick ? quick.children : [];
+  return { header, langs, login, signed, quick, qtin, sosik, platformLink, siteLink, name, logout, account, map, events, requests,
     get reloads() { return reloads; } };
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 15));
@@ -72,24 +80,35 @@ test('homepage loads the church account module and mobile-safe styles', () => {
   assert.ok(css.includes('[hidden]'));
 });
 
-test('guest keeps a church-local login return without exposing a fabricated identity', async () => {
-  const ui = setup();
+test('guest: header keeps only the common menu, KO/EN and 로그인', async () => {
+  const ui = setup({ path: '/ekodichurch/' });
   await tick();
   assert.equal(ui.login.hidden, false);
   assert.equal(ui.signed.hidden, true);
+  assert.equal(ui.quick, undefined, 'no 바로가기 outside 마이페이지');
+  assert.deepEqual(ui.langs.children.map(b => b.textContent), ['KO', 'EN']);
   assert.ok(ui.login.href.includes('site=church'));
   assert.ok(ui.login.href.includes('return_to=https%3A%2F%2Fekodi.kr%2Fekodichurch%2F'));
+  assert.ok(ui.header.classes.has('church-header-simple'));
+  assert.match(css, /church-header-simple #main-nav a\[href\^="\/qtin"\]/);
+  assert.match(css, /church-header-simple \[data-ekodi-newsletter-link\]/);
+  assert.match(css, /church-header-simple \[data-ekodi-language-control\]/);
 });
 
-test('verified user shows server-owned display name and a separate logout control', async () => {
+test('signed in: header shows only 마이페이지 (no name); logout lives in 마이페이지 바로가기', async () => {
   const session = { access_token: 'token-1', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-1', email: 'secret@example.com', user_metadata: { name: 'provider' } } };
   const ui = setup({ session, user: session.user, profile: { profile: { display_name: '교회 공동체 회원' } } });
   await tick();
   assert.equal(ui.login.hidden, true);
   assert.equal(ui.signed.hidden, false);
-  assert.equal(ui.name.textContent, '교회 공동체 회원');
+  assert.equal(ui.signed.children.length, 1);
+  assert.equal(ui.name.textContent, '마이페이지');
+  assert.equal(ui.name.href, '/ekodichurch/my/');
+  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1|교회 공동체 회원/);
+  assert.equal(ui.quick.hidden, false);
+  assert.equal(ui.qtin.textContent, '큐티인 신청');
+  assert.equal(ui.sosik.dataset.ekodiNewsletterSlot, 'quick');
   assert.equal(ui.logout.textContent, '로그아웃');
-  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1/);
   ui.logout.listeners.click();
   await tick();
   assert.equal(ui.map.has(KEY), false);
@@ -102,26 +121,19 @@ test('token and verified user mismatch never becomes signed-in state', async () 
   const ui = setup({ session, user: { id: 'person-b', user_metadata: { name: 'wrong' } } });
   await tick();
   assert.equal(ui.signed.hidden, true);
+  assert.equal(ui.quick.hidden, true);
 });
 
-test('account names are truncated, not raw identity strings', async () => {
-  const session = { access_token: 'token-long', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-long', email: 'secret@example.com' } };
-  const ui = setup({ session, user: session.user, profile: { profile: { display_name: '초장기한글계정표시이름아주아주길게' } } });
-  await tick();
-  assert.ok(Array.from(ui.name.textContent).length <= 13);
-  assert.doesNotMatch(ui.name.textContent, /@|secret/);
-});
-
-test('admin buttons follow server-checked roles: 최고관리자 sees both, site admin sees 사이트관리 only, member sees none', async () => {
+test('전체관리·사이트관리 follow server-checked roles inside 마이페이지 바로가기', async () => {
   const mk = id => ({ access_token: 'token-'+id, expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id } });
   const a = mk('p-admin'); const top = setup({ session: a, user: a.user, platformAdmin: true });
   await tick();
-  assert.equal(top.admin.hidden, false); assert.equal(top.platformLink.hidden, false); assert.equal(top.siteLink.hidden, false);
+  assert.equal(top.platformLink.hidden, false); assert.equal(top.siteLink.hidden, false);
   assert.equal(top.platformLink.href, 'https://ekodi.kr/admin'); assert.equal(top.siteLink.href, '/ekodichurch/my/?tab=admin');
   const b = mk('p-site'); const site = setup({ session: b, user: b.user, siteAccess: { status: 'active', role: 'tenant_admin' } });
   await tick();
-  assert.equal(site.admin.hidden, false); assert.equal(site.platformLink.hidden, true); assert.equal(site.siteLink.hidden, false);
+  assert.equal(site.platformLink.hidden, true); assert.equal(site.siteLink.hidden, false);
   const c = mk('p-member'); const member = setup({ session: c, user: c.user, siteAccess: { status: 'active', role: 'member' } });
   await tick();
-  assert.equal(member.admin.hidden, true); assert.equal(member.platformLink.hidden, true); assert.equal(member.siteLink.hidden, true);
+  assert.equal(member.platformLink.hidden, true); assert.equal(member.siteLink.hidden, true);
 });

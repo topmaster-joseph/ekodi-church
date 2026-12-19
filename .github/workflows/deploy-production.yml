@@ -114,7 +114,8 @@ jobs:
           grep -Fq "metadata:{service:" live/live.js
           grep -Fq "syncPublishedWorship" script.js
           # The public navigation now opens QTIN directly; the member workspace remains a protected page.
-          grep -Fq "href: '/qtin/church', label: '큐티인 신청'" script.js
+          # Owner 2026-12-19: 큐티인 신청 moved from the header into 마이페이지 바로가기 (still in 함께하기 cards).
+          grep -Fq "qtin.href = '/qtin/church'" church-account-header.js
           grep -Fq 'href="/qtin/church"' index.html
           test -s my/index.html
           grep -Fq 'href="/ekodichurch/my/' church-account-header.js || grep -Fq "name.href = '/ekodichurch/my/'" church-account-header.js
