@@ -53,20 +53,22 @@ test('shared header, main content and footer honor 1120px measure and responsive
  assert.match(css,/@media\(max-width:1023px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
 });
-test('my page exposes five member tabs (plus manager-only 교회 관리), with 실시간 연결 and a manager-only 예배준비실 inside 예배·방송, and nested safe attendance categories',async()=>{
+test('my page splits 예배설정 and 방송설정 (2026-12-20): 예배준비실 and 방송 준비실 open right below their tabs, plus manager-only 교회 관리 and nested safe attendance categories',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','community','giving','attendance','admin']);
+ assert.deepEqual(tabs,['worship','broadcast','devotion','community','giving','attendance','admin']);
+ assert.match(html,/<strong>예배설정<\/strong>/);assert.match(html,/<strong>방송설정<\/strong>/);
+ assert.doesNotMatch(html,/<strong>예배·방송<\/strong>/);
  assert.match(html,/id="tab-admin"[^>]*hidden>/,'교회 관리 tab is hidden until a manager is confirmed');
- const worshipTabs=[...html.matchAll(/data-worship-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(worshipTabs,['prep'],'예배·방송 has no middle category tabs; only the manager 예배준비실 opens in place');
- assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
- const worship=html.slice(html.indexOf('id="panel-worship"'),html.indexOf('id="panel-devotion"'));
- assert.match(worship,/class="member-subtabs member-quicktabs"/);
- for(const href of ['/ekodichurch/#weekly-worship','/ekodichurch/#worship','/live/church/','/live/church/?mode=studio&amp;activity=sunday','https://www.youtube.com/@ekodichurch'])assert.ok(worship.includes('href="'+href+'"'),href);
- assert.doesNotMatch(worship,/member-action-grid|worship-panel-service|worship-panel-live/);
- assert.match(worship,/id="panel-prep"/);
- assert.match(script,/worshipKinds\.has\(name\)/,'old ?tab=live / ?tab=prep addresses open the matching sub-tab');
+ assert.doesNotMatch(html,/data-worship-tab=/,'no extra toggle: 예배설정 itself opens 예배준비실');
+ const worship=html.slice(html.indexOf('id="panel-worship"'),html.indexOf('id="panel-broadcast"'));
+ for(const href of ['/ekodichurch/#weekly-worship','/ekodichurch/#worship'])assert.ok(worship.includes('href="'+href+'"'),href);
+ assert.match(worship,/id="panel-prep"/);assert.doesNotMatch(worship,/id="panel-prep"[^>]*hidden/);
+ const broadcast=html.slice(html.indexOf('id="panel-broadcast"'),html.indexOf('id="panel-devotion"'));
+ for(const href of ['/live/church/','https://www.youtube.com/@ekodichurch'])assert.ok(broadcast.includes('href="'+href+'"'),href);
+ assert.match(broadcast,/id="panel-studio"[^>]*data-studio-src="\/live\/church\/\?mode=studio&amp;activity=sunday&amp;embed=church-mypage"/);
+ assert.match(html,/<script src="\.\/studio-tab\.js\?v=\d+" defer><\/script>/);
+ assert.match(script,/LEGACY_TABS = \{ prep: 'worship', service: 'worship', live: 'broadcast', studio: 'broadcast' \}/,'old ?tab=prep / ?tab=live addresses open the matching new tab');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
  for(const id of ['service','onsite'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);

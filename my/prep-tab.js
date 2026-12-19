@@ -1,11 +1,12 @@
-// 예배준비실 inside 마이페이지 › 예배·방송: a sub-tab shown only to church worship managers.
+// 예배준비실 inside 마이페이지 › 예배설정 (2026-12-20): opening 예배설정 shows the 예배준비실
+// right below the tab for church worship managers; other members see where to find the materials.
 // The 예배준비실 markup, styles and app stay in /ekodichurch/mypage/ as the single
 // source; this tab loads them into the member page on first open.
 (() => {
   'use strict';
   const SUPABASE_URL = 'https://renzehysxirjilvdxacv.supabase.co';
   const KEY = 'sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
-  const tab = document.getElementById('tab-prep');
+  const tab = document.getElementById('tab-worship');
   const panel = document.getElementById('panel-prep');
   if (!tab || !panel) return;
   let loaded = false;
@@ -63,16 +64,18 @@
     document.body.append(sheet);
   }
 
-  tab.addEventListener('click', () => { void load(); });
-  const wanted = new URLSearchParams(location.search).get('tab') === 'prep';
+  const worshipOpen = () => tab.getAttribute('aria-selected') === 'true';
+  let manager = null;
+  function refresh() {
+    if (manager === true && worshipOpen()) void load();
+  }
+  document.addEventListener('ekodi:member-tab', refresh);
+  tab.addEventListener('click', () => setTimeout(refresh, 0));
   isManager().then(ok => {
-    if (ok) {
-      tab.hidden = false;
-      if (wanted) { void load(); }
-      else if (tab.getAttribute('aria-selected') === 'true') void load();
-    } else if (wanted) {
-      panel.hidden = true;
-      // 관리자가 아니면 예배준비실은 열리지 않는다.
-    }
+    manager = ok;
+    panel.dataset.prepState = ok ? 'manager' : 'member';
+    if (ok) { refresh(); return; }
+    // 관리자가 아니면 예배준비실은 열리지 않는다.
+    panel.innerHTML = '<p class="prep-loading">예배준비실은 교회 예배 담당 관리자에게만 열립니다. 이번 주 예배자료는 <a href="/ekodichurch/#weekly-worship">주일모임 예배자료</a>에서 볼 수 있습니다.</p>';
   });
 })();
