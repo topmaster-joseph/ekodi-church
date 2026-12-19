@@ -1,0 +1,194 @@
+// 마이페이지 「사이트관리」 탭: 교인명부·예배위원 명부(CHURCH-MEMBER-LINK-001, 2026-12-20).
+// · 교인명부: 검색·등록·수정·합치기(중복 정리)·삭제. 헌금·출결 기록이 있는 교적은 삭제 대신 합치기로 정리한다.
+// · 예배위원 명부: 다가오는 주일마다 역할별 담당자를 교인명부에서 골라 배정한다.
+// 화면은 권한 있는 교회 담당자에게만 보이며, 실제 권한은 church-pastor-api가 다시 확인한다(열람·수정은 감사기록).
+(() => {
+  'use strict';
+  const API = 'https://renzehysxirjilvdxacv.supabase.co/functions/v1/church-pastor-api';
+  const KEY = 'sb-renzehysxirjilvdxacv-auth-token';
+  const host = document.getElementById('adminRoster');
+  const panel = document.getElementById('panel-admin');
+  if (!host || !panel) return;
+  const ROLES = ['예배안내', '예배인도', '대표기도', '말씀선포', '식사준비'];
+  const STATUS = { active: '등록', newcomer: '새가족', inactive: '비활동', transferred: '이명(전출)', deceased: '별세' };
+  const BAPTISM = { none: '없음', infant: '유아세례', catechumen: '학습', confirmed: '입교', baptized: '세례' };
+  const ERR = { MEMBER_HAS_RECORDS: '헌금·출결 기록이 있는 교적은 삭제할 수 없습니다. 중복이면 「합치기」로 정리해 주세요.', MERGE_TWO_ACCOUNTS: '서로 다른 로그인 계정에 연결된 두 교적은 합칠 수 없습니다.', ROLE_NOT_ALLOWED: '이 작업 권한이 없습니다.', NAME_REQUIRED: '이름을 입력해 주세요.', INVALID_DATE: '날짜 형식을 확인해 주세요.', INVALID_EMAIL: '이메일 형식을 확인해 주세요.' };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
+  let members = [];
+
+  async function token() {
+    if (typeof window.ekodiChurchToken === 'function') { try { const t = await window.ekodiChurchToken(); if (t) return String(t); } catch {} }
+    try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); const s = raw?.currentSession || raw?.session || raw; return String(s?.access_token || ''); } catch { return ''; }
+  }
+  async function api(query, method = 'GET', data) {
+    const t = await token(); if (!t) throw Object.assign(new Error('AUTH_REQUIRED'), { status: 401 });
+    const r = await fetch(API + '?' + query, { method, cache: 'no-store', headers: { authorization: 'Bearer ' + t, ...(data ? { 'content-type': 'application/json' } : {}) }, body: data ? JSON.stringify(data) : undefined });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(out.error || out.message || String(r.status)), { status: r.status });
+    return out;
+  }
+  const msg = err => ERR[err.message] || ('처리하지 못했습니다. (' + err.message + ')');
+
+  // ── 교인명부 ──────────────────────────────────────────────
+  const roster = el('section', 'ar-section');
+  const rosterHead = el('div', 'ar-head');
+  rosterHead.append(el('h3', '', '교인명부'));
+  const search = el('input', 'ar-search'); search.type = 'search'; search.placeholder = '이름·연락처·직분 검색';
+  const add = el('button', 'ar-primary', '새 교인 등록'); add.type = 'button';
+  rosterHead.append(search, add);
+  const rosterFlash = el('p', 'ar-flash'); rosterFlash.setAttribute('role', 'status');
+  const rosterEditor = el('div', 'ar-editor');
+  const rosterList = el('div', 'ar-list');
+  roster.append(rosterHead, rosterFlash, rosterEditor, rosterList);
+
+  async function loadMembers() {
+    members = await api('table=church_registry&limit=1000');
+    renderMembers();
+    renderCommitteeOptions();
+  }
+  function renderMembers() {
+    const q = search.value.trim();
+    const rows = members.filter(m => !q || [m.full_name, m.phone, m.church_office, m.household_name].some(v => String(v || '').includes(q)));
+    const table = el('table', 'ar-table');
+    const head = el('tr'); ['이름', '휴대폰', '상태', '직분', ''].forEach(h => head.append(el('th', '', h)));
+    table.append(head);
+    for (const m of rows) {
+      const tr = el('tr');
+      tr.append(el('td', '', m.full_name), el('td', '', m.phone || '-'), el('td', '', STATUS[m.status] || m.status), el('td', '', m.church_office || '-'));
+      const act = el('td', 'ar-actions');
+      const edit = el('button', '', '수정'); edit.type = 'button'; edit.onclick = () => openEditor(m.id);
+      const merge = el('button', '', '합치기'); merge.type = 'button'; merge.onclick = () => openMerge(m);
+      const del = el('button', 'ar-danger', '삭제'); del.type = 'button'; del.onclick = () => remove(m);
+      act.append(edit, merge, del); tr.append(act); table.append(tr);
+    }
+    rosterList.replaceChildren(rows.length ? table : el('p', 'ar-empty', '등록된 교인이 없습니다.'));
+  }
+  search.oninput = renderMembers;
+
+  function input(label, name, value, type = 'text', max = 120) {
+    const w = el('label', 'ar-field'); w.append(el('span', '', label));
+    const i = el('input'); i.name = name; i.type = type; i.value = value || ''; if (type === 'text') i.maxLength = max; w.append(i); return w;
+  }
+  function choose(label, name, value, map) {
+    const w = el('label', 'ar-field'); w.append(el('span', '', label));
+    const s = el('select'); s.name = name;
+    for (const [v, t] of Object.entries(map)) { const o = el('option', '', t); o.value = v; if (v === (value ?? '')) o.selected = true; s.append(o); }
+    w.append(s); return w;
+  }
+  async function openEditor(id) {
+    let full = {};
+    try { if (id) full = (await api('table=church_registry&id=' + encodeURIComponent(id))).member || {}; }
+    catch (err) { rosterFlash.textContent = msg(err); return; }
+    const f = el('form', 'ar-form');
+    f.append(el('h4', '', id ? full.full_name + ' 교적 수정' : '새 교인 등록'));
+    f.append(input('이름', 'full_name', full.full_name, 'text', 60), input('휴대폰', 'phone', full.phone, 'text', 20), input('이메일', 'email', full.email, 'email'),
+      input('생년월일', 'birth_date', full.birth_date, 'date'), choose('성별', 'gender', full.gender || '', { '': '-', male: '남', female: '여' }),
+      input('주소', 'address', full.address, 'text', 300), choose('교적 상태', 'status', full.status || 'newcomer', STATUS),
+      input('직분', 'church_office', full.church_office, 'text', 40), input('세대명', 'household_name', full.household_name, 'text', 60),
+      choose('세례', 'baptism_status', full.baptism_status || 'none', BAPTISM), input('세례일', 'baptism_date', full.baptism_date, 'date'),
+      input('등록일', 'joined_on', full.joined_on, 'date'));
+    const actions = el('div', 'ar-form-actions');
+    const save = el('button', 'ar-primary', '저장'); save.type = 'submit';
+    const close = el('button', '', '닫기'); close.type = 'button'; close.onclick = () => rosterEditor.replaceChildren();
+    actions.append(save, close); f.append(actions);
+    f.onsubmit = async e => {
+      e.preventDefault();
+      // 교적 저장은 전체 항목을 다시 쓰므로, 이 화면에 없는 항목(비고·이전교회 등)은 기존 값을 그대로 보낸다.
+      const body = { ...full, ...Object.fromEntries(new FormData(f).entries()) };
+      for (const k of ['id', 'created_at', 'updated_at']) delete body[k];
+      try {
+        await api('table=church_registry' + (id ? '&id=' + encodeURIComponent(id) : ''), id ? 'PATCH' : 'POST', body);
+        rosterFlash.textContent = '저장했습니다.'; rosterEditor.replaceChildren(); await loadMembers();
+      } catch (err) { rosterFlash.textContent = msg(err); }
+    };
+    rosterEditor.replaceChildren(f);
+    f.scrollIntoView({ block: 'nearest' });
+  }
+  add.onclick = () => openEditor(null);
+
+  function openMerge(source) {
+    const f = el('form', 'ar-form');
+    f.append(el('h4', '', source.full_name + ' 교적을 다른 교적으로 합치기'));
+    f.append(el('p', 'ar-help', '이 교적의 헌금·출결·돌봄·모임 기록을 아래 교적으로 옮기고 이 교적은 지웁니다. 대상 교적에 비어 있는 항목만 이 교적 값으로 채웁니다.'));
+    const s = el('select'); s.name = 'target';
+    s.append(Object.assign(el('option', '', '합칠 대상 교적 선택'), { value: '' }));
+    for (const m of members) if (m.id !== source.id) s.append(Object.assign(el('option', '', m.full_name + (m.phone ? ' · ' + m.phone : '') + ' · ' + (STATUS[m.status] || m.status)), { value: m.id }));
+    const go = el('button', 'ar-primary', '합치기'); go.type = 'submit';
+    const close = el('button', '', '닫기'); close.type = 'button'; close.onclick = () => rosterEditor.replaceChildren();
+    const actions = el('div', 'ar-form-actions'); actions.append(go, close);
+    f.append(s, actions);
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const target = members.find(m => m.id === s.value); if (!target) return;
+      if (!confirm(source.full_name + ' 교적을 ' + target.full_name + ' 교적으로 합칠까요? 되돌릴 수 없습니다.')) return;
+      try { const out = await api('table=church_registry&action=merge', 'POST', { source: source.id, target: target.id }); rosterFlash.textContent = '합쳤습니다. 옮긴 기록 ' + (out.moved || 0) + '건' + (out.dropped_duplicates ? ' · 중복 정리 ' + out.dropped_duplicates + '건' : '') + '.'; rosterEditor.replaceChildren(); await loadMembers(); }
+      catch (err) { rosterFlash.textContent = msg(err); }
+    };
+    rosterEditor.replaceChildren(f);
+  }
+  async function remove(m) {
+    if (!confirm(m.full_name + ' 교적을 삭제할까요? 헌금·출결 기록이 있으면 삭제되지 않습니다.')) return;
+    try { await api('table=church_registry&id=' + encodeURIComponent(m.id), 'DELETE'); rosterFlash.textContent = '삭제했습니다.'; await loadMembers(); }
+    catch (err) { rosterFlash.textContent = msg(err); }
+  }
+
+  // ── 예배위원 명부 ──────────────────────────────────────────
+  const committee = el('section', 'ar-section');
+  committee.append(el('h3', '', '예배위원 명부'), el('p', 'ar-help', '주일마다 역할별 담당자를 교인명부에서 골라 배정합니다. 고르면 바로 저장됩니다.'));
+  const comFlash = el('p', 'ar-flash'); comFlash.setAttribute('role', 'status');
+  const comGrid = el('div', 'ar-committee');
+  committee.append(comFlash, comGrid);
+  let assigned = [];
+  const kst = () => new Date(Date.now() + 9 * 3600e3);
+  function sundays(n) {
+    const d = kst(); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); // 이번 주 주일(오늘이 주일이면 오늘)
+    const out = []; for (let i = 0; i < n; i++) { const x = new Date(d); x.setUTCDate(d.getUTCDate() + i * 7); out.push(x.toISOString().slice(0, 10)); }
+    return out;
+  }
+  async function loadCommittee() {
+    const days = sundays(6);
+    assigned = await api('table=church_worship_committee&from=' + days[0] + '&to=' + days[days.length - 1]);
+    renderCommittee(days);
+  }
+  function renderCommitteeOptions() { if (comGrid.dataset.days) renderCommittee(JSON.parse(comGrid.dataset.days)); }
+  function renderCommittee(days) {
+    comGrid.dataset.days = JSON.stringify(days);
+    const table = el('table', 'ar-table');
+    const head = el('tr'); head.append(el('th', '', '역할'));
+    for (const d of days) head.append(el('th', '', d.slice(5).replace('-', '/')));
+    table.append(head);
+    const pool = members.filter(m => ['active', 'newcomer'].includes(m.status));
+    for (const role of ROLES) {
+      const tr = el('tr'); tr.append(el('th', '', role));
+      for (const day of days) {
+        const cur = assigned.find(a => a.service_date === day && a.role === role);
+        const s = el('select', 'ar-pick'); s.setAttribute('aria-label', day + ' ' + role);
+        s.append(Object.assign(el('option', '', '-'), { value: '' }));
+        for (const m of pool) s.append(Object.assign(el('option', '', m.full_name), { value: m.id, selected: cur?.member_id === m.id }));
+        if (cur && !cur.member_id) s.append(Object.assign(el('option', '', cur.person_name + ' (명부 외)'), { value: 'name:' + cur.person_name, selected: true }));
+        s.onchange = async () => {
+          const m = members.find(x => x.id === s.value);
+          const payload = { service_date: day, role, person_name: m ? m.full_name : (s.value.startsWith('name:') ? s.value.slice(5) : ''), member_id: m ? m.id : null, sort_order: ROLES.indexOf(role) };
+          try { await api('table=church_worship_committee', 'POST', payload); comFlash.textContent = day + ' ' + role + ' 저장'; assigned = assigned.filter(a => !(a.service_date === day && a.role === role)).concat(payload.person_name ? [payload] : []); }
+          catch (err) { comFlash.textContent = msg(err); }
+        };
+        const td = el('td'); td.append(s); tr.append(td);
+      }
+      table.append(tr);
+    }
+    comGrid.replaceChildren(table);
+  }
+
+  let started = false;
+  async function start() {
+    if (started || panel.hidden) return;
+    started = true;
+    try { await api('scope=staff-access'); } catch { host.hidden = true; return; }
+    host.hidden = false;
+    host.replaceChildren(roster, committee);
+    try { await loadMembers(); } catch (err) { rosterFlash.textContent = msg(err); }
+    try { await loadCommittee(); } catch (err) { comFlash.textContent = msg(err); }
+  }
+  new MutationObserver(() => void start()).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  void start();
+})();

@@ -61,10 +61,7 @@
 .site-header .church-account-lang-btn:focus-visible{outline:2px solid #22714e;outline-offset:-2px}
 @media(max-width:420px){.site-header .church-account-lang-btn{min-width:30px;padding:0 6px}}
 
-.church-my-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px}
-.church-my-quick[hidden],.church-my-quick [hidden]{display:none!important}
-.church-my-quick a,.church-my-quick button{display:inline-flex;align-items:center;min-height:36px;padding:7px 14px;border:1px solid #cbd7cf;border-radius:999px;background:#fff;color:#214936;text-decoration:none;font:700 13px/1.2 Pretendard,'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}
-.church-my-quick a:hover,.church-my-quick button:hover{border-color:#22714e}
-.church-my-quick .church-my-quick-admin{background:#173b2d;border-color:#173b2d;color:#fff}
-.church-my-quick .church-my-quick-logout{margin-left:auto;background:transparent;color:#536a5d}
-.church-my-quick-slot:empty{display:none}
+
+/* 사용자명(링크 없음) · 마이페이지 · 로그아웃 (2026-12-20) */
+.site-header .church-account-who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#214936;font-weight:700}
+@media(max-width:560px){.site-header .church-account-who{display:none}}
