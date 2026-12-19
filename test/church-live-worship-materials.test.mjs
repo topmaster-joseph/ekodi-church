@@ -66,9 +66,9 @@ test('broadcast live defaults to the verified latest Sunday while keeping dated 
  const next=JSON.parse(read('worship/2026-12-20/materials.json'));
  assert.equal(next.date,'2026-12-20');
  assert.equal(next.scripture,'요한일서 2:12–17');
- assert.equal(next.slides.length,31);
- assert.equal(next.slides[11].sermonTitle,true);
- assert.equal(next.slides[12].title,'지나가는 세상, 영원한 뜻');
+ assert.equal(next.slides.length,33);
+ assert.equal(next.slides[10].title,'세상도 그 정욕도 지나가되');assert.equal(next.slides[10].sourcePage,21);
+ assert.equal(next.slides[11].title,'지나가는 세상, 영원한 뜻');
  const bulletin=read('worship/2026-12-20/index.html');
  assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing<\/h3>/);assert.match(bulletin,/<th>일 <b>12\/20<\/b><\/th>/);assert.match(bulletin,/<th>토 <b>12\/26<\/b><\/th>/);
  assert.doesNotMatch(bulletin,/<th>일 <b>12\/13<\/b>/);
