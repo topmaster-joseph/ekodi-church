@@ -5,23 +5,28 @@ import { readFile } from 'node:fs/promises';
 const core=await readFile(new URL('../church-i18n.js',import.meta.url),'utf8');
 const extended=await readFile(new URL('../church-i18n-extended.js',import.meta.url),'utf8');
 const shell=await readFile(new URL('../church-shell-i18n.js',import.meta.url),'utf8');
+const canonical=[
+  "['ko-KR','한국어']","['en','English']","['zh-CN','中文']","['ja','日本語']",
+  "['my','မြန်မာ']","['kac','Jinghpaw']","['vi','Tiếng Việt']","['mn','Монгол']","['id','Bahasa']"
+];
 
-// CHURCH-LANG-KO-EN-001 (2026-12-19 소유자 지시): 모든 화면의 언어 전환은 KO·EN 두 버튼, 다른 언어는 생략.
-test('church language control is a KO·EN two-button toggle',()=>{
-  assert.match(shell,/const LANGUAGES=Object\.freeze\(\[\['ko-KR','KO','한국어'\],\['en','EN','English'\]\]\);/);
+test('church exposes the canonical nine-language selector contract',()=>{
+  for(const pair of canonical){
+    assert.ok(extended.includes(pair),`extended i18n missing language option ${pair}`);
+    assert.ok(shell.includes(pair),`shell control missing language option ${pair}`);
+  }
   assert.match(shell,/document\.querySelector\('\[data-ekodi-language-control\]'\)/);
-  assert.match(shell,/control\.dataset\.ekodiLanguageControl='ko-en'/);
-  assert.match(shell,/control\.setAttribute\('role','group'\)/);
+  assert.match(shell,/document\.createElement\('select'\)/);
+  assert.match(shell,/control\.dataset\.ekodiLanguageControl='v1'/);
   assert.match(shell,/nav\.insertBefore\(control,my\|\|null\)/);
-  assert.doesNotMatch(shell,/createElement\('select'\)/);
-  assert.match(shell,/if\(control&&!control\.matches\('\.ekodi-lang-toggle'\)\)\{control\.remove\(\);control=null;\}/,'예전 선택 상자는 바꾼다');
+  assert.match(shell,/select\.replaceChildren\(fragment\)/);
 });
 
-test('language toggle preserves a visible, reload-safe locale change path',()=>{
+test('language selector preserves a visible, reload-safe locale change path',()=>{
   assert.match(shell,/new URLSearchParams\(location\.search\)\.get\('lang'\)/);
+  assert.match(shell,/select\.addEventListener\('change'/);
   assert.match(shell,/url\.searchParams\.set\('lang',next\)/);
   assert.match(shell,/location\.assign\(url\.toString\(\)\)/);
-  assert.match(shell,/const current=LANGUAGE_VALUES\.has\(locale\(\)\)\?locale\(\):'ko-KR';/);
   assert.match(extended,/window\.EKODIUserLanguage\?\.getLocale/);
   assert.match(extended,/new MutationObserver\(schedule\)/);
 });

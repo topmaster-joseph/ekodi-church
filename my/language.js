@@ -3,8 +3,10 @@
 if(window.__EKODI_CHURCH_MEMBER_I18N_BOOTED)return;
 window.__EKODI_CHURCH_MEMBER_I18N_BOOTED=true;
 
-// CHURCH-LANG-KO-EN-001 (2026-12-19 소유자 지시): 마이페이지도 KO·EN 두 버튼만. 다른 언어는 생략한다.
-const LANGUAGES=Object.freeze([['ko-KR','KO','한국어'],['en','EN','English']]);
+const LANGUAGES=Object.freeze([
+  ['ko-KR','한국어'],['en','English'],['zh-CN','中文'],['ja','日本語'],
+  ['my','မြန်မာ'],['kac','Jinghpaw'],['vi','Tiếng Việt'],['mn','Монгол'],['id','Bahasa']
+]);
 const VALUES=new Set(LANGUAGES.map(([value])=>value));
 const STORAGE_KEY='ekodi_user_locale';
 const MAP=Object.freeze({
@@ -55,22 +57,43 @@ function t(source,vars={}){
   if(active==='ko-KR')return interpolate(key,vars);
   return interpolate(MAP[key]?.[active]||key,vars);
 }
-function supported(value){const locale=normalize(value);return VALUES.has(locale)?locale:'ko-KR';}
 function initialLocale(){
   const query=new URLSearchParams(location.search).get('lang');
-  if(query)return supported(query);
-  try{const stored=localStorage.getItem(STORAGE_KEY);if(stored)return supported(stored);}catch{}
+  if(query)return normalize(query);
+  try{const stored=localStorage.getItem(STORAGE_KEY);if(stored)return normalize(stored);}catch{}
   return'ko-KR';
 }
 function persist(locale){
   try{localStorage.setItem(STORAGE_KEY,locale);}catch{}
   try{document.cookie=`ekodi_locale=${encodeURIComponent(locale)}; Domain=.ekodi.kr; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;}catch{}
 }
-// SITE-MY-SHARED-CHROME-001 + CHURCH-LANG-KO-EN-001 (2026-12-19): 마이페이지 머리글도 사용자 사이트와 같게 —
-// KO·EN 전환은 교회 계정 머리글(church-account-header.js)의 두 버튼 하나뿐이다. 예전 다국어 선택 상자는 걷어낸다.
 function ensureControl(){
-  // No select is created any more: other languages are not offered (KO·EN buttons are in the account header).
-  return null;
+  // SITE-MY-SHARED-CHROME-001 (2026-12-14 소유자 지시): 마이페이지 머리글은 사용자 사이트와 같게 —
+  // 언어 선택은 홈처럼 주요 메뉴(#main-nav) 안에 두고, 메뉴가 없을 때만 계정 영역([data-ekodi-header-actions])을 쓴다.
+  const nav=document.querySelector('header.site-header #main-nav')||document.querySelector('[data-ekodi-header-actions]');
+  if(!nav)return null;
+  let control=nav.querySelector('[data-ekodi-language-control]');
+  if(!control){
+    control=document.createElement('label');
+    control.className='ekodi-user-language';
+    control.dataset.ekodiLanguageControl='member-v1';
+    control.setAttribute('aria-label','Language');
+    const select=document.createElement('select');
+    select.className='ekodi-user-language__select';
+    select.setAttribute('aria-label','Language');
+    for(const [value,label] of LANGUAGES){
+      const option=document.createElement('option');option.value=value;option.textContent=label;option.title=label;select.append(option);
+    }
+    select.addEventListener('change',()=>{
+      const next=normalize(select.value);
+      persist(next);
+      const url=new URL(location.href);url.searchParams.set('lang',next);location.assign(url.toString());
+    });
+    control.append(select);nav.append(control);
+  }
+  const select=control.querySelector('select');
+  if(select&&select.value!==active)select.value=active;
+  return control;
 }
 function translateTextNode(node){
   const parent=node.parentElement;
@@ -92,7 +115,7 @@ function translateAttr(el,name){
   const next=t(state.source.trim());if(next!==state.source.trim())el.setAttribute(name,next);state.last=el.getAttribute(name)||'';
 }
 function apply(locale=active){
-  applying=true;active=supported(locale);document.documentElement.lang=active;document.documentElement.dataset.ekodiLocale=active;persist(active);ensureControl();
+  applying=true;active=normalize(locale);document.documentElement.lang=active;document.documentElement.dataset.ekodiLocale=active;persist(active);ensureControl();
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))translateTextNode(node);
   document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el=>{translateAttr(el,'aria-label');translateAttr(el,'title');translateAttr(el,'placeholder');});
   applying=false;window.dispatchEvent(new CustomEvent('ekodi:church-member-locale-change',{detail:{locale:active}}));

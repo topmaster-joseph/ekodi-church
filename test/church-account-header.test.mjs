@@ -65,9 +65,9 @@ function setup({ session = null, user = null, profile = null, platformAdmin = fa
     AbortController, setTimeout, clearTimeout, Date, URLSearchParams, MutationObserver: class { observe() {} } });
   const account = header.children.at(-1);
   const [langs, login, signed] = account.children;
-  const [name] = signed.children;
+  const [name, logout] = signed.children;
   const quick = intro.children[0];
-  const [qtin, sosik, platformLink, siteLink, logout] = quick ? quick.children : [];
+  const [qtin, sosik, platformLink, siteLink] = quick ? quick.children : [];
   return { header, langs, login, signed, quick, qtin, sosik, platformLink, siteLink, name, logout, account, map, events, requests,
     get reloads() { return reloads; } };
 }
@@ -95,19 +95,24 @@ test('guest: header keeps only the common menu, KO/EN and 로그인', async () =
   assert.match(css, /church-header-simple \[data-ekodi-language-control\]/);
 });
 
-test('signed in: header shows only 마이페이지 (no name); logout lives in 마이페이지 바로가기', async () => {
+// CHURCH-HEADER-USER-001 (2026-12-19 23:01 소유자 지시): 머리글 = 「사용자명」(→ 교회 마이페이지) + 「로그아웃」.
+test('signed in: header shows the user name (to the church mypage) and logout; 소식지 opens the mypage tab', async () => {
   const session = { access_token: 'token-1', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-1', email: 'secret@example.com', user_metadata: { name: 'provider' } } };
   const ui = setup({ session, user: session.user, profile: { profile: { display_name: '교회 공동체 회원' } } });
   await tick();
   assert.equal(ui.login.hidden, true);
   assert.equal(ui.signed.hidden, false);
-  assert.equal(ui.signed.children.length, 1);
-  assert.equal(ui.name.textContent, '마이페이지');
+  assert.equal(ui.signed.children.length, 2);
+  assert.equal(ui.name.textContent, '교회 공동체 회원');
   assert.equal(ui.name.href, '/ekodichurch/my/');
-  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1|교회 공동체 회원/);
+  assert.equal(ui.name.attributes['aria-label'], '교회 공동체 회원 · 마이페이지');
+  assert.equal(ui.name.dataset.ekodiUserContent, '', '사람 이름은 번역하지 않는다');
+  assert.doesNotMatch(ui.name.textContent, /secret|@|person-1/);
   assert.equal(ui.quick.hidden, false);
   assert.equal(ui.qtin.textContent, '큐티인 신청');
-  assert.equal(ui.sosik.dataset.ekodiNewsletterSlot, 'quick');
+  assert.equal(ui.sosik.textContent, '소식지');
+  assert.equal(ui.sosik.href, '/ekodichurch/my/?tab=newsletter');
+  assert.equal(ui.quick.children.length, 4, '로그아웃은 머리글에 있다');
   assert.equal(ui.logout.textContent, '로그아웃');
   ui.logout.listeners.click();
   await tick();
