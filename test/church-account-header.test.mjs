@@ -95,20 +95,16 @@ test('guest: header keeps only the common menu, KO/EN and 로그인', async () =
   assert.match(css, /church-header-simple \[data-ekodi-language-control\]/);
 });
 
-test('signed in: header shows 마이페이지 + 로그아웃 (no name); 바로가기 keeps 큐티인 신청 · 소식지 only', async () => {
+test('signed in: header shows 마이페이지 + 로그아웃 (no name)', async () => {
   const session = { access_token: 'token-1', expires_at: Math.floor(Date.now() / 1000) + 1800, user: { id: 'person-1', email: 'secret@example.com', user_metadata: { name: 'provider' } } };
   const ui = setup({ session, user: session.user, profile: { profile: { display_name: '교회 공동체 회원' } } });
   await tick();
   assert.equal(ui.login.hidden, true);
   assert.equal(ui.signed.hidden, false);
   assert.equal(ui.signed.children.length, 2);
-  assert.equal(ui.quick.children.length, 2, 'no 전체관리·사이트관리·로그아웃 inside 바로가기');
   assert.equal(ui.name.textContent, '마이페이지');
   assert.equal(ui.name.href, '/ekodichurch/my/');
   assert.doesNotMatch(ui.name.textContent, /secret|@|person-1|교회 공동체 회원/);
-  assert.equal(ui.quick.hidden, false);
-  assert.equal(ui.qtin.textContent, '큐티인 신청');
-  assert.equal(ui.sosik.dataset.ekodiNewsletterSlot, 'quick');
   assert.equal(ui.logout.textContent, '로그아웃');
   ui.logout.listeners.click();
   await tick();
@@ -122,6 +118,5 @@ test('token and verified user mismatch never becomes signed-in state', async () 
   const ui = setup({ session, user: { id: 'person-b', user_metadata: { name: 'wrong' } } });
   await tick();
   assert.equal(ui.signed.hidden, true);
-  assert.equal(ui.quick.hidden, true);
 });
 

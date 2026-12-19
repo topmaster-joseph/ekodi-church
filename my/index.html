@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026121204">
+  <link rel="stylesheet" href="./styles.css?v=2026121901">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -44,7 +44,12 @@
       <div class="member-tabs-inner" role="tablist" aria-label="나의 교회 활동">
         <button type="button" id="tab-worship" role="tab" data-member-tab="worship" aria-controls="panel-worship" aria-selected="true" tabindex="0"><small>WORSHIP</small><strong>예배·방송</strong></button>
         <button type="button" id="tab-devotion" role="tab" data-member-tab="devotion" aria-controls="panel-devotion" aria-selected="false" tabindex="-1"><small>DEVOTION</small><strong>매일묵상</strong></button>
-        <button type="button" id="tab-community" role="tab" data-member-tab="community" aria-controls="panel-community" aria-selected="false" tabindex="-1"><small>COMMUNITY</small><strong>공동체 활동</strong></button>
+        <a class="member-tab-link" href="/qtin/church"><small>QTIN</small><strong>큐티인 신청</strong></a>
+        <a class="member-tab-link" href="/ekodichurch/#together"><small>TOGETHER</small><strong>함께하기</strong></a>
+        <a class="member-tab-link" href="/ekodichurch/schedule/"><small>SCHEDULE</small><strong>주요일정</strong></a>
+        <a class="member-tab-link" href="/ekodichurch/notices/"><small>NOTICES</small><strong>공지사항</strong></a>
+        <a class="member-tab-link" href="/ekodichurch/community/"><small>BOARD</small><strong>교인 게시판</strong></a>
+        <a class="member-tab-link" href="/sosik/ekodichurch"><small>NEWSLETTER</small><strong>소식지</strong></a>
         <button type="button" id="tab-giving" role="tab" data-member-tab="giving" aria-controls="panel-giving" aria-selected="false" tabindex="-1"><small>MY GIVING</small><strong>나의 헌금</strong></button>
         <button type="button" id="tab-attendance" role="tab" data-member-tab="attendance" aria-controls="panel-attendance" aria-selected="false" tabindex="-1"><small>MY ATTENDANCE</small><strong>나의 출결</strong></button>
         <button type="button" id="tab-admin" role="tab" data-member-tab="admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden><small>ADMIN</small><strong>사이트관리</strong></button>
@@ -73,15 +78,7 @@
     </section>
     <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>매일묵상</h2><p>오늘의 말씀을 읽고 질문하며 작은 실천을 이어갑니다.</p></div>
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/devotion/"><strong>오늘의 묵상</strong><span>본문·묵상시·기도·질문·실천</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/ekodichurch/devotion/#records"><strong>나의 묵상기록</strong><span>묵상 페이지의 개인 기록 메뉴에서 확인</span><b aria-hidden="true">→</b></a></div>
-    </section>
-    <section class="member-panel" id="panel-community" role="tabpanel" aria-labelledby="tab-community" tabindex="0" hidden>
-      <div class="member-panel-heading"><h2>공동체 활동</h2><p>예배를 넘어 교제와 섬김으로 함께합니다.</p></div>
-      <div class="member-action-grid"><a class="member-action" href="/ekodichurch/#together"><strong>함께하기</strong><span>공동체의 모임과 활동 소개</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/ekodichurch/schedule/"><strong>주요일정</strong><span>모임·행사·선교 일정</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/ekodichurch/notices/"><strong>공지사항</strong><span>교회가 전하는 소식</span><b aria-hidden="true">→</b></a>
-<a class="member-action" href="/ekodichurch/community/"><strong>교인 게시판</strong><span>교회 등록회원의 나눔·기도제목</span><b aria-hidden="true">→</b></a><a class="member-action" href="/qtin/church"><strong>큐티인 신청</strong><span>월간 큐티인 공동구매 신청</span><b aria-hidden="true">→</b></a></div>
+      <div id="inlineDevotion" class="church-devotion-main inline-devotion" aria-live="polite"><p class="member-note">오늘의 묵상을 불러오는 중입니다…</p></div>
     </section>
     <section class="member-panel" id="panel-giving" role="tabpanel" aria-labelledby="tab-giving" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>나의 헌금</h2><p>헌금 기록은 로그인한 본인에게만 표시됩니다. 다른 교인의 자료는 보이지 않습니다.</p></div>
@@ -131,11 +128,12 @@
   <script src="./language.js?v=20261214" defer></script>
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./tabbed-home.js?v=2026121202" defer></script>
+  <script src="./tabbed-home.js?v=2026121901" defer></script>
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
   <script src="./prep-tab.js?v=2026121202" defer></script>
   <script src="./inline-pages.js?v=20261206" defer></script>
+  <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./admin-tab.js?v=20261206" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>

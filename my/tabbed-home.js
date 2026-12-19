@@ -50,6 +50,7 @@
     if (updateUrl) {
       const next = new URL(location.href);
       const key = name === 'worship' ? (sub === 'service' ? '' : sub) : name;
+      if (name !== 'devotion') next.searchParams.delete('date');
       if (!key) next.searchParams.delete('tab');
       else next.searchParams.set('tab', key);
       // Preserve any existing handoff query and do not add identity to URL.
@@ -121,6 +122,8 @@
     const next = new URLSearchParams(location.search).get('tab');
     selectMain(next);
   });
-  selectMain(new URLSearchParams(location.search).get('tab'));
+  const initial = new URLSearchParams(location.search);
+  // 매일묵상 날짜 이동(?date=YYYY-MM-DD)은 매일묵상 탭으로 연다(devotion-inline.js).
+  selectMain(initial.get('tab') || (/^\d{4}-\d{2}-\d{2}$/.test(initial.get('date') || '') ? 'devotion' : null));
   selectAttendance('service');
 })();
