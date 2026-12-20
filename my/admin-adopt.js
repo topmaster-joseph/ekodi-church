@@ -19,6 +19,7 @@
   const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
+  let catBar = null, catFrame = null, currentCat = '';
   function select(btn) {
     tabs.forEach(([b, p]) => {
       const on = b === btn;
@@ -61,6 +62,8 @@
     const show = (id, on) => { const b = document.getElementById(id); if (b && b.hidden === on) { b.hidden = !on; if (!on && b.getAttribute('aria-selected') === 'true') select(null); } };
     show('tab-presence', Boolean(presenceLink && !presenceLink.hidden));
     show('tab-roster', Boolean(roster && !roster.hidden));
+    // 권한 확인으로 버튼이 늦게 보이면 묶음 탭을 다시 맞춘다.
+    if (catBar && hubBar) { const host = hubBar.closest('[data-ekodi-site-admin-hub]'); if (host) categorize(host, hubBar); }
   }
   const watchButtons = new MutationObserver(syncButtons);
   [presenceLink, roster].forEach(n => n && watchButtons.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
@@ -77,6 +80,7 @@
     // 「교회 현황」 공통 버튼은 교회 사이트관리에서 뺀다(2026-12-20 18:51 소유자 지시).
     for (const b of bar.querySelectorAll('[data-hub-item]')) if (b.textContent.trim() === '교회 현황') b.hidden = true;
     if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
+    categorize(host, bar);
     const after = bar.nextSibling;
     for (const [, p] of tabs) if (p.parentElement !== host) host.insertBefore(p, after);
     nav.hidden = true;
@@ -87,6 +91,77 @@
     }
     if (tabs.some(([b]) => b.getAttribute('aria-selected') === 'true') && hubFrame) hubFrame.hidden = true;
     return true;
+  }
+  // 2026-12-20 22:24 소유자 지시: 사이트관리 메뉴를 비슷한 것끼리 묶어 「묶음 탭」(1줄) → 「세부 탭」(2줄)로 보인다.
+  // 교인명부(구글시트 원장)와 교적·가정(교적 상세)은 같은 「교인」 묶음에 두고 이름으로 구분한다.
+  const CATS = [
+    ['예배', ['주보설정', '방송설정', '예배위원']],
+    ['출결', ['현장 출결', '개인별 출결']],
+    ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
+    ['사역', ['일정', '사역 · 팀', '사역보고']],
+    ['재정', ['헌금관리', '수입지출 원장', '회계관리', '통장 · 이체', '기부금영수증']],
+    ['소통', ['소식', '채널 관리', '마케팅 AI', '문서보관']]
+  ];
+  const RENAME = { '교적 · 가정': '교적 상세' };
+  const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
+  function catOf(b) {
+    const label = b.dataset.churchLabel || norm(b.textContent);
+    const hit = CATS.find(([, names]) => names.includes(label));
+    return hit ? hit[0] : '기타';
+  }
+  function showCat(name, openFirst) {
+    currentCat = name;
+    if (!catBar || !hubBar) return;
+    for (const c of catBar.children) c.setAttribute('aria-selected', String(c.dataset.cat === name));
+    const visible = [];
+    for (const b of hubBar.querySelectorAll('button')) {
+      const on = !b.hidden && b.dataset.churchCat === name;
+      b.classList.toggle('church-cat-off', !on);
+      if (on) visible.push(b);
+    }
+    if (openFirst && visible.length && !visible.some(b => b.getAttribute('aria-selected') === 'true')) visible[0].click();
+  }
+  function categorize(host, bar) {
+    for (const b of bar.querySelectorAll('button')) {
+      const label = norm(b.textContent);
+      if (!b.dataset.churchLabel) {
+        b.dataset.churchLabel = label;
+        if (RENAME[label]) b.textContent = RENAME[label];
+      }
+      b.dataset.churchCat = catOf(b);
+    }
+    // 묶음 안 순서도 위 표의 순서대로(교인명부가 교적 상세보다 앞).
+    const order = b => { const label = b.dataset.churchLabel; const ci = CATS.findIndex(([n]) => n === b.dataset.churchCat); const ni = ci < 0 ? 99 : CATS[ci][1].indexOf(label); return (ci < 0 ? 99 : ci) * 100 + (ni < 0 ? 99 : ni); };
+    const sorted = [...bar.querySelectorAll(':scope > button')].sort((a, b) => order(a) - order(b));
+    if (sorted.some((b, i) => bar.children[i] !== b)) bar.append(...sorted);
+    const used = CATS.map(([n]) => n).concat('기타').filter(n => [...bar.querySelectorAll('button')].some(b => !b.hidden && b.dataset.churchCat === n));
+    if (!catBar) {
+      catBar = document.createElement('div');
+      catBar.className = 'church-admin-cats';
+      catBar.setAttribute('role', 'tablist');
+      catBar.setAttribute('aria-label', '사이트관리 묶음');
+    }
+    // 공통 사이트관리가 다시 그려져도(로그인 상태 변화 등) 묶음 탭을 새 버튼 줄 바로 위에 둔다.
+    if (catBar.nextElementSibling !== bar) bar.before(catBar);
+    if (catFrame !== hubFrame) {
+      catFrame = hubFrame;
+      // 처음에는 「교회 현황」처럼 숨긴 화면이 열려 있지 않게, 고른 화면이 있을 때만 아래 화면을 보인다.
+      const wanted = new URLSearchParams(location.search).get('admin');
+      const pre = wanted && [...bar.querySelectorAll('[data-hub-item]')].find(b => !b.hidden && b.dataset.hubItem.endsWith(':' + wanted));
+      if (!pre && hubFrame && !tabs.some(([b]) => b.getAttribute('aria-selected') === 'true')) {
+        hubFrame.hidden = true;
+        for (const b of bar.querySelectorAll('[data-hub-item]')) b.setAttribute('aria-selected', 'false');
+      }
+      currentCat = pre ? pre.dataset.churchCat : (used[0] || '');
+    }
+    catBar.replaceChildren(...used.map(n => {
+      const c = document.createElement('button');
+      c.type = 'button'; c.setAttribute('role', 'tab'); c.dataset.cat = n; c.textContent = n;
+      c.addEventListener('click', () => showCat(n, true));
+      return c;
+    }));
+    if (!used.includes(currentCat)) currentCat = used[0] || '';
+    showCat(currentCat, false);
   }
   window.addEventListener('ekodi:site-admin-hub', () => setTimeout(merge, 0));
   if (!merge()) { const mo = new MutationObserver(() => { if (merge()) mo.disconnect(); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => mo.disconnect(), 30000); }

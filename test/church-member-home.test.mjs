@@ -8,7 +8,7 @@ test('church-local My Page is user-facing and separated from admin operations',a
   const [html,app,publicIndex,publicScript]=await Promise.all([
     read('my/index.html'),read('my/app.js'),read('index.html'),read('script.js')
   ]);
-  assert.match(html,/EKODI CHURCH · MY PAGE/);
+  assert.match(html,/<h1>나의 교회 활동<\/h1>/); // 2026-12-20 22:24: 영문 머리말·설명 문구는 최소화로 뺐다
   assert.match(html,/noindex,nofollow,noarchive/);
   assert.match(html,/https:\/\/ekodi\.kr\/auth\/\?site=church/);
   assert.match(html,/data-ekodi-header-actions/);
