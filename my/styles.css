@@ -267,3 +267,9 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .church-admin-extras{display:grid;gap:14px;margin-bottom:16px}
 .church-admin-quick{display:flex;flex-wrap:wrap;gap:8px}
 .church-admin-quick button.active{background:#173b2d;color:#fff;border-color:#173b2d}
+/* 사이트관리 › 방송설정: EKODI Live 방송 준비실을 탭 버튼 바로 아래 같은 출처 프레임으로 연다(2026-12-20) */
+#panel-prep .prep-loading a,#panel-studio .studio-loading a{color:#2f5d46;font-weight:700;text-underline-offset:3px}
+.studio-loading{padding:18px;color:#5f7067;font-size:13px;line-height:1.6}
+.studio-frame{display:block;width:100%;height:max(640px,calc(100dvh - 150px));border:1px solid #dae2d7;border-radius:14px;background:#fbfaf6}
+@media(max-width:620px){.studio-frame{height:max(560px,calc(100dvh - 120px));border-radius:10px}}
+.church-admin-quick button[aria-selected="true"]{background:#173b2d;color:#fff;border-color:#173b2d}

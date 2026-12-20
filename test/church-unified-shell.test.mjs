@@ -69,7 +69,7 @@ test('my page exposes three member tabs (헌금/출결 merged 2026-12-20) plus d
  for(const href of ['/ekodichurch/#weekly-worship','/ekodichurch/#worship','/live/church/','https://www.youtube.com/@ekodichurch'])assert.ok(worship.includes('href="'+href+'"'),href);
  assert.ok(!worship.includes('mode=studio'),'방송 준비실 is an admin menu (사이트관리)');
  const admin=html.slice(html.indexOf('id="churchAdminExtras"'));
- assert.ok(admin.includes('href="/live/church/?mode=studio&amp;activity=sunday"'));
+ assert.ok(admin.includes('data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage"'),'방송설정 opens the existing 방송 준비실 inside 사이트관리 (2026-12-20)');
  assert.match(await read('my/admin-adopt.js'),/\[data-ekodi-mypage-panel="site"\]/);
  assert.doesNotMatch(worship,/member-action-grid|worship-panel-service|worship-panel-live/);
  assert.doesNotMatch(worship,/id="panel-prep"/);

@@ -1,0 +1,64 @@
+// 방송설정 (2026-12-20): inside 사이트관리, the 방송설정 tab button shows the EKODI Live 방송 준비실 right below it.
+// The studio stays a single source at /live/church/ (EKODI Live module); it is framed same-origin
+// with embed=church-mypage, which the platform allows only for a same-origin iframe navigation.
+// Host permission is still checked by the studio itself; nothing here widens it.
+(() => {
+  'use strict';
+  const tab = document.getElementById('tab-broadcast');
+  const slot = document.getElementById('panel-studio');
+  if (!tab || !slot) return;
+  const NEW_WINDOW = '/live/church/?mode=studio&activity=sunday';
+  let frame = null;
+
+  function fallback() {
+    slot.dataset.studioState = 'blocked';
+    slot.innerHTML = '<p class="studio-loading">방송 준비실을 이 자리에 열지 못했습니다. <a href="' + NEW_WINDOW + '" target="_blank" rel="noopener">방송 준비실 새 창으로 열기 →</a></p>';
+  }
+
+  // Narrow screens stack the studio, so the frame grows with its content.
+  // Wide screens size the studio to the viewport, so the frame keeps the viewport height.
+  function fit() {
+    if (!frame) return;
+    let doc = null;
+    try { doc = frame.contentDocument; } catch { doc = null; }
+    if (!doc || !doc.body) return;
+    if (frame.clientWidth <= 900) {
+      const height = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      if (height > 0) frame.style.height = height + 'px';
+    } else {
+      frame.style.height = '';
+    }
+  }
+
+  function mount() {
+    if (frame) return;
+    slot.dataset.studioState = 'loading';
+    slot.innerHTML = '<p class="studio-loading">방송 준비실을 불러오는 중입니다…</p>';
+    frame = document.createElement('iframe');
+    frame.className = 'studio-frame';
+    frame.title = 'EKODI Live 방송 준비실';
+    frame.src = slot.dataset.studioSrc;
+    frame.allow = 'camera; microphone; display-capture; fullscreen; autoplay; clipboard-write';
+    frame.setAttribute('allowfullscreen', '');
+    frame.addEventListener('load', () => {
+      let ok = false;
+      try { ok = frame.contentWindow.location.pathname === '/live/church/'; } catch { ok = false; }
+      if (!ok) { frame.remove(); frame = null; fallback(); return; }
+      slot.dataset.studioState = 'ready';
+      slot.querySelector('.studio-loading')?.remove();
+      fit();
+      try {
+        const observer = new ResizeObserver(fit);
+        observer.observe(frame.contentDocument.body);
+        observer.observe(frame);
+      } catch { /* sizing stays at the stylesheet default */ }
+    });
+    slot.append(frame);
+  }
+
+  const open = () => tab.getAttribute('aria-selected') === 'true' && !slot.hidden;
+  function refresh() { if (open()) mount(); }
+  document.addEventListener('ekodi:church-admin-tab', refresh);
+  tab.addEventListener('click', () => setTimeout(refresh, 0));
+  refresh();
+})();

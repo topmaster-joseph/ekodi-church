@@ -10,14 +10,25 @@
   if (!extras) return;
   const wantPrep = new URLSearchParams(location.search).get('tab') === 'prep';
 
-  // 예배준비실은 펼치고 접는 버튼(다시 누르면 접힘). 내용은 prep-tab.js가 처음 펼칠 때 불러온다.
-  function setPrep(open) {
-    if (!prepBtn || !prepPanel) return;
-    prepPanel.hidden = !open;
-    prepBtn.setAttribute('aria-expanded', String(open));
-    prepBtn.classList.toggle('active', open);
+  // 「예배설정」「방송설정」은 탭 버튼: 하나를 누르면 그 내용이 버튼 바로 아래 열리고 다른 하나는 닫힌다.
+  // 열린 버튼을 다시 누르면 접힌다. 예배설정 내용은 prep-tab.js, 방송설정 내용은 studio-tab.js가 처음 열 때 불러온다.
+  const tabs = [
+    [prepBtn, prepPanel],
+    [document.getElementById('tab-broadcast'), document.getElementById('panel-studio')]
+  ].filter(([b, p]) => b && p);
+  function select(btn) {
+    tabs.forEach(([b, p]) => {
+      const on = b === btn;
+      p.hidden = !on;
+      b.setAttribute('aria-selected', String(on));
+      b.setAttribute('aria-expanded', String(on));
+      b.classList.toggle('active', on);
+    });
+    document.dispatchEvent(new CustomEvent('ekodi:church-admin-tab', { detail: { tab: btn ? btn.id : null } }));
   }
-  prepBtn?.addEventListener('click', () => setPrep(prepPanel.hidden));
+  function setPrep(open) { select(open ? prepBtn : null); }
+  tabs.forEach(([b, p]) => b.addEventListener('click', () => select(p.hidden ? b : null)));
+  const wantLive = new URLSearchParams(location.search).get('tab') === 'live';
 
   function sitePanel() { return document.querySelector('[data-ekodi-mypage-panel="site"]'); }
   function adopt() {
@@ -42,7 +53,13 @@
     });
     watch.observe(document.body, { childList: true, subtree: true });
     setTimeout(() => watch.disconnect(), 20000);
-  } else if (wantPrep) { openSite(); }
+  } else if (wantPrep || wantLive) { openSite(); }
+  // 예전 주소(?tab=live): 사이트관리 탭을 열고 방송설정을 바로 펼친다.
+  if (wantLive) {
+    const live = document.getElementById('tab-broadcast');
+    const once = () => { if (sitePanel()?.contains(extras)) { openSite(); select(live); return true; } return false; };
+    if (!once()) { const w = new MutationObserver(() => { if (once()) w.disconnect(); }); w.observe(document.body, { childList: true, subtree: true }); setTimeout(() => w.disconnect(), 20000); }
+  }
   // 예전 주소(?tab=prep): 관리자임이 확인되어 버튼이 보이면 바로 펼친다.
   if (wantPrep && prepBtn) {
     const shown = new MutationObserver(() => { if (!prepBtn.hidden) { shown.disconnect(); openSite(); setPrep(true); } });
