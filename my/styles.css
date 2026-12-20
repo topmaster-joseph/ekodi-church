@@ -203,8 +203,8 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 
 /* 마이페이지 탭 줄(2026-12-19): 공동체 활동 탭을 없애고 그 안의 메뉴를 바깥으로 바로 보여 준다.
    예배·방송 | 매일묵상 | 큐티인 신청 | 함께하기 | 주요일정 | 공지사항 | 교인 게시판 | 소식지 | 헌금/출결 */
-.member-tabs-inner{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-@media(min-width:980px){.member-tabs-inner{grid-template-columns:repeat(9,minmax(0,1fr))!important}.member-tabs [role="tab"],.member-tabs .member-tab-link{padding-inline:3px}}
+.member-tabs-inner{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(min-width:980px){.member-tabs-inner{grid-template-columns:repeat(7,minmax(0,1fr))!important}.member-tabs [role="tab"],.member-tabs .member-tab-link{padding-inline:3px}}
 @media(max-width:560px){.member-tabs-inner{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .member-tabs .member-tab-link{display:flex;min-width:0;min-height:61px;flex-direction:column;gap:3px;justify-content:center;align-items:center;border:1px dashed #b9cdbd;border-radius:12px;background:#fbfdfb;color:#2f5d46;text-decoration:none;padding:9px 6px;text-align:center}
 .member-tabs .member-tab-link small{font-size:9px;letter-spacing:.08em;font-weight:700;white-space:nowrap;color:#6d826f}
