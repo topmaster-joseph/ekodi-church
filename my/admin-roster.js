@@ -1,4 +1,4 @@
-// 마이페이지 「사이트관리」 탭: 교인명부·예배위원 명부(CHURCH-MEMBER-LINK-001, 2026-12-20).
+// 마이페이지 「사이트관리」 › 예배위원(CHURCH-MEMBER-LINK-001, 2026-12-20; 18:51부터 명단은 「교인명부」 원장 기준).
 // · 교인명부: 검색·등록·수정·합치기(중복 정리)·삭제. 헌금·출결 기록이 있는 교적은 삭제 대신 합치기로 정리한다.
 // · 예배위원 명부: 다가오는 주일마다 역할별 담당자를 교인명부에서 골라 배정한다.
 // 화면은 권한 있는 교회 담당자에게만 보이며, 실제 권한은 church-pastor-api가 다시 확인한다(열람·수정은 감사기록).
@@ -134,7 +134,7 @@
 
   // ── 예배위원 명부 ──────────────────────────────────────────
   const committee = el('section', 'ar-section');
-  committee.append(el('h3', '', '예배위원 명부'), el('p', 'ar-help', '주일마다 역할별 담당자를 교인명부에서 골라 배정합니다. 고르면 바로 저장됩니다.'));
+  committee.append(el('h3', '', '예배위원'), el('p', 'ar-help', '주일마다 역할별 담당자를 「교인명부」(구글시트 원장) 명단에서 골라 배정합니다. 고르면 바로 저장됩니다.'));
   const comFlash = el('p', 'ar-flash'); comFlash.setAttribute('role', 'status');
   const comGrid = el('div', 'ar-committee');
   committee.append(comFlash, comGrid);
@@ -145,7 +145,27 @@
     const out = []; for (let i = 0; i < n; i++) { const x = new Date(d); x.setUTCDate(d.getUTCDate() + i * 7); out.push(x.toISOString().slice(0, 10)); }
     return out;
   }
+  // 2026-12-20 18:51 소유자 지시: 예배위원은 사이트관리 「교인명부」 버튼의 명단(구글시트 원장)을 기준으로 고른다.
+  const LEDGER = '/storage/api/control/storage/google/sheet-ledger/roster/ekodichurch';
+  let ledgerNames = null;
+  async function loadLedger() {
+    try {
+      const t = await token(); if (!t) return;
+      const r = await fetch(LEDGER, { cache: 'no-store', headers: { authorization: 'Bearer ' + t } });
+      if (!r.ok) return;
+      const d = await r.json();
+      const names = (d.rows || []).filter(x => !['이명', '별세'].includes(String(x.values?.['상태'] || '').trim()))
+        .map(x => String(x.values?.['이름'] || '').trim()).filter(Boolean);
+      ledgerNames = [...new Set(names)];
+    } catch { ledgerNames = null; }
+  }
+  // 같은 이름의 교적이 하나뿐이면 연결해 둔다(헌금·출결과 같은 사람으로 묶기 위해). 아니면 이름만 저장.
+  function linkedMember(name) {
+    const hits = members.filter(m => m.full_name === name);
+    return hits.length === 1 ? hits[0] : null;
+  }
   async function loadCommittee() {
+    await loadLedger();
     const days = sundays(6);
     assigned = await api('table=church_worship_committee&from=' + days[0] + '&to=' + days[days.length - 1]);
     renderCommittee(days);
@@ -157,18 +177,20 @@
     const head = el('tr'); head.append(el('th', '', '역할'));
     for (const d of days) head.append(el('th', '', d.slice(5).replace('-', '/')));
     table.append(head);
-    const pool = members.filter(m => ['active', 'newcomer'].includes(m.status));
+    const fromLedger = Array.isArray(ledgerNames);
+    const pool = fromLedger ? ledgerNames : members.filter(m => ['active', 'newcomer'].includes(m.status)).map(m => m.full_name);
+    comFlash.textContent = fromLedger ? '' : '교인명부(구글시트) 명단을 불러오지 못해 교적 명단으로 표시합니다.';
     for (const role of ROLES) {
       const tr = el('tr'); tr.append(el('th', '', role));
       for (const day of days) {
         const cur = assigned.find(a => a.service_date === day && a.role === role);
         const s = el('select', 'ar-pick'); s.setAttribute('aria-label', day + ' ' + role);
         s.append(Object.assign(el('option', '', '-'), { value: '' }));
-        for (const m of pool) s.append(Object.assign(el('option', '', m.full_name), { value: m.id, selected: cur?.member_id === m.id }));
-        if (cur && !cur.member_id) s.append(Object.assign(el('option', '', cur.person_name + ' (명부 외)'), { value: 'name:' + cur.person_name, selected: true }));
+        for (const name of pool) s.append(Object.assign(el('option', '', name), { value: name, selected: cur?.person_name === name }));
+        if (cur && cur.person_name && !pool.includes(cur.person_name)) s.append(Object.assign(el('option', '', cur.person_name + ' (명부 외)'), { value: cur.person_name, selected: true }));
         s.onchange = async () => {
-          const m = members.find(x => x.id === s.value);
-          const payload = { service_date: day, role, person_name: m ? m.full_name : (s.value.startsWith('name:') ? s.value.slice(5) : ''), member_id: m ? m.id : null, sort_order: ROLES.indexOf(role) };
+          const name = s.value; const m = name ? linkedMember(name) : null;
+          const payload = { service_date: day, role, person_name: name, member_id: m ? m.id : null, sort_order: ROLES.indexOf(role) };
           try { await api('table=church_worship_committee', 'POST', payload); comFlash.textContent = day + ' ' + role + ' 저장'; assigned = assigned.filter(a => !(a.service_date === day && a.role === role)).concat(payload.person_name ? [payload] : []); }
           catch (err) { comFlash.textContent = msg(err); }
         };
@@ -186,7 +208,8 @@
     started = true;
     try { await api('scope=staff-access'); } catch { host.hidden = true; return; }
     host.hidden = false;
-    host.replaceChildren(roster, committee);
+    // 교인명부는 사이트관리 「교인명부」 버튼(구글시트 원장) 하나로 관리한다. 여기서는 예배위원만 보인다.
+    host.replaceChildren(committee);
     try { await loadMembers(); } catch (err) { rosterFlash.textContent = msg(err); }
     try { await loadCommittee(); } catch (err) { comFlash.textContent = msg(err); }
   }

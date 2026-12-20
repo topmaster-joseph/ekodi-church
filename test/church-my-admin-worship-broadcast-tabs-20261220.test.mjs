@@ -39,10 +39,11 @@ test('2026-12-20: 방송 준비 links land in 사이트관리 > 방송설정, ne
 
 test('2026-12-20: every 사이트관리 church screen is a tab button in one row; content opens only when clicked', () => {
   const html = read('my/index.html');
-  for (const [tab, panel, label] of [['tab-presence', 'panel-presence', '현장 출결'], ['tab-membership', 'panel-membership', '교회 등록 관리'], ['tab-roster', 'panel-roster', '교인명부·예배위원']]) {
+  for (const [tab, panel, label] of [['tab-presence', 'panel-presence', '현장 출결'], ['tab-roster', 'panel-roster', '예배위원']]) {
     assert.match(html, new RegExp('id="' + tab + '" aria-controls="' + panel + '"[^>]*hidden>' + label + '<'));
     assert.match(html, new RegExp('id="' + panel + '" role="tabpanel"[^>]*hidden>'));
   }
+  assert.doesNotMatch(html, /id="tab-membership"/, '2026-12-20 18:51: 교회 등록 관리 버튼 삭제');
   assert.match(html, /id="panel-membership"[^>]*><div id="adminMembership"/);
   assert.match(html, /id="panel-roster"[^>]*><div id="adminRoster" class="admin-roster" hidden>/);
   const adopt = read('my/admin-adopt.js');

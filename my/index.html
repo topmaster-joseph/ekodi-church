@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122004">
+  <link rel="stylesheet" href="./styles.css?v=2026122005">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -62,15 +62,15 @@
         <button type="button" role="tab" id="tab-prep" aria-controls="panel-prep" aria-selected="false" aria-expanded="false" hidden>주보설정</button>
         <button type="button" role="tab" id="tab-broadcast" aria-controls="panel-studio" aria-selected="false" aria-expanded="false">방송설정</button>
         <button type="button" role="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="false" aria-expanded="false" hidden>현장 출결</button>
-        <button type="button" role="tab" id="tab-membership" aria-controls="panel-membership" aria-selected="false" aria-expanded="false" hidden>교회 등록 관리</button>
-        <button type="button" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false" aria-expanded="false" hidden>교인명부·예배위원</button>
+        <button type="button" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false" aria-expanded="false" hidden>예배위원</button>
       </nav>
       <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-broadcast" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage" hidden></section>
       <section class="worship-detail admin-quick" id="panel-presence" role="tabpanel" aria-labelledby="tab-presence" hidden>
         <a class="member-action" id="presenceAdminLink" href="/ekodichurch/presence/" hidden style="display:none"><strong>현장 출결 관리</strong><span>현장 모임·행사 출결 등록</span><b aria-hidden="true">→</b></a>
+        <div class="presence-embed" id="presenceEmbed" data-presence-src="/ekodichurch/presence/?embed=my"></div>
       </section>
-      <section class="worship-detail" id="panel-membership" role="tabpanel" aria-labelledby="tab-membership" hidden><div id="adminMembership" class="admin-membership"></div></section>
+      <section class="worship-detail" id="panel-membership" hidden><div id="adminMembership" class="admin-membership"></div></section>
       <section class="worship-detail" id="panel-roster" role="tabpanel" aria-labelledby="tab-roster" hidden><div id="adminRoster" class="admin-roster" hidden></div></section>
       </div>
       <div id="siteAdminHub" data-ekodi-site-admin-hub="ekodi-church" hidden></div>
@@ -150,8 +150,8 @@
   <script src="./worship-checkin.js?v=20261220" defer></script>
   <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./member-link.js?v=20261220" defer></script>
-  <script src="./admin-roster.js?v=2026122002" defer></script>
-  <script src="./admin-adopt.js?v=2026122004" defer></script>
+  <script src="./admin-roster.js?v=2026122005" defer></script>
+  <script src="./admin-adopt.js?v=2026122005" defer></script>
   <script src="./studio-tab.js?v=20261220" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>
