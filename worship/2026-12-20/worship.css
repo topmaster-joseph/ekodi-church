@@ -33,3 +33,5 @@ body[data-view=operator] .sermon-title-languages button{font-size:clamp(8px,1.6c
 .mode-nav .nav-print{margin-left:auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--forest);font-weight:700;white-space:nowrap;cursor:pointer}
 .mode-nav .nav-print:hover{background:var(--cream)}
 @media print{.mode-nav{display:none}}
+
+.slide-links{position:absolute;z-index:4;pointer-events:none}.slide-links[hidden]{display:none}.slide-link{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:6px}.slide-link:hover{background:#ffffff26}.slide-link:focus-visible{outline:3px solid #bf9e62;outline-offset:2px}.slide[data-blackout=true] .slide-links{display:none}

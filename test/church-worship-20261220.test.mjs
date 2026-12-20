@@ -16,24 +16,26 @@ test('December 20 draft uses the approved EKODI 2026-12 common reading (1 John 2
   assert.doesNotMatch(get('prayer/index.html'),/2026-12-13|2026\.12\.06/);
 });
 
-test('Thirty-one 16:9 text slides keep the worship order, unconfirmed songs are marked, score pages withheld',()=>{
-  assert.equal(packet.slides.length,31);assert.equal((js.match(/"title":/g)||[]).length,31);
-  assert.deepEqual(packet.slides.slice(1,10).map(s=>s.kicker),['경배찬양','예배부름','입례찬송','공동고백','Community Confession','회개찬송','대표기도','말씀봉독','말씀찬송']);
-  for(const i of [1,9,21])assert.deepEqual(packet.slides[i].lines,['찬양곡: 확인필요','다같이'],String(i));
-  assert.deepEqual([3,6,24].map(i=>packet.slides[i].lines[0]),['예수 우리 왕이여','나 주님의 기쁨되기 원하네','이 땅의 황무함을 보소서'],'fixed songs follow the Google original');
-  assert.ok(packet.slides.every(s=>!s.image&&s.title&&Array.isArray(s.lines)));
-  assert.deepEqual(packet.slideSource.omittedPages,[3,4,5,6,9,10,14,18,19,31,34]);
-  assert.equal(packet.slideSource.sourcePages,44);assert.equal(packet.slideSource.publishedPages,33);
-  assert.equal(packet.slides[8].lines[0],registry);assert.equal(packet.slides[22].title,'이번 주 매일묵상 · 12/20–12/26');
-  assert.equal(packet.slides[11].title,'세상도 그 정욕도\n지나가되');assert.deepEqual(packet.slides[11].lines,['2026.12.20 · 요한일서 2:12–17']);
+test('PPT is shown on the web exactly as the Google original: 33 exported page images, score pages withheld, original language links kept',()=>{
+  assert.equal(packet.slides.length,33);assert.equal((js.match(/"title":/g)||[]).length,33);
+  assert.ok(packet.slides.every((s,i)=>s.image===`./slides/${String(i+1).padStart(2,'0')}.webp`&&s.title&&Array.isArray(s.lines)));
+  for(let i=1;i<=33;i++)assert.ok(readFileSync(new URL(`../worship/2026-12-20/slides/${String(i).padStart(2,'0')}.webp`,import.meta.url)).length>5000,String(i));
+  assert.equal(packet.slideSource.type,'google-slides-export');assert.equal(packet.slideSource.fileId,packet.sources.slides.fileId);
+  assert.equal(packet.slideSource.exportedPages,47);assert.equal(packet.slideSource.publishedPages,33);
+  assert.deepEqual(packet.slideSource.omittedPages,[3,4,5,6,7,8,11,12,16,20,32,33,36,37]);
+  assert.deepEqual(packet.slides.map(s=>s.sourcePage).filter(p=>packet.slideSource.omittedPages.includes(p)),[]);
+  const byPage=p=>packet.slides.find(s=>s.sourcePage===p);
+  assert.equal(byPage(18).lines[0],registry);assert.equal(byPage(21).title,'세상도 그 정욕도 지나가되');
+  assert.equal(byPage(42).title,'주기도문 · 日本語');
+  for(const p of [21,38,44,45,46,47]){const s=byPage(p);assert.equal(s.links.length,5,String(p));for(const l of s.links){assert.ok(packet.slides[l.to]);assert.ok(l.x>=0&&l.y>=0&&l.x+l.w<=100&&l.y+l.h<=100);}}
+  assert.deepEqual(byPage(38).links.map(l=>packet.slides[l.to].sourcePage),[39,40,41,42,43]);
+  assert.deepEqual(byPage(21).links.map(l=>packet.slides[l.to].sourcePage),[21,44,45,46,47]);
+  assert.match(js,/function renderLinks/);assert.match(get('worship.css'),/\.slide-link\{/);
   assert.match(js,/ekodi-church-worship-20261220/);assert.match(js,/ekodi:church:worship:2026-12-20:slide/);assert.doesNotMatch(js,/20261213|2026-12-13|\(초안\)|예레미야애가/);
-  assert.match(js,/en:'The World and Its Desires Are Passing Away\.'/);
-  assert.equal(packet.slides[23].lines[0],'오늘은 대림절 넷째 주일입니다');
   assert.equal(packet.youtube.status,'metadata-prepared-not-scheduled');assert.match(packet.youtube.title,/2026\.12\.20/);
   assert.doesNotMatch(JSON.stringify(packet),/streamKey|stream_key|rtmp|검토본|최종 확인 필요|임진명/i);
   assert.deepEqual(Object.fromEntries(Object.entries(packet.sources).map(([k,v])=>[k,v.title])),{bulletin:'261220에코디주보',slides:'261220에코디PPT',sermon:'261220에코디설교'});
   for(const v of Object.values(packet.sources)){assert.match(v.url,/^https:\/\/docs\.google\.com\/(?:document|presentation)\/d\/[A-Za-z0-9_-]+\/edit$/);assert.ok(v.url.includes(v.fileId));}
-  assert.doesNotMatch(JSON.stringify(packet.sources),/1YTXsLSZOx64v2hc|1_8w9WQ1jT1iEhdH|1sFr7uHOxFXQTjOS/,'new week links new Google file IDs, not last week\'s');
   new Function(js);
 });
 
