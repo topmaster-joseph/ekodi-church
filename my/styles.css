@@ -249,3 +249,16 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .ar-form-actions{display:flex;gap:8px}
 .ar-flash{margin:6px 0 0;font-size:13px;color:#2f5d46;min-height:1em}.ar-help{color:#6b786e;font-size:12.5px;margin:4px 0 0}.ar-empty{color:#6b786e}
 .ar-pick{min-width:96px}
+
+/* 주보 QR 출석 (2026-12-20): 헌금/출결 탭 맨 위에 오늘 주일예배 출석 결과 */
+.worship-checkin{margin:4px 0 16px;padding:16px 18px;border:1px solid #cfe0d3;border-radius:14px;background:#f3f8f2}
+.worship-checkin[data-tone=ok]{border-color:#9cc8a8;background:#eaf5ec}
+.worship-checkin[data-tone=bad]{border-color:#e3b9a8;background:#fbf0ea}
+.worship-checkin[data-tone=wait]{border-color:#e2d29a;background:#fbf7e6}
+.worship-checkin-kicker{margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#2f5d46}
+.worship-checkin h3{margin:0 0 6px;font-size:18px;color:#1d3a2c}
+.worship-checkin-text{margin:0;font-size:14px;line-height:1.6;color:#3d4d44}
+.worship-checkin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.worship-checkin-actions:empty{display:none}
+.worship-checkin-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #2f5d46;border-radius:999px;background:#fff;color:#2f5d46;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.worship-checkin-btn.primary{background:#1f4a37;color:#fff}
