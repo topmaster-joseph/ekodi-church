@@ -7,7 +7,7 @@ test('사이트관리 holds 예배설정 and 방송설정 as tab buttons, each o
   const html = read('my/index.html');
   const extras = html.slice(html.indexOf('id="churchAdminExtras"'), html.indexOf('id="panel-studio"') + 400);
   assert.match(extras, /role="tablist" aria-label="교회 관리 메뉴"/);
-  assert.match(extras, /id="tab-prep"[^>]*>예배설정</);
+  assert.match(extras, /id="tab-prep"[^>]*>주보설정</);
   assert.match(extras, /id="tab-broadcast" aria-controls="panel-studio"[^>]*>방송설정</);
   assert.match(extras, /id="panel-studio" role="tabpanel"[^>]*data-studio-src="\/live\/church\/\?mode=studio&amp;activity=sunday&amp;embed=church-mypage"/);
   assert.doesNotMatch(extras, /<a href="\/live\/church\/\?mode=studio&amp;activity=sunday">방송 준비실<\/a>/, 'no separate page link any more');
