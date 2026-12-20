@@ -342,3 +342,4 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
  .church-admin-cats::-webkit-scrollbar,body .ekodi-admin-hub__groups::-webkit-scrollbar{display:none}
  body .ekodi-admin-hub__group{flex:0 0 auto!important}
 }
+.member-intro .eyebrow{display:none!important}
