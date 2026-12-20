@@ -69,7 +69,7 @@
     if (ok) {
       tab.hidden = false;
       if (wanted) { void load(); }
-      else if (tab.getAttribute('aria-selected') === 'true') void load();
+      else if (tab.getAttribute('aria-expanded') === 'true') void load();
     } else if (wanted) {
       panel.hidden = true;
       // 관리자가 아니면 예배준비실은 열리지 않는다.

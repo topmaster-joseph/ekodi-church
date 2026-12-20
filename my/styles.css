@@ -262,3 +262,8 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .worship-checkin-actions:empty{display:none}
 .worship-checkin-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #2f5d46;border-radius:999px;background:#fff;color:#2f5d46;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
 .worship-checkin-btn.primary{background:#1f4a37;color:#fff}
+
+/* 사이트관리 탭 안의 교회 관리 묶음(2026-12-20) */
+.church-admin-extras{display:grid;gap:14px;margin-bottom:16px}
+.church-admin-quick{display:flex;flex-wrap:wrap;gap:8px}
+.church-admin-quick button.active{background:#173b2d;color:#fff;border-color:#173b2d}

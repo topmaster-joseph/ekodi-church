@@ -181,7 +181,8 @@
 
   let started = false;
   async function start() {
-    if (started || panel.hidden) return;
+    // 「사이트관리」 탭으로 옮겨진 뒤(admin-adopt.js)에는 그 탭이 열릴 때 시작한다.
+    if (started || (panel.hidden && !host.closest('[data-ekodi-mypage-panel="site"]'))) return;
     started = true;
     try { await api('scope=staff-access'); } catch { host.hidden = true; return; }
     host.hidden = false;
@@ -191,4 +192,5 @@
   }
   new MutationObserver(() => void start()).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   void start();
+  window.EkodiChurchAdminStart = () => void start();
 })();
