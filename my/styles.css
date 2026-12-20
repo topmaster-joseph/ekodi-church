@@ -343,3 +343,7 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
  body .ekodi-admin-hub__group{flex:0 0 auto!important}
 }
 .member-intro .eyebrow{display:none!important}
+
+/* 주보설정: 주보 앞·뒤 편집 화면만 (2026-12-20 23:03) */
+#panel-prep .prep-sheet-only > :not(#panelSheet){display:none!important}
+#panel-prep .prep-sheet-only #panelSheet{margin-top:0!important}
