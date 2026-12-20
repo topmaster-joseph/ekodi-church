@@ -7,7 +7,21 @@
   const tab = document.getElementById('tab-broadcast');
   const slot = document.getElementById('panel-studio');
   if (!tab || !slot) return;
-  const NEW_WINDOW = '/live/church/?mode=studio&activity=sunday';
+  // 다른 화면의 「방송 준비」 링크는 단독 방송 화면이 아니라 이 탭(?tab=live)으로 온다(2026-12-20 소유자 지시).
+  // 그 링크가 실어 온 방송 종류(activity)·제목(title)·날짜(date)만 검사해 방송 준비실에 넘긴다.
+  const page = new URLSearchParams(location.search);
+  const ACTIVITIES = ['sunday', 'prayer', 'fellowship', 'event', 'mission'];
+  const activity = ACTIVITIES.includes(page.get('activity')) ? page.get('activity') : 'sunday';
+  const title = String(page.get('title') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 150);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(page.get('date') || '') ? page.get('date') : '';
+  function studioUrl(embed) {
+    const q = new URLSearchParams({ mode: 'studio', activity });
+    if (date) q.set('date', date);
+    if (title) q.set('title', title);
+    if (embed) q.set('embed', 'church-mypage');
+    return '/live/church/?' + q.toString();
+  }
+  const NEW_WINDOW = studioUrl(false);
   let frame = null;
 
   function fallback() {
@@ -37,7 +51,7 @@
     frame = document.createElement('iframe');
     frame.className = 'studio-frame';
     frame.title = 'EKODI Live 방송 준비실';
-    frame.src = slot.dataset.studioSrc;
+    frame.src = (activity !== 'sunday' || title || date) ? studioUrl(true) : slot.dataset.studioSrc;
     frame.allow = 'camera; microphone; display-capture; fullscreen; autoplay; clipboard-write';
     frame.setAttribute('allowfullscreen', '');
     frame.addEventListener('load', () => {

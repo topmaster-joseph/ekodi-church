@@ -6,8 +6,8 @@ const load=name=>readFile(new URL('../'+name,import.meta.url),'utf8');
 test('homepage removes standalone Jitsi video meeting and delegates live broadcasts to EKODI Live',async()=>{
  const html=await load('index.html');
  assert.doesNotMatch(html,/meet\.jit\.si|EKODIChurchLive|실시간 화상 교제실|실시간 화상 참여|<h3>실시간 화상<\/h3>/);
- assert.match(html,/href="\/live\/church\/\?mode=studio&amp;activity=sunday"/);
- assert.match(html,/href="\/live\/church\/\?mode=studio&amp;activity=event"/);
+ assert.match(html,/href="\/ekodichurch\/my\/\?tab=live&amp;activity=sunday"/);
+ assert.match(html,/href="\/ekodichurch\/my\/\?tab=live&amp;activity=event"/);
  assert.match(html,/href="\/live\/church\/"/);
  assert.match(html,/data-weekly-live-host/);
  assert.match(html,/EKODI Live 동시방송/);
@@ -20,7 +20,7 @@ test('homepage removes standalone Jitsi video meeting and delegates live broadca
 test('selected Sunday date and sermon name are carried to central studio; no auto go-live',async()=>{
  const script=await load('church-weekly-worship.js');
  new Function(script);
- assert.match(script,/new URL\('\/live\/church\/',location\.origin\)/);
+ assert.match(script,/new URL\('\/ekodichurch\/my\/',location\.origin\)/);assert.match(script,/url\.searchParams\.set\('tab','live'\)/);
  assert.match(script,/url\.searchParams\.set\('activity','sunday'\)/);
  assert.match(script,/url\.searchParams\.set\('date',date\)/);
  assert.match(script,/if\(liveHost\)liveHost\.href=studioUrl\(entry\.date\)/);

@@ -16,7 +16,7 @@ test('Church Online right card contains accessible inline viewer, fullscreen and
   assert.match(online,/id="churchWatchFullscreen"[^>]*disabled/);
   assert.match(online,/실시간 방송 준비/);
   assert.doesNotMatch(online,/활동 방송 준비/);
-  assert.match(online,/href="\/live\/church\/\?mode=studio&amp;activity=event"/);
+  assert.match(online,/href="\/ekodichurch\/my\/\?tab=live&amp;activity=event"/);
   assert.match(html,/src="church-inline-live.js" defer/);
   assert.match(css,/\.church-inline-live-stage:fullscreen/);
   assert.match(script,/frame\.removeAttribute\('src'\)/);
@@ -75,7 +75,7 @@ test('Church homepage points to the single canonical EKODI Live system',async()=
   const html=await read('index.html');
   const js=await read('church-inline-live.js');
   assert.match(js,/new URL\('\/live\/church\/', location.origin\)/);
-  assert.match(html,/href="\/live\/church\/\?mode=studio&amp;activity=event"/);
+  assert.match(html,/href="\/ekodichurch\/my\/\?tab=live&amp;activity=event"/);
   assert.doesNotMatch(html,/src="church-daily-verse.js"/,'homepage header must not re-inject the daily Scripture line');
   assert.doesNotMatch(html,/href="\/ekodichurch\/live\/\?mode=studio/);
   new Function(js);
