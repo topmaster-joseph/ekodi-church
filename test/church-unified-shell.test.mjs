@@ -53,27 +53,21 @@ test('shared header, main content and footer honor 1120px measure and responsive
  assert.match(css,/@media\(max-width:1023px\)/);
  assert.match(css,/@media\(max-width:560px\)/);
 });
-test('my page exposes three member tabs (헌금/출결 merged 2026-12-20) plus direct community links (plus manager-only 교회 관리), with 실시간 연결 and a manager-only 예배준비실 inside 예배·방송, and nested safe attendance categories',async()=>{
+test('my page shows member menus only (2026-12-20): devotion·QTIN·board·newsletter·records, header duplicates removed, admin screens inside 사이트관리',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['worship','devotion','newsletter','records','admin'],'소식지는 마이페이지 안 탭(2026-12-19: 신청 전 받기 신청, 신청 후 받은 목록)');
+ assert.deepEqual(tabs,['devotion','newsletter','records','admin'],'예배·방송 탭은 머리글과 겹쳐 삭제');
+ assert.match(html,/id="tab-devotion"[^>]*aria-selected="true" tabindex="0"/);
  assert.match(html,/data-ekodi-newsletter-panel="church"/);
  const direct=[...html.matchAll(/class="member-tab-link" href="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(direct,['/qtin/church','/ekodichurch/#together','/ekodichurch/schedule/','/ekodichurch/notices/','/ekodichurch/community/']);
+ assert.deepEqual(direct,['/qtin/church','/ekodichurch/community/'],'공지사항·주요일정·함께하기는 머리글 메뉴와 겹쳐 삭제');
+ assert.doesNotMatch(html,/id="panel-worship"/);
  assert.match(html,/id="tab-admin"[^>]*hidden>/,'교회 관리 tab is hidden until a manager is confirmed');
- const worshipTabs=[...html.matchAll(/data-worship-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(worshipTabs,[],'예배·방송 is the member view only; 예배준비실 moved into 사이트관리 (2026-12-20)');
  assert.match(html,/id="tab-prep"[^>]*hidden>/,'예배준비실 tab is hidden until a manager is confirmed');
- const worship=html.slice(html.indexOf('id="panel-worship"'),html.indexOf('id="panel-devotion"'));
- assert.match(worship,/class="member-subtabs member-quicktabs"/);
- for(const href of ['/ekodichurch/#weekly-worship','/ekodichurch/#worship','/live/church/','https://www.youtube.com/@ekodichurch'])assert.ok(worship.includes('href="'+href+'"'),href);
- assert.ok(!worship.includes('mode=studio'),'방송 준비실 is an admin menu (사이트관리)');
  const admin=html.slice(html.indexOf('id="churchAdminExtras"'));
  assert.ok(admin.includes('data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage"'),'방송설정 opens the existing 방송 준비실 inside 사이트관리 (2026-12-20)');
  assert.match(await read('my/admin-adopt.js'),/\[data-ekodi-mypage-panel="site"\]/);
- assert.doesNotMatch(worship,/member-action-grid|worship-panel-service|worship-panel-live/);
- assert.doesNotMatch(worship,/id="panel-prep"/);
- assert.match(script,/worshipKinds\.has\(name\)/,'old ?tab=live / ?tab=prep addresses open the matching sub-tab');
+ assert.match(script,/if \(!kinds\.has\(name\)\) name = tabs\[0\]/,'unknown or removed tabs fall back to the first member tab');
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
  for(const id of ['service','onsite'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);

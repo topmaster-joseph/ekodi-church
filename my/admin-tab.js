@@ -20,7 +20,7 @@
     tab.hidden = !on;
     if (!on) {
       panel.hidden = true;
-      if (tab.getAttribute('aria-selected') === 'true') document.getElementById('tab-worship')?.click();
+      if (tab.getAttribute('aria-selected') === 'true') document.querySelector('#memberTabs [data-member-tab]:not([hidden])')?.click();
       return;
     }
     moveMinisterTools();
