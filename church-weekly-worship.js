@@ -51,8 +51,9 @@ function metadataText(data){
   return [data.date+' (Sunday) · '+(data.time||'11:00'),localize(data.scripture||'본문 확인 중','Scripture details in bulletin'),localize(data.preacher||'담당 확인 중','Speaker details in bulletin')].join(' · ');
 }
 function studioUrl(date,sermon=''){
-  const url=new URL('/live/church/',location.origin);
-  url.searchParams.set('mode','studio');
+  // 방송 준비는 단독 화면이 아니라 마이페이지 「사이트관리 › 방송설정」에서 연다(2026-12-20 소유자 지시).
+  const url=new URL('/ekodichurch/my/',location.origin);
+  url.searchParams.set('tab','live');
   url.searchParams.set('activity','sunday');
   url.searchParams.set('date',date);
   if(sermon)url.searchParams.set('title',(date+' 주일모임 · '+sermon).slice(0,150));

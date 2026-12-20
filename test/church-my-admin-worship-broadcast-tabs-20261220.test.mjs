@@ -22,6 +22,17 @@ test('tab buttons are exclusive and the studio frame mounts only when 방송설�
   const studio = read('my/studio-tab.js');
   assert.match(studio, /getElementById\('tab-broadcast'\)/);
   assert.match(studio, /addEventListener\('ekodi:church-admin-tab', refresh\)/);
-  assert.match(studio, /frame\.src = slot\.dataset\.studioSrc/);
+  assert.match(studio, /frame\.src = \(activity !== .sunday. \|\| title \|\| date\) \? studioUrl\(true\) : slot\.dataset\.studioSrc/);
   assert.match(studio, /방송 준비실 새 창으로 열기/, 'falls back to a new-window link if the frame is refused');
+});
+
+test('2026-12-20: 방송 준비 links land in 사이트관리 > 방송설정, never the standalone studio', () => {
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /href="\/live\/church\/\?mode=studio/, 'homepage has no standalone studio link');
+  assert.equal((home.match(/href="\/ekodichurch\/my\/\?tab=live&amp;activity=(?:sunday|event)/g) || []).length, 4);
+  assert.match(readFileSync(new URL('../church-weekly-worship.js', import.meta.url), 'utf8'), /new URL\('\/ekodichurch\/my\/',location\.origin\);\n  url\.searchParams\.set\('tab','live'\)/);
+  const js = readFileSync(new URL('../my/studio-tab.js', import.meta.url), 'utf8');
+  assert.match(js, /ACTIVITIES = \['sunday', 'prayer', 'fellowship', 'event', 'mission'\]/);
+  assert.match(js, /slice\(0, 150\)/);
+  assert.match(js, /q\.set\('embed', 'church-mypage'\)/);
 });

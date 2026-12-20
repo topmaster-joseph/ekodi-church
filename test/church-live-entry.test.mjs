@@ -8,7 +8,7 @@ const read=name=>readFile(new URL(name,root),'utf8');
 test('church homepage exposes canonical broadcast and participation actions',async()=>{
   const html=await read('index.html');
   assert.match(html,/data-ekodi-church-live-entry/);
-  assert.match(html,/\/live\/church\/\?mode=studio&amp;activity=sunday/);
+  assert.match(html,/\/ekodichurch\/my\/\?tab=live&amp;activity=sunday/);
   assert.match(html,/href="\/live\/church\/"/);
   assert.match(html,/주일예배 방송 준비/);
   assert.match(html,/EKODI Live 시청/);
@@ -47,7 +47,7 @@ test('church header presents online as one hub while preserving EKODI Live and Y
   assert.match(html,/href="\/ekodichurch\/#worship">예배·방송<\/a>/);
   assert.match(await read('church-section-nav.js'),/\['온라인 방송','#online'\]/);
   assert.match(html,/ONLINE · EKODI CHURCH/);
-  assert.match(html,/\/live\/church\/\?mode=studio&amp;activity=sunday/);
+  assert.match(html,/\/ekodichurch\/my\/\?tab=live&amp;activity=sunday/);
   assert.match(html,/https:\/\/www\.youtube\.com\/@ekodichurch/);
   assert.match(html,/에코디교회 채널 ↗/);
   assert.match(css,/\.site-header \.nav-online/);

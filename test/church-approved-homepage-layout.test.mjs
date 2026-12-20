@@ -28,7 +28,7 @@ test('Online view uses exactly YouTube worship and shared EKODI Live, not a redu
  assert.match(online,/id="churchInlineLiveFrame"/);
  assert.match(online,/id="churchWatchFullscreen"/);
  assert.match(online,/href="\/live\/church\/\?mode=viewer"/);
- assert.match(online,/href="\/live\/church\/\?mode=studio&amp;activity=event"/);
+ assert.match(online,/href="\/ekodichurch\/my\/\?tab=live&amp;activity=event"/);
  assert.doesNotMatch(online,/devotion-card|meet\.jit\.si|EKODIChurchLive/);
  assert.doesNotMatch(html, /id="daily-devotion"/);
  assert.doesNotMatch(html, /id="life-reflection-form"/);
