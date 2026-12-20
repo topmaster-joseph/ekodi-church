@@ -15,8 +15,9 @@
   // (/shell/site-admin-hub.js)에 함께 넣어, 버튼 줄이 두 개로 갈리거나 내용이 한꺼번에 펼쳐지지 않게 한다.
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
+  // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
   const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-presence', 'panel-presence'),
-    pair('tab-membership', 'panel-membership'), pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
+    pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   function select(btn) {
     tabs.forEach(([b, p]) => {
@@ -32,6 +33,24 @@
     }
     document.dispatchEvent(new CustomEvent('ekodi:church-admin-tab', { detail: { tab: btn ? btn.id : null } }));
   }
+  // 현장 출결: 누르면 「현장 출결 관리」 화면(/ekodichurch/presence/)이 버튼 바로 아래에 열린다(2026-12-20 18:51).
+  const presenceSlot = document.getElementById('presenceEmbed');
+  let presenceFrame = null;
+  function mountPresence() {
+    if (!presenceSlot || presenceFrame) return;
+    presenceFrame = document.createElement('iframe');
+    presenceFrame.className = 'presence-frame';
+    presenceFrame.title = '현장 출결 관리';
+    presenceFrame.src = presenceSlot.dataset.presenceSrc;
+    const fit = () => { try { const d = presenceFrame.contentDocument; const h = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight); if (h > 0) presenceFrame.style.height = h + 'px'; } catch { /* 기본 높이 유지 */ } };
+    presenceFrame.addEventListener('load', () => {
+      let ok = false; try { ok = presenceFrame.contentWindow.location.pathname.startsWith('/ekodichurch/presence'); } catch { ok = false; }
+      if (!ok) { presenceSlot.innerHTML = '<p class="presence-fallback"><a href="/ekodichurch/presence/" target="_blank" rel="noopener">현장 출결 관리 새 창으로 열기 →</a></p>'; presenceFrame = null; return; }
+      fit(); try { const ro = new ResizeObserver(fit); ro.observe(presenceFrame.contentDocument.body); } catch { /* 기본 높이 유지 */ }
+    });
+    presenceSlot.replaceChildren(presenceFrame);
+  }
+  document.addEventListener('ekodi:church-admin-tab', e => { if (e.detail?.tab === 'tab-presence') mountPresence(); });
   function setPrep(open) { select(open ? prepBtn : null); }
   tabs.forEach(([b, p]) => b.addEventListener('click', () => select(p.hidden ? b : null)));
   // 권한이 확인된 화면만 버튼이 보인다(권한은 각 화면·API가 서버에서 다시 확인한다).
@@ -41,7 +60,6 @@
   function syncButtons() {
     const show = (id, on) => { const b = document.getElementById(id); if (b && b.hidden === on) { b.hidden = !on; if (!on && b.getAttribute('aria-selected') === 'true') select(null); } };
     show('tab-presence', Boolean(presenceLink && !presenceLink.hidden));
-    show('tab-membership', Boolean(membership && membership.childElementCount));
     show('tab-roster', Boolean(roster && !roster.hidden));
   }
   const watchButtons = new MutationObserver(syncButtons);
@@ -56,6 +74,8 @@
     hubBar = bar; hubFrame = host.querySelector('.ekodi-admin-hub__frame');
     // 2026-12-20 18:45 소유자 지시: 버튼 디자인 동일하게 — 교회 버튼도 공통 버튼과 같은 클래스를 쓴다.
     tabs.forEach(([b]) => b.classList.add('ekodi-admin-hub__group'));
+    // 「교회 현황」 공통 버튼은 교회 사이트관리에서 뺀다(2026-12-20 18:51 소유자 지시).
+    for (const b of bar.querySelectorAll('[data-hub-item]')) if (b.textContent.trim() === '교회 현황') b.hidden = true;
     if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
     const after = bar.nextSibling;
     for (const [, p] of tabs) if (p.parentElement !== host) host.insertBefore(p, after);

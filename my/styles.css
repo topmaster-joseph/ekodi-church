@@ -306,3 +306,7 @@ body .ekodi-admin-hub__group:focus-visible,
 @media(max-width:620px){body .ekodi-admin-hub__group{flex:1 1 calc(33% - 8px);min-height:42px;padding:6px 8px}}
 #panel-prep .review-sources{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 #panel-prep .review-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* 현장 출결 관리 화면을 사이트관리 버튼 바로 아래에 (2026-12-20 18:51) */
+#panel-presence .presence-frame{display:block;width:100%;min-height:560px;border:1px solid #dae2d7;border-radius:14px;background:#fbfaf6}
+#panel-presence .presence-fallback{padding:16px;font-size:14px}
