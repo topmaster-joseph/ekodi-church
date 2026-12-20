@@ -53,8 +53,13 @@
     },
     {
       "date": "2026-12-20",
-      "status": "prepared",
+      "status": "archived",
       "page": "/ekodichurch/worship/2026-12-20/"
+    },
+    {
+      "date": "2026-12-27",
+      "status": "prepared",
+      "page": "/ekodichurch/worship/2026-12-27/"
     }
   ]
 }
