@@ -6,7 +6,7 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('사이트관리 holds 예배설정 and 방송설정 as tab buttons, each opening right below', () => {
   const html = read('my/index.html');
   const extras = html.slice(html.indexOf('id="churchAdminExtras"'), html.indexOf('id="panel-studio"') + 400);
-  assert.match(extras, /role="tablist" aria-label="예배 관리 메뉴"/);
+  assert.match(extras, /role="tablist" aria-label="교회 관리 메뉴"/);
   assert.match(extras, /id="tab-prep"[^>]*>예배설정</);
   assert.match(extras, /id="tab-broadcast" aria-controls="panel-studio"[^>]*>방송설정</);
   assert.match(extras, /id="panel-studio" role="tabpanel"[^>]*data-studio-src="\/live\/church\/\?mode=studio&amp;activity=sunday&amp;embed=church-mypage"/);
@@ -35,4 +35,18 @@ test('2026-12-20: 방송 준비 links land in 사이트관리 > 방송설정, ne
   assert.match(js, /ACTIVITIES = \['sunday', 'prayer', 'fellowship', 'event', 'mission'\]/);
   assert.match(js, /slice\(0, 150\)/);
   assert.match(js, /q\.set\('embed', 'church-mypage'\)/);
+});
+
+test('2026-12-20: every 사이트관리 church screen is a tab button in one row; content opens only when clicked', () => {
+  const html = read('my/index.html');
+  for (const [tab, panel, label] of [['tab-presence', 'panel-presence', '현장 출결'], ['tab-membership', 'panel-membership', '교회 등록 관리'], ['tab-roster', 'panel-roster', '교인명부·예배위원']]) {
+    assert.match(html, new RegExp('id="' + tab + '" aria-controls="' + panel + '"[^>]*hidden>' + label + '<'));
+    assert.match(html, new RegExp('id="' + panel + '" role="tabpanel"[^>]*hidden>'));
+  }
+  assert.match(html, /id="panel-membership"[^>]*><div id="adminMembership"/);
+  assert.match(html, /id="panel-roster"[^>]*><div id="adminRoster" class="admin-roster" hidden>/);
+  const adopt = read('my/admin-adopt.js');
+  assert.match(adopt, /querySelector\('\.ekodi-admin-hub__groups'\)/, 'church buttons join the shared 사이트관리 button row');
+  assert.match(adopt, /bar\.prepend\(/);
+  assert.match(adopt, /hubFrame\.hidden = Boolean\(btn\)/, 'only one screen is open at a time');
 });

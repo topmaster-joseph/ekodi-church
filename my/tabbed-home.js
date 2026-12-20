@@ -46,7 +46,8 @@
     // 예전 주소(?tab=live, ?tab=prep)는 예배·방송 탭의 해당 세부 탭으로 연다.
     let sub = '';
     if (worshipKinds.has(name) && name !== 'service') { sub = name; name = 'worship'; }
-    if (!kinds.has(name)) name = 'worship';
+    // 2026-12-20 소유자 지시: 마이페이지에는 교인용 메뉴만. 머리글과 겹치던 「예배·방송」 탭은 없앴으므로 첫 탭은 매일묵상.
+    if (!kinds.has(name)) name = tabs[0]?.dataset.memberTab || 'devotion';
     selectGroup(tabs, name, 'memberTab', 'panel-');
     if (name === 'worship') sub = selectWorship(sub || currentWorship());
     if (updateUrl) {

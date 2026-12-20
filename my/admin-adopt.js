@@ -10,12 +10,14 @@
   if (!extras) return;
   const wantPrep = new URLSearchParams(location.search).get('tab') === 'prep';
 
-  // 「예배설정」「방송설정」은 탭 버튼: 하나를 누르면 그 내용이 버튼 바로 아래 열리고 다른 하나는 닫힌다.
-  // 열린 버튼을 다시 누르면 접힌다. 예배설정 내용은 prep-tab.js, 방송설정 내용은 studio-tab.js가 처음 열 때 불러온다.
-  const tabs = [
-    [prepBtn, prepPanel],
-    [document.getElementById('tab-broadcast'), document.getElementById('panel-studio')]
-  ].filter(([b, p]) => b && p);
+  // 2026-12-20 소유자 지시: 사이트관리의 관리자 메뉴는 모두 한 줄의 탭 버튼. 누르면 그 내용이 버튼 줄 바로 아래 열린다.
+  // 교회 전용 화면(예배설정·방송설정·현장 출결·교회 등록 관리·교인명부·예배위원)도 공통 사이트관리 버튼 줄
+  // (/shell/site-admin-hub.js)에 함께 넣어, 버튼 줄이 두 개로 갈리거나 내용이 한꺼번에 펼쳐지지 않게 한다.
+  const nav = extras.querySelector('.church-admin-quick');
+  const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
+  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-presence', 'panel-presence'),
+    pair('tab-membership', 'panel-membership'), pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
+  let hubBar = null, hubFrame = null;
   function select(btn) {
     tabs.forEach(([b, p]) => {
       const on = b === btn;
@@ -24,10 +26,48 @@
       b.setAttribute('aria-expanded', String(on));
       b.classList.toggle('active', on);
     });
+    if (hubFrame) {
+      hubFrame.hidden = Boolean(btn);
+      if (btn && hubBar) for (const b of hubBar.querySelectorAll('[data-hub-item]')) b.setAttribute('aria-selected', 'false');
+    }
     document.dispatchEvent(new CustomEvent('ekodi:church-admin-tab', { detail: { tab: btn ? btn.id : null } }));
   }
   function setPrep(open) { select(open ? prepBtn : null); }
   tabs.forEach(([b, p]) => b.addEventListener('click', () => select(p.hidden ? b : null)));
+  // 권한이 확인된 화면만 버튼이 보인다(권한은 각 화면·API가 서버에서 다시 확인한다).
+  const presenceLink = document.getElementById('presenceAdminLink');
+  const membership = document.getElementById('adminMembership');
+  const roster = document.getElementById('adminRoster');
+  function syncButtons() {
+    const show = (id, on) => { const b = document.getElementById(id); if (b && b.hidden === on) { b.hidden = !on; if (!on && b.getAttribute('aria-selected') === 'true') select(null); } };
+    show('tab-presence', Boolean(presenceLink && !presenceLink.hidden));
+    show('tab-membership', Boolean(membership && membership.childElementCount));
+    show('tab-roster', Boolean(roster && !roster.hidden));
+  }
+  const watchButtons = new MutationObserver(syncButtons);
+  [presenceLink, roster].forEach(n => n && watchButtons.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
+  if (membership) watchButtons.observe(membership, { childList: true });
+  syncButtons();
+  // 공통 사이트관리 버튼 줄이 그려지면 교회 버튼을 그 줄 맨 앞에, 교회 화면을 그 줄 바로 아래에 둔다.
+  function merge() {
+    const host = document.querySelector('[data-ekodi-site-admin-hub]');
+    const bar = host && host.querySelector('.ekodi-admin-hub__groups');
+    if (!bar || bar.hidden || !nav) return false;
+    hubBar = bar; hubFrame = host.querySelector('.ekodi-admin-hub__frame');
+    if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
+    const after = bar.nextSibling;
+    for (const [, p] of tabs) if (p.parentElement !== host) host.insertBefore(p, after);
+    nav.hidden = true;
+    if (!bar.dataset.churchMerged) {
+      bar.dataset.churchMerged = '1';
+      // 공통 메뉴 버튼을 누르면 교회 화면을 닫고 공통 화면을 다시 보인다.
+      bar.addEventListener('click', e => { if (e.target.closest('[data-hub-item]')) { select(null); if (hubFrame) hubFrame.hidden = false; } }, true);
+    }
+    if (tabs.some(([b]) => b.getAttribute('aria-selected') === 'true') && hubFrame) hubFrame.hidden = true;
+    return true;
+  }
+  window.addEventListener('ekodi:site-admin-hub', () => setTimeout(merge, 0));
+  if (!merge()) { const mo = new MutationObserver(() => { if (merge()) mo.disconnect(); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => mo.disconnect(), 30000); }
   const wantLive = new URLSearchParams(location.search).get('tab') === 'live';
 
   function sitePanel() { return document.querySelector('[data-ekodi-mypage-panel="site"]'); }
