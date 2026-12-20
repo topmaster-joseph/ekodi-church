@@ -11,7 +11,7 @@
   const wantPrep = new URLSearchParams(location.search).get('tab') === 'prep';
 
   // 2026-12-20 소유자 지시: 사이트관리의 관리자 메뉴는 모두 한 줄의 탭 버튼. 누르면 그 내용이 버튼 줄 바로 아래 열린다.
-  // 교회 전용 화면(예배설정·방송설정·현장 출결·교회 등록 관리·교인명부·예배위원)도 공통 사이트관리 버튼 줄
+  // 교회 전용 화면(주보설정·방송설정·현장 출결·교회 등록 관리·교인명부·예배위원)도 공통 사이트관리 버튼 줄
   // (/shell/site-admin-hub.js)에 함께 넣어, 버튼 줄이 두 개로 갈리거나 내용이 한꺼번에 펼쳐지지 않게 한다.
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
@@ -54,6 +54,8 @@
     const bar = host && host.querySelector('.ekodi-admin-hub__groups');
     if (!bar || bar.hidden || !nav) return false;
     hubBar = bar; hubFrame = host.querySelector('.ekodi-admin-hub__frame');
+    // 2026-12-20 18:45 소유자 지시: 버튼 디자인 동일하게 — 교회 버튼도 공통 버튼과 같은 클래스를 쓴다.
+    tabs.forEach(([b]) => b.classList.add('ekodi-admin-hub__group'));
     if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
     const after = bar.nextSibling;
     for (const [, p] of tabs) if (p.parentElement !== host) host.insertBefore(p, after);

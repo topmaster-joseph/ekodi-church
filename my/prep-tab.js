@@ -1,4 +1,4 @@
-// 예배준비실 inside 마이페이지 › 예배·방송: a sub-tab shown only to church worship managers.
+// 주보설정(예배준비실) inside 마이페이지 › 사이트관리: shown only to church worship managers.
 // The 예배준비실 markup, styles and app stay in /ekodichurch/mypage/ as the single
 // source; this tab loads them into the member page on first open.
 (() => {
@@ -55,12 +55,33 @@
     wrap.querySelectorAll('script').forEach(s => s.remove());
     document.head.append(link);
     panel.replaceChildren(wrap);
-    const app = document.createElement('script');
-    app.src = '/ekodichurch/mypage/app.js?v=20261220-prevweek';
-    document.body.append(app);
-    const sheet = document.createElement('script');
-    sheet.src = '/ekodichurch/mypage/bulletin-sheet.js?v=20261206';
-    document.body.append(sheet);
+    const script = src => new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.addEventListener('load', resolve); s.addEventListener('error', resolve);
+      document.body.append(s);
+    });
+    await Promise.all([
+      script('/ekodichurch/mypage/app.js?v=20261220-prevweek'),
+      script('/ekodichurch/mypage/bulletin-sheet.js?v=20261206')
+    ]);
+    bulletinFirst(wrap);
+  }
+
+  // 주보설정 (2026-12-20 18:44 소유자 지시): 열면 「주보 앞·뒤 편집」이 맨 위에 바로 펼쳐지고,
+  // 그 아래 목록(주일모임 · 설교/주보/PPT 원본 · 원본 변경 · 공개 상태 · 검토 완료·공개)이 바로 보인다.
+  // 단독 예배준비실(/ekodichurch/mypage/)은 그대로 두고, 마이페이지에 넣은 사본만 순서를 바꾼다.
+  async function bulletinFirst(wrap) {
+    const sheet = wrap.querySelector('#panelSheet');
+    const review = wrap.querySelector('#reviewCard');
+    if (!sheet || !review) return;
+    // 두 스크립트가 주보 탭 버튼에 연결될 때까지 잠깐 기다린 뒤, 탭 묶음에서 빼서 늘 펼쳐 둔다.
+    for (let i = 0; i < 50 && !(window.EkodiBulletinSheet && window.EkodiBulletinSheet.open); i++) await new Promise(r => setTimeout(r, 100));
+    review.before(sheet);
+    wrap.querySelector('.panel-tabs [data-panel="panelSheet"]')?.remove();
+    sheet.hidden = false;
+    sheet.classList.add('prep-sheet-first');
+    try { await window.EkodiBulletinSheet?.open?.(); } catch { /* 시트가 안내 문구를 보여 준다 */ }
   }
 
   tab.addEventListener('click', () => { void load(); });

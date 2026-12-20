@@ -273,3 +273,36 @@ footer.site-footer.church-footer.church-member-shared-footer .church-footer-inne
 .studio-frame{display:block;width:100%;height:max(640px,calc(100dvh - 150px));border:1px solid #dae2d7;border-radius:14px;background:#fbfaf6}
 @media(max-width:620px){.studio-frame{height:max(560px,calc(100dvh - 120px));border-radius:10px}}
 .church-admin-quick button[aria-selected="true"]{background:#173b2d;color:#fff;border-color:#173b2d}
+
+/* 사이트관리·주보설정 버튼 통일 (2026-12-20 18:45 소유자 지시: 버튼 디자인 동일하게 고급스럽게).
+   교회 화면 안에서만 적용: 공통 사이트관리 버튼과 교회 전용 버튼, 주보설정 안 버튼이 한 모양을 쓴다. */
+body .ekodi-admin-hub__groups{gap:8px}
+body .ekodi-admin-hub__group,
+#panel-prep .review-actions :is(a,button),
+#panel-prep .review-sources :is(a,button),
+#panel-prep .sheet-actions button,
+#panel-prep .panel-tabs button,
+#panel-prep .prep-room-switch a{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:7px 15px;
+  border:1px solid #d6ddd5;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f7f8f4 100%);
+  color:#1e3a2d;font:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:1.25;text-decoration:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(22,44,33,.06);cursor:pointer;word-break:keep-all;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,color .18s ease}
+body .ekodi-admin-hub__group:hover,
+#panel-prep .review-actions :is(a,button):hover,
+#panel-prep .review-sources :is(a,button):hover,
+#panel-prep .sheet-actions button:hover,
+#panel-prep .panel-tabs button:hover{border-color:#b9c9bc;box-shadow:0 1px 0 #fff inset,0 4px 12px rgba(22,44,33,.10);transform:translateY(-1px)}
+body .ekodi-admin-hub__group[aria-selected="true"],
+#panel-prep .review-actions .primary,
+#panel-prep .sheet-actions .primary,
+#panel-prep .panel-tabs button[aria-expanded="true"]{
+  background:linear-gradient(180deg,#285c45 0%,#1b4433 100%);border-color:#1b4433;color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 12px rgba(27,68,51,.22)}
+body .ekodi-admin-hub__group:focus-visible,
+#panel-prep :is(.review-actions,.review-sources,.sheet-actions,.panel-tabs) :is(a,button):focus-visible{outline:3px solid rgba(40,92,69,.35);outline-offset:2px}
+#panel-prep .review-badge{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em}
+#panel-prep .review-actions{gap:8px}
+@media(max-width:620px){body .ekodi-admin-hub__group{flex:1 1 calc(33% - 8px);min-height:42px;padding:6px 8px}}
+#panel-prep .review-sources{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+#panel-prep .review-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
