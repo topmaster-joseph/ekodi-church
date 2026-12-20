@@ -23,3 +23,8 @@ test('주보설정 opens with 주보 앞·뒤 편집 on top and the 목록 (원�
   assert.match(js, /sheet\.hidden = false/);
   assert.match(js, /EkodiBulletinSheet\?\.open\?\.\(\)/);
 });
+
+test('주보설정 shows only 주보 앞·뒤 편집 (2026-12-20 23:03)', () => {
+  assert.match(read('my/prep-tab.js'), /wrap\.classList\.add\('prep-sheet-only'\)/);
+  assert.match(read('my/styles.css'), /#panel-prep \.prep-sheet-only > :not\(#panelSheet\)\{display:none!important\}/);
+});

@@ -81,6 +81,8 @@
     wrap.querySelector('.panel-tabs [data-panel="panelSheet"]')?.remove();
     sheet.hidden = false;
     sheet.classList.add('prep-sheet-first');
+    // 2026-12-20 23:03 소유자 지시: 주보설정 화면에는 「주보 앞·뒤 편집」만 보인다(준비실 제목·설명·준비실 전환·목록·검토 카드 숨김).
+    wrap.classList.add('prep-sheet-only');
     try { await window.EkodiBulletinSheet?.open?.(); } catch { /* 시트가 안내 문구를 보여 준다 */ }
   }
 
