@@ -112,9 +112,9 @@
     if (!t) {
       showRecords(false);
       const box = el('div', 'ml-box');
-      box.append(el('p', '', '헌금·출결 현황은 교인정보가 연결된 본인에게만 보입니다.'));
+      box.append(el('p', '', '로그인하고 교인정보를 연결하면 본인의 헌금·출결을 볼 수 있습니다.'));
       const a = el('a', 'ml-primary', '교인정보 연결하기'); a.href = loginUrl();
-      box.append(a, el('p', 'ml-help', '에코디 통합인증(구글·카카오·네이버·이메일)으로 로그인한 뒤 바로 연결할 수 있습니다.'));
+      box.append(a);
       root.replaceChildren(box);
       return;
     }
@@ -130,7 +130,7 @@
     }
     showRecords(false);
     const box = el('div', 'ml-box');
-    box.append(el('p', '', '아직 교인정보가 연결되지 않았습니다. 연결하면 연도별 헌금·출석 현황을 확인할 수 있습니다.'));
+    box.append(el('p', '', '교인정보를 연결하면 본인의 헌금·출결을 볼 수 있습니다.'));
     const btn = el('button', 'ml-primary', '교인정보 연결하기'); btn.type = 'button';
     btn.onclick = () => root.replaceChildren(form(null, state.email, false));
     box.append(btn);

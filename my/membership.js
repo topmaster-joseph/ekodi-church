@@ -6,12 +6,7 @@
   const KEY = 'sb-renzehysxirjilvdxacv-auth-token';
   const root = document.getElementById('churchMembership');
   if (!root) return;
-  const TIER = {
-    visitor: ['방문자', '로그인하면 공지·일정·게시판의 자세한 내용을 볼 수 있습니다.'],
-    user: ['홈페이지 회원', '공지·일정·게시판 내용을 볼 수 있습니다. 교회 등록회원이 되면 교인 게시판에 글을 쓸 수 있습니다.'],
-    member: ['교회 등록회원', '교인 게시판에 글과 댓글을 쓸 수 있습니다.'],
-    minister: ['사역자', '공지·일정·공동의회 자료를 관리하고 교회 등록 신청을 승인합니다.']
-  };
+  const TIER = new Set(['visitor', 'user', 'member', 'minister']); // 방문자 · 홈페이지 회원 · 교회 등록회원 · 사역자
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
   async function token() {
     if (typeof window.ekodiChurchToken === 'function') { try { return String(await window.ekodiChurchToken() || ''); } catch {} }
@@ -26,10 +21,13 @@
   }
   const status = text => { let s = root.querySelector('.cm-status'); if (!s) { s = el('p', 'cm-status'); s.setAttribute('role', 'status'); root.append(s); } s.textContent = text; };
 
-  function requestForm(me) {
-    const box = el('div', 'cm-box');
+  function requestForm(me, openForm) {
+    const box = el('details', 'cm-box cm-request');
+    box.append(el('summary', '', '교회 등록 신청'));
+    box.open = openForm;
     if (me.membershipRequest?.status === 'pending') {
-      box.append(el('p', '', '교회 등록 신청이 접수되어 사역자 확인을 기다리고 있습니다.'));
+      box.open = true;
+      box.append(el('p', '', '신청이 접수되었습니다. 사역자 확인을 기다리고 있습니다.'));
       return box;
     }
     if (me.membershipRequest?.status === 'rejected') box.append(el('p', 'cm-note', '이전 신청이 승인되지 않았습니다. 궁금한 점은 담임목사에게 문의해 주세요.'));
@@ -41,7 +39,7 @@
       try { status('신청 중…'); await call('/membership-requests', 'POST', {displayName: String(f.get('displayName') || '').trim(), note: String(f.get('note') || '').trim()}); load('신청했습니다. 사역자가 확인하면 등록회원이 됩니다.'); }
       catch (err) { status(err.status === 409 ? '이미 교회 등록회원입니다.' : '신청하지 못했습니다. 다시 시도해 주세요.'); }
     });
-    box.append(el('p', '', '에코디교회에 등록한 교인이라면 신청해 주세요. 사역자가 확인한 뒤 등록회원이 됩니다.'), form);
+    box.append(el('p', '', '사역자가 확인하면 교인 게시판에 글을 쓸 수 있습니다.'), form);
     return box;
   }
 
@@ -89,19 +87,17 @@
   }
 
   async function load(message) {
-    root.replaceChildren(el('p', 'cm-note', '권한을 확인하고 있습니다.'));
+    const openForm = Boolean(root.querySelector('details[open]'));
     let me;
-    try { me = await call('/me'); } catch { root.replaceChildren(el('p', 'cm-note', '권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.')); return; }
-    const tier = TIER[me.tier] ? me.tier : (me.authenticated ? 'user' : 'visitor');
-    const head = el('div', 'cm-head');
-    head.append(el('span', 'cm-badge cm-' + tier, TIER[tier][0]), el('span', '', TIER[tier][1]));
-    const nodes = [head];
-    if (tier === 'user') nodes.push(requestForm(me));
-    if (tier === 'member' || tier === 'minister') {
-      const a = el('a', 'cm-link', '교인 게시판 바로가기 →'); a.href = '/ekodichurch/community/'; nodes.push(a);
-    }
+    try { me = await call('/me'); } catch { root.replaceChildren(); root.hidden = true; return; }
+    const tier = TIER.has(me.tier) ? me.tier : (me.authenticated ? 'user' : 'visitor');
+    // 등급 안내·게시판 링크는 머리글과 탭에 이미 있어 싣지 않는다. 신청할 것·관리할 것이 있을 때만 보인다.
+    const nodes = [];
+    root.dataset.tier = tier;
+    if (tier === 'user') nodes.push(requestForm(me, openForm));
     if (tier === 'minister') nodes.push(await ministerPanel());
     root.replaceChildren(...nodes);
+    root.hidden = nodes.length === 0;
     if (typeof message === 'string') status(message);
   }
   window.addEventListener('ekodi:auth-state', () => load());

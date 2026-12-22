@@ -12,3 +12,13 @@ test('22:24 마이페이지 간결화: 작은 탭 버튼, 설명 최소화, 사�
   assert.match(adopt,/'교적 · 가정': '교적 상세'/);
   assert.match(adopt,/hubFrame\.hidden = true;/);
 });
+test('2026-12-23 중복 삭제·설명 간단히: 계정·로그인·등급 안내를 되풀이하지 않고 등록 신청은 탭 아래 접힌 한 줄',()=>{
+  const html=read('my/index.html'),app=read('my/app.js'),m=read('my/membership.js'),css=read('my/styles.css');
+  assert.ok(html.indexOf('id="churchMembership"')>html.indexOf('id="panel-newsletter"'),'등록 신청은 메뉴 아래');
+  assert.match(html,/id="churchMembership"[^>]*hidden>/);
+  assert.match(app,/state\.hidden=true;login\.hidden=true/);
+  assert.match(m,/el\('details', 'cm-box cm-request'\)/);
+  assert.match(m,/root\.hidden = nodes\.length === 0/);
+  assert.doesNotMatch(m,/교인 게시판 바로가기|cm-head/);
+  assert.match(css,/\.my-sr\{position:absolute!important/);
+});
