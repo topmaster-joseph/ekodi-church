@@ -46,13 +46,13 @@
     // 예전 주소(?tab=live, ?tab=prep)는 예배·방송 탭의 해당 세부 탭으로 연다.
     let sub = '';
     if (worshipKinds.has(name) && name !== 'service') { sub = name; name = 'worship'; }
-    // 2026-12-20 소유자 지시: 마이페이지에는 교인용 메뉴만. 머리글과 겹치던 「예배·방송」 탭은 없앴으므로 첫 탭은 매일묵상.
-    if (!kinds.has(name)) name = tabs[0]?.dataset.memberTab || 'devotion';
+    // 2026-12-20 소유자 지시: 마이페이지에는 교인용 메뉴만. 머리글과 겹치던 「예배·방송」 탭은 없앴다. 첫 탭은 공지사항(2026-12-23).
+    if (!kinds.has(name)) name = tabs[0]?.dataset.memberTab || 'notices';
     selectGroup(tabs, name, 'memberTab', 'panel-');
     if (name === 'worship') sub = selectWorship(sub || currentWorship());
     if (updateUrl) {
       const next = new URL(location.href);
-      const key = name === 'worship' ? (sub === 'service' ? '' : sub) : name;
+      const key = name === 'worship' ? (sub === 'service' ? '' : sub) : name === tabs[0]?.dataset.memberTab ? '' : name;
       if (name !== 'devotion') next.searchParams.delete('date');
       next.searchParams.delete('link');
       if (!key) next.searchParams.delete('tab');
@@ -103,9 +103,10 @@
   // Header menu on the mypage switches tabs in place, so the header and the tab menu stay
   // the same (2026-12-12). Other pages are reached from the cards inside each tab.
   const HEADER_TABS = [
+    [/\/ekodichurch\/notices/, 'notices'],
     [/\/ekodichurch\/devotion/, 'devotion'],
     [/\/ekodichurch\/(?:#worship|worship\/?$|weekly-worship|live)|\/live\/church/, 'worship'],
-    [/\/ekodichurch\/(?:notices|schedule|#together|together|community)|\/qtin\/church/, 'community']
+    [/\/ekodichurch\/(?:schedule|#together|together|community)|\/qtin\/church/, 'community']
   ];
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]');
