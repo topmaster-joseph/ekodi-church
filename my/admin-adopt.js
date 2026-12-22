@@ -16,7 +16,7 @@
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
-  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-presence', 'panel-presence'),
+  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   let catBar = null, catFrame = null, currentCat = '';
@@ -95,7 +95,7 @@
   // 2026-12-20 22:24 소유자 지시: 사이트관리 메뉴를 비슷한 것끼리 묶어 「묶음 탭」(1줄) → 「세부 탭」(2줄)로 보인다.
   // 교인명부(구글시트 원장)와 교적·가정(교적 상세)은 같은 「교인」 묶음에 두고 이름으로 구분한다.
   const CATS = [
-    ['예배', ['주보설정', '방송설정', '예배위원']],
+    ['예배', ['주보설정', '방송설정', '채플 설교', '예배위원']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['일정', '사역 · 팀', '사역보고']],
