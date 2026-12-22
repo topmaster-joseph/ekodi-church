@@ -56,8 +56,9 @@ test('shared header, main content and footer honor 1120px measure and responsive
 test('my page shows member menus only (2026-12-20): devotion·QTIN·board·newsletter·records, header duplicates removed, admin screens inside 사이트관리',async()=>{
  const [html,script]=await Promise.all([read('my/index.html'),read('my/tabbed-home.js')]);
  const tabs=[...html.matchAll(/data-member-tab="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(tabs,['devotion','newsletter','records','admin'],'예배·방송 탭은 머리글과 겹쳐 삭제');
- assert.match(html,/id="tab-devotion"[^>]*aria-selected="true" tabindex="0"/);
+ assert.deepEqual(tabs,['notices','devotion','newsletter','records','admin'],'예배·방송 탭은 머리글과 겹쳐 삭제');
+ assert.match(html,/id="tab-notices"[^>]*aria-selected="true" tabindex="0"/,'첫 화면은 공지사항(2026-12-23)');
+ assert.match(html,/id="panel-devotion"[^>]*hidden>/);
  assert.match(html,/data-ekodi-newsletter-panel="church"/);
  const direct=[...html.matchAll(/class="member-tab-link" href="([^"]+)"/g)].map(x=>x[1]);
  assert.deepEqual(direct,['/qtin/church','/ekodichurch/community/'],'공지사항·주요일정·함께하기는 머리글 메뉴와 겹쳐 삭제');

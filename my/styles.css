@@ -347,3 +347,22 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 /* 주보설정: 주보 앞·뒤 편집 화면만 (2026-12-20 23:03) */
 #panel-prep .prep-sheet-only > :not(#panelSheet){display:none!important}
 #panel-prep .prep-sheet-only #panelSheet{margin-top:0!important}
+
+/* 첫 화면 「공지사항」 (2026-12-23) */
+.my-notices{border:1px solid #dfe5de;border-radius:14px;background:#fff;overflow:hidden}
+.my-notice+.my-notice{border-top:1px solid #e7ebe4}
+.my-notice summary{display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:10px 16px;cursor:pointer;list-style:none;color:#173f30}
+.my-notice summary::-webkit-details-marker{display:none}
+.my-notice summary::after{content:"";flex:0 0 auto;width:7px;height:7px;border:solid #517d68;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
+.my-notice[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.my-notice summary strong{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.my-notice summary time{flex:0 0 auto;color:#66756c;font-size:12px}
+.my-notice summary:hover{background:#f6f9f5}
+.my-notice summary:focus-visible{outline:2px solid #377f55;outline-offset:-2px}
+.my-notice-body{padding:2px 16px 16px;font-size:14px;color:#2c4438}
+.my-notice-body p{margin:0}
+.my-notice-body a,.my-notice-empty a{color:#1b5240;font-weight:700}
+.my-notice-text{white-space:pre-wrap;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.my-notice-empty{margin:0;padding:16px;font-size:14px;color:#64756b}
+.my-notice-retry{min-height:34px;padding:4px 12px;border:1px solid #b9cdbd;border-radius:999px;background:#fff;color:#1b4433;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:620px){.my-notice summary{padding:9px 12px}.my-notice-body{padding:0 12px 12px}.my-notice-text{line-height:1.6}}

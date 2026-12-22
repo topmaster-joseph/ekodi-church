@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122007">
+  <link rel="stylesheet" href="./styles.css?v=2026122301">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -41,9 +41,11 @@
     </section>
     <nav class="member-tabs" id="memberTabs" aria-label="마이페이지 서비스 메뉴">
       <div class="member-tabs-inner" role="tablist" aria-label="나의 교회 활동">
+        <!-- 첫 화면은 공지사항(2026-12-23 소유자 지시). -->
+        <button type="button" id="tab-notices" role="tab" data-member-tab="notices" aria-controls="panel-notices" aria-selected="true" tabindex="0"><small>NOTICE</small><strong>공지사항</strong></button>
         <!-- 예배·방송은 마이페이지 안 패널 대신 「예배 안내」 페이지로 바로 이동한다(2026-12-20 16:45 소유자 지시). -->
         <a class="member-tab-link member-tab-worship" href="/ekodichurch/#worship"><small>WORSHIP</small><strong>예배·방송</strong></a>
-        <button type="button" id="tab-devotion" role="tab" data-member-tab="devotion" aria-controls="panel-devotion" aria-selected="true" tabindex="0"><small>DEVOTION</small><strong>매일묵상</strong></button>
+        <button type="button" id="tab-devotion" role="tab" data-member-tab="devotion" aria-controls="panel-devotion" aria-selected="false" tabindex="-1"><small>DEVOTION</small><strong>매일묵상</strong></button>
         <a class="member-tab-link" href="/qtin/church"><small>QTIN</small><strong>큐티인 신청</strong></a>
         <a class="member-tab-link" href="/ekodichurch/community/"><small>BOARD</small><strong>교인 게시판</strong></a>
         <button type="button" id="tab-newsletter" role="tab" data-member-tab="newsletter" aria-controls="panel-newsletter" aria-selected="false" tabindex="-1"><small>NEWSLETTER</small><strong>소식지</strong></button>
@@ -74,7 +76,12 @@
       </div>
       <div id="siteAdminHub" data-ekodi-site-admin-hub="ekodi-church" hidden></div>
     </section>
-    <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0">
+    <section class="member-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" tabindex="0">
+      <div class="member-panel-heading"><h2>공지사항</h2><p>교회에서 전하는 공식 알림입니다.</p></div>
+      <div id="inlineNotices" class="my-notices" aria-live="polite"><p class="my-notice-empty">공지사항을 불러오는 중입니다.</p></div>
+      <p class="inline-full-link"><a href="/ekodichurch/notices/">공지사항 전체 보기 →</a></p>
+    </section>
+    <section class="member-panel" id="panel-devotion" role="tabpanel" aria-labelledby="tab-devotion" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>매일묵상</h2><p>오늘의 말씀을 읽고 질문하며 작은 실천을 이어갑니다.</p></div>
       <div id="inlineDevotion" class="church-devotion-main inline-devotion" aria-live="polite"><p class="member-note">오늘의 묵상을 불러오는 중입니다…</p></div>
     </section>
@@ -138,15 +145,16 @@
     </div>
   </footer>
 
-  <script src="./language.js?v=20261214" defer></script>
+  <script src="./language.js?v=20261223" defer></script>
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js" defer></script>
-  <script src="./tabbed-home.js?v=2026122003" defer></script>
+  <script src="./tabbed-home.js?v=2026122301" defer></script>
   <script src="./membership.js?v=20261208" defer></script>
   <script src="./presence-admin-link.js" defer></script>
   <script src="./prep-tab.js?v=2026122007" defer></script>
   <script src="./inline-pages.js?v=20261220" defer></script>
   <script src="./worship-checkin.js?v=20261220" defer></script>
+  <script src="./notices-inline.js?v=20261223" defer></script>
   <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./member-link.js?v=20261220" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
