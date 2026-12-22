@@ -80,6 +80,8 @@ test('prep console: choosing a date shows its order sheet and the praise link, d
 
 test('PPT download includes uploaded song images after the 찬양 slide',()=>{
   assert.match(prep,/function pptHtml\(p,songImages=\[\]\)/);
-  assert.match(prep,/\(i===2\?imageSlides:''\)/);
+  // 주일은 3번째(찬양) 슬라이드 뒤, 토요모임은 여는찬양 슬라이드 뒤(MISSION-SATURDAY-SHEET-001).
+  assert.match(prep,/const imgAt=sat\?1:2;/);
+  assert.match(prep,/\(i===imgAt\?imageSlides:''\)/);
   assert.match(prep,/async function praiseImagesForPpt\(date=\$\('serviceDate'\)\.value\)/);
 });
