@@ -29,6 +29,8 @@ const MAP=Object.freeze({
   '본인 헌금내역과 기부금영수증 요청을 확인합니다.':{en:'Check your giving history and donation-receipt requests.','zh-CN':'查看本人奉献记录和捐赠收据申请。',ja:'ご本人の献金履歴と寄付金領収書の申請を確認します。',my:'Check your giving history and donation-receipt requests.',kac:'Nang a giving history hte receipt request hpe yu.',vi:'Xem lịch sử dâng hiến và yêu cầu biên nhận.',mn:'Өргөлийн түүх болон баримтын хүсэлтийг харна.',id:'Lihat riwayat persembahan dan permintaan kuitansi.'},
   '내 정보와 참여 서비스는 필요한 범위에서만 연결합니다.':{en:'Your information and participating services are connected only as needed.','zh-CN':'您的信息和参与服务仅在必要范围内连接。',ja:'個人情報と参加サービスは必要な範囲だけ連携します。',my:'Your information and participating services are connected only as needed.',kac:'Nang a data hte service ni hpe ra ai daram sha matut.',vi:'Thông tin và dịch vụ tham gia chỉ được kết nối trong phạm vi cần thiết.',mn:'Таны мэдээлэл болон оролцох үйлчилгээг зөвхөн шаардлагатай хэмжээнд холбоно.',id:'Informasi dan layanan Anda hanya dihubungkan sesuai kebutuhan.'},
   '로그인 사용자':{en:'Signed-in user','zh-CN':'已登录用户',ja:'ログインユーザー',my:'Signed-in user',kac:'Sign-in user',vi:'Người dùng đã đăng nhập',mn:'Нэвтэрсэн хэрэглэгч',id:'Pengguna masuk'},
+  '공동의회':{en:'Congregational Meeting'},
+  '공동의회 전체 화면 · 인쇄 →':{en:'Full page · Print →'},
   '공지사항':{en:'Notices','zh-CN':'公告',ja:'お知らせ',my:'အသိပေးချက်များ',kac:'Shiga ni',vi:'Thông báo',mn:'Зар мэдээ',id:'Pengumuman'},
   '공지사항을 불러오는 중입니다.':{en:'Loading notices.'},
   '등록된 공지사항이 없습니다.':{en:'There are no notices yet.'},

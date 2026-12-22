@@ -379,3 +379,9 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .cm-request[open] summary::before{content:"−"}
 .cm-request[open]{padding-bottom:10px}
 .cm-request p{margin:0 0 8px}
+
+/* 2026-12-23 공동의회 탭 */
+.my-assembly{font-size:15px}
+.my-assembly-meta{margin:0 0 10px;font-weight:700;color:#1f5b4a;word-break:keep-all}
+.my-assembly .assembly-nav{flex-wrap:wrap;margin:0 0 12px}
+.my-assembly .as-sec{scroll-margin-top:90px}

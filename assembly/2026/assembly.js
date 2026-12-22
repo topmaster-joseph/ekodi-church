@@ -12,6 +12,9 @@
   const PAGE_URL = 'https://ekodi.kr/ekodichurch/assembly/2026/';
   const MANAGER_ROLES = ['owner', 'admin', 'moderator'];
 
+  // 마이페이지 「공동의회」 탭(my/assembly-inline.js)에서는 보기만 한다: 수정 도구·인쇄·문서 제목 변경 없음.
+  const VIEW_ONLY = document.currentScript?.dataset.view === 'member';
+
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const won = n => typeof n === 'number' ? n.toLocaleString('ko-KR') : '확인필요';
@@ -140,7 +143,7 @@
     $('assembly-title').textContent = d.title;
     $('assembly-lead').textContent = d.subtitle;
     $('assembly-meta').textContent = d.meeting.dateLabel + (d.meeting.dateConfirmed ? '' : ' (안)') + ' · 에코디교회 예배실';
-    document.title = d.title + ' | 에코디교회';
+    if (!VIEW_ONLY) document.title = d.title + ' | 에코디교회';
     const draft = $('assembly-draft');
     draft.hidden = d.status === 'final';
     draft.innerHTML = '<strong>' + (d.status === 'final' ? '' : '의결 전 회의 자료') + '</strong> · 빨간 「확인필요」는 통장 거래내역·회의록 서명본으로 확인한 뒤 채웁니다.'
@@ -328,6 +331,7 @@
       return;
     }
     render();
+    if (VIEW_ONLY) { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
     $('assembly-content').addEventListener('click', onEditClick);
     $('assembly-content').addEventListener('input', () => { dirty = true; });
     $('assembly-editbar').addEventListener('click', onToolbar);
