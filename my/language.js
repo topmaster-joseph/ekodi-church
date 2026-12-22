@@ -38,6 +38,16 @@ const MAP=Object.freeze({
   '다시 불러오기':{en:'Try again'},
   '공지사항 전체 보기 →':{en:'All notices →'},
   '{email} 계정으로 연결되어 있습니다.':{en:'Connected with {email}.','zh-CN':'已连接账号 {email}。',ja:'{email} アカウントで接続されています。',my:'Connected with {email}.',kac:'{email} hte matut da ai.',vi:'Đã kết nối bằng tài khoản {email}.',mn:'{email} бүртгэлээр холбогдсон.',id:'Terhubung dengan akun {email}.'},
+  '교회 등록 신청':{en:'Request church membership'},
+  '사역자가 확인하면 교인 게시판에 글을 쓸 수 있습니다.':{en:'Once a minister confirms, you can post on the members’ board.'},
+  '신청이 접수되었습니다. 사역자 확인을 기다리고 있습니다.':{en:'Request received. Waiting for a minister to confirm.'},
+  '로그인하고 교인정보를 연결하면 본인의 헌금·출결을 볼 수 있습니다.':{en:'Sign in and link your member record to see your giving and attendance.'},
+  '교인정보를 연결하면 본인의 헌금·출결을 볼 수 있습니다.':{en:'Link your member record to see your giving and attendance.'},
+  '교인정보 연결하기':{en:'Link member record'},
+  '기록이 없어도 결석은 아닙니다.':{en:'No record does not mean absent.'},
+  '현장활동 개인 집계는 아직 제공하지 않습니다.':{en:'Personal totals for on-site activities are not available yet.'},
+  '헌금 전체 보기 →':{en:'All giving →'},
+  '출결 전체 보기 →':{en:'All attendance →'},
   '교회 마이페이지를 개인 계정과 연결하려면 로그인해 주세요.':{en:'Sign in to connect this church page with your account.','zh-CN':'请登录以将此教会页面连接到您的个人账号。',ja:'この教会マイページを個人アカウントに接続するにはログインしてください。',my:'Sign in to connect this church page with your account.',kac:'Nawku page hpe account hte matut na sign in galaw.',vi:'Đăng nhập để kết nối trang hội thánh này với tài khoản của bạn.',mn:'Энэ сүмийн хуудсыг бүртгэлтэйгээ холбохын тулд нэвтэрнэ үү.',id:'Masuk untuk menghubungkan halaman gereja ini dengan akun Anda.'}
 });
 

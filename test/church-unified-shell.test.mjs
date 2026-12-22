@@ -72,7 +72,7 @@ test('my page shows member menus only (2026-12-20): devotion·QTIN·board·newsl
  for(const id of tabs)assert.match(html,new RegExp('id="panel-'+id+'"'));
  for(const id of ['service','onsite'])assert.match(html,new RegExp('data-attendance-tab="'+id+'"'));
  assert.match(html,/id="presenceAdminLink"[^>]*hidden style="display:none"/);
- assert.match(html,/개인 출결 API에서 현장활동의 별도 집계는 지원하지 않습니다/);
+ assert.match(html,/현장활동 개인 집계는 아직 제공하지 않습니다/);
  assert.match(script,/scrollTabsToTop/);
  assert.match(script,/aria-selected/);
  const guard=await read('my/presence-admin-link.js');

@@ -366,3 +366,16 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .my-notice-empty{margin:0;padding:16px;font-size:14px;color:#64756b}
 .my-notice-retry{min-height:34px;padding:4px 12px;border:1px solid #b9cdbd;border-radius:999px;background:#fff;color:#1b4433;font:inherit;font-weight:700;cursor:pointer}
 @media(max-width:620px){.my-notice summary{padding:9px 12px}.my-notice-body{padding:0 12px 12px}.my-notice-text{line-height:1.6}}
+
+/* 2026-12-23 소유자 지시: 중복 삭제·설명 간단히 */
+.my-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+.member-intro{padding:0!important}
+.member-intro .member-state[hidden],.member-intro .primary[hidden],.church-membership[hidden]{display:none!important}
+.church-membership{padding:4px 14px}
+.cm-request{margin:0}
+.cm-request summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:800;color:#1f5b4a;cursor:pointer;list-style:none}
+.cm-request summary::-webkit-details-marker{display:none}
+.cm-request summary::before{content:"+";font-size:18px;line-height:1}
+.cm-request[open] summary::before{content:"−"}
+.cm-request[open]{padding-bottom:10px}
+.cm-request p{margin:0 0 8px}
