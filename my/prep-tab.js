@@ -91,6 +91,8 @@
   isManager().then(ok => {
     if (ok) {
       tab.hidden = false;
+      const chapel = document.getElementById('tab-chapel');
+      if (chapel) chapel.hidden = false;
       if (wanted) { void load(); }
       else if (tab.getAttribute('aria-expanded') === 'true') void load();
     } else if (wanted) {
