@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122304">
+  <link rel="stylesheet" href="./styles.css?v=2026122401">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -61,11 +61,12 @@
       <div id="churchAdminExtras" class="church-admin-extras">
       <!-- 사이트관리 안 예배 관리: 「주보설정」(예배준비실: 주보 앞·뒤 편집이 맨 위, 그 아래 원본 링크·공개 상태·검토 완료·공개, 2026-12-20 18:44 소유자 지시. 예전 이름 예배설정)과 「방송설정」(EKODI Live 방송 준비실)을 탭 버튼으로 나눈다(2026-12-20 소유자 지시). -->
       <nav class="member-subtabs member-quicktabs church-admin-quick" role="tablist" aria-label="교회 관리 메뉴">
+        <!-- 2026-12-24 소유자 지시: 연동된 예배자료(순서지·PPT·원고)를 어디서 확인·송출·수정하는지 한곳에 모은다. 예전 「채플 설교」·「채플·성탄예배」. -->
+        <button type="button" role="tab" id="tab-chapel" aria-controls="panel-chapel" aria-selected="false" aria-expanded="false" hidden>예배자료</button>
         <button type="button" role="tab" id="tab-prep" aria-controls="panel-prep" aria-selected="false" aria-expanded="false" hidden>주보설정</button>
         <button type="button" role="tab" id="tab-broadcast" aria-controls="panel-studio" aria-selected="false" aria-expanded="false">방송설정</button>
         <!-- 2026-12-24 소유자 지시: 방송설정 오른쪽 「채널설정」 — 방송 준비실의 송출(채널) 탭을 바로 열어 유튜브·페이스북·인스타그램 채널을 확인·수정한다. -->
         <button type="button" role="tab" id="tab-channel" aria-controls="panel-channel" aria-selected="false" aria-expanded="false">채널설정</button>
-        <button type="button" role="tab" id="tab-chapel" aria-controls="panel-chapel" aria-selected="false" aria-expanded="false" hidden>채플 설교</button>
         <button type="button" role="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="false" aria-expanded="false" hidden>현장 출결</button>
         <button type="button" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false" aria-expanded="false" hidden>예배위원</button>
         <button type="button" role="tab" id="tab-assembly-edit" aria-controls="panel-assembly-edit" aria-selected="false" aria-expanded="false" hidden>공동의회 수정</button>
@@ -73,10 +74,47 @@
       <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-broadcast" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-channel" role="tabpanel" aria-labelledby="tab-channel" data-studio-tab="delivery" hidden></section>
-      <!-- 정명여고 채플(2026-12-24): 원고를 열고 발표 화면을 바로 송출한다. 원고 접근 권한은 채플 서버가 설교자 계정으로 다시 확인한다. -->
-      <section class="worship-detail" id="panel-chapel" role="tabpanel" aria-labelledby="tab-chapel" hidden>
-        <a class="member-action" href="/ekodichurch/chapel/261224/presenter/" target="_blank" rel="noopener"><strong>정명여고 채플 원고 열기 · 송출</strong><span>12월 24일 13:10 · 원고를 넘기면 발표 화면이 함께 넘어갑니다</span><b aria-hidden="true">→</b></a>
-        <a class="member-action" href="/ekodichurch/chapel/261224/?screen=1" target="_blank" rel="noopener"><strong>강당 스크린 화면 열기</strong><span>강당 컴퓨터에서 여는 화면 · 로그인 없이 열립니다</span><b aria-hidden="true">→</b></a>
+      <!-- 행사가 끝난 다음 날부터 data-until 이 지난 묶음은 숨는다(worship-hub.js). 권한은 각 화면이 서버에서 다시 확인한다. -->
+      <section class="worship-detail worship-hub" id="panel-chapel" role="tabpanel" aria-labelledby="tab-chapel" hidden>
+        <article class="worship-hub-card" data-until="2026-12-24">
+          <h3>정명여고 채플 <small>12월 24일(목) 13:10</small></h3>
+          <dl>
+            <div><dt>송출</dt><dd><a href="/ekodichurch/chapel/261224/presenter/" target="_blank" rel="noopener">원고 · 화면 넘기기</a></dd></div>
+            <div><dt>보기</dt><dd><a href="/ekodichurch/chapel/261224/?screen=1" target="_blank" rel="noopener">강당 스크린</a></dd></div>
+          </dl>
+        </article>
+        <article class="worship-hub-card" data-until="2026-12-25">
+          <h3>성탄축하예배 <small>12월 25일(금) 11:00</small></h3>
+          <dl>
+            <div><dt>보기</dt><dd><a href="/church/christmas/2026#order-worship" target="_blank" rel="noopener">순서지</a><a href="/ekodichurch/christmas/261225/" target="_blank" rel="noopener">성도용 함께 보기</a></dd></div>
+            <div><dt>송출</dt><dd><a href="/ekodichurch/christmas/261225/presenter/" target="_blank" rel="noopener">원고 · 화면 넘기기</a><a href="/ekodichurch/christmas/261225/?screen=1" target="_blank" rel="noopener">예배당 스크린</a></dd></div>
+            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/1RWO-AtU8UeiPHFp-LqRybppwjSy2NeB7gibxR0z_ZaY/edit" target="_blank" rel="noopener">순서지 원본</a><a href="/church/christmas/2026#christmas-message" target="_blank" rel="noopener">성탄메시지</a></dd></div>
+          </dl>
+          <p>PPT는 순서지와 성탄메시지로 자동으로 만들어집니다. 화면 문구는 「원고 · 화면 넘기기」 안에서 고칩니다. 순서지 원본에는 옛 순서가 남아 있어, 모두 고친 뒤부터 웹에 반영됩니다.</p>
+        </article>
+        <article class="worship-hub-card" data-until="2026-12-25">
+          <h3>성탄 축하모임 · 기념식사 <small>12월 25일(금) 15:00</small></h3>
+          <dl>
+            <div><dt>보기</dt><dd><a href="/mission/christmas/2026#order-meal" target="_blank" rel="noopener">순서지</a></dd></div>
+            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/1bb0_aZWdnvnnKLM4xG3W_zqphtYQ6FugtBnJR19u_O4/edit" target="_blank" rel="noopener">순서지 원본</a></dd></div>
+          </dl>
+          <p>순서지 원본에는 옛 순서가 남아 있어, 모두 고친 뒤부터 웹에 반영됩니다.</p>
+        </article>
+        <article class="worship-hub-card" data-sunday-card>
+          <h3>주일모임 <small data-sunday-when>다가오는 주일 11:00</small></h3>
+          <dl>
+            <div><dt>보기</dt><dd><a data-sunday="page" href="/ekodichurch/worship/" target="_blank" rel="noopener">주보</a><a data-sunday="stage" href="/ekodichurch/worship/" target="_blank" rel="noopener">PPT</a><a data-sunday="sermonPage" href="/ekodichurch/worship/" target="_blank" rel="noopener">설교 원고</a></dd></div>
+            <div><dt>송출</dt><dd><a data-sunday="operator" href="/ekodichurch/worship/" target="_blank" rel="noopener">PPT 넘기기</a><button type="button" data-hub-open="tab-broadcast">방송 열기</button></dd></div>
+            <div><dt>수정</dt><dd><button type="button" data-hub-open="tab-prep">주보 편집</button><a data-sunday="bulletin" href="/ekodichurch/mypage/" target="_blank" rel="noopener">주보 원본</a><a data-sunday="slides" href="/ekodichurch/mypage/" target="_blank" rel="noopener">PPT 원본</a><a data-sunday="sermon" href="/ekodichurch/mypage/" target="_blank" rel="noopener">원고 원본</a></dd></div>
+          </dl>
+          <p>주보와 설교 원고는 원본을 고치면 웹에도 반영됩니다. PPT는 원본을 고친 뒤 웹 화면을 새로 만들어야 합니다.</p>
+        </article>
+        <article class="worship-hub-card">
+          <h3>토요모임 <small>매주 토요일 · 에코디선교회</small></h3>
+          <dl>
+            <div><dt>준비</dt><dd><a href="/ekodimission/prep/" target="_blank" rel="noopener">모임준비실</a></dd></div>
+          </dl>
+        </article>
       </section>
       <section class="worship-detail admin-quick" id="panel-presence" role="tabpanel" aria-labelledby="tab-presence" hidden>
         <a class="member-action" id="presenceAdminLink" href="/ekodichurch/presence/" hidden style="display:none"><strong>현장 출결 관리</strong><span>현장 모임·행사 출결 등록</span><b aria-hidden="true">→</b></a>
@@ -185,7 +223,8 @@
   <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./member-link.js?v=2026122302" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
-  <script src="./admin-adopt.js?v=2026122401" defer></script>
+  <script src="./admin-adopt.js?v=2026122402" defer></script>
+  <script src="./worship-hub.js?v=20261224" defer></script>
   <script src="./studio-tab.js?v=2026122401" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>

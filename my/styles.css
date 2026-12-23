@@ -388,3 +388,17 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 
 /* 사이트관리 › 공동의회 수정 */
 #panel-assembly-edit .assembly-edit-frame{display:block;width:100%;height:max(560px,calc(100dvh - 190px));border:1px solid #dae2d7;border-radius:14px;background:#fbfaf6}
+
+/* 사이트관리 › 예배자료 (2026-12-24): 예배마다 보기·송출·수정 버튼을 한 묶음으로. */
+.worship-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;align-items:start}
+.worship-hub-card{padding:14px 16px;border:1px solid #dae2d7;border-radius:13px;background:#fff}
+.worship-hub-card[hidden],.worship-hub [data-sunday][hidden]{display:none}
+.worship-hub-card h3{margin:0 0 8px;font-size:16px;line-height:1.4;color:#173b2d;word-break:keep-all}
+.worship-hub-card h3 small{display:block;font-size:13px;font-weight:500;color:#566a5e}
+.worship-hub-card dl{margin:0}
+.worship-hub-card dl>div{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #edf1eb}
+.worship-hub-card dt{font-size:13px;font-weight:700;color:#566a5e;word-break:keep-all}
+.worship-hub-card dd{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.worship-hub-card dd :is(a,button){display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid #ceddce;border-radius:9px;background:#f6faf6;color:#1b4433;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer;word-break:keep-all}
+.worship-hub-card dd :is(a,button):is(:hover,:focus-visible){border-color:#679478;background:#e6efe8}
+.worship-hub-card p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#566a5e;word-break:keep-all}
