@@ -88,12 +88,12 @@
     if (!document.querySelector('link[href*="church-account-header.css"]')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = '/ekodichurch/church-account-header.css?v=20261219b';
+      css.href = '/ekodichurch/church-account-header.css?v=20261223a';
       document.head.appendChild(css);
     }
     if (document.querySelector('script[src*="church-account-header.js"]')) return;
     const script = document.createElement('script');
-    script.src = '/ekodichurch/church-account-header.js?v=20261219b';
+    script.src = '/ekodichurch/church-account-header.js?v=20261223a';
     script.defer = true;
     script.dataset.churchAccountHeader = 'shell';
     document.head.appendChild(script);

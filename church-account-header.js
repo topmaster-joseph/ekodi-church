@@ -19,13 +19,13 @@
   const signed = document.createElement('span');
   signed.className = 'church-account-signed';
   signed.hidden = true;
-  // CHURCH-HEADER-SIMPLIFY-001 (2026-12-19): 로그인하면 머리글에는 이름 대신 「마이페이지」 버튼 하나만 둔다.
-  // 큐티인 신청·소식지·전체관리·사이트관리·로그아웃은 마이페이지 안 「바로가기」로 옮긴다.
+  // HEADER-NAME-MYPAGE-001 (소유자 2026-12-23): 로그인하면 「사용자명(누르면 마이페이지) · 로그아웃」만 둔다. 별도 「마이페이지」 링크는 없다.
+  // 큐티인 신청·소식지·플랫폼관리·사이트관리는 마이페이지 안에서 연다.
   const name = document.createElement('a');
   name.className = 'church-account-name church-account-my';
   name.href = '/ekodichurch/my/';
-  name.textContent = '마이페이지';
-  name.setAttribute('aria-label', '내 교회 마이페이지');
+  // A member's own name is user content: never translated or audited as UI text.
+  name.dataset.ekodiUserContent = '';
   const logout = document.createElement('button');
   logout.className = 'church-account-logout';
   logout.type = 'button';
@@ -46,13 +46,7 @@
   siteAdmin.textContent = '사이트관리';
   siteAdmin.hidden = true;
   adminLinks.append(platformAdmin, siteAdmin);
-  // 로그아웃은 머리글 「마이페이지」 옆에 둔다(2026-12-19). 전체관리·사이트관리는 마이페이지 상단 탭(사이트관리·플랫폼관리)이 맡는다.
-  // 로그인하면 「사용자명(링크 없음) · 마이페이지 · 로그아웃」(소유자 2026-12-20).
-  const who = document.createElement('span');
-  who.className = 'church-account-who';
-  // A member's own name is user content: never translated or audited as UI text.
-  who.dataset.ekodiUserContent = '';
-  signed.append(who, name, logout);
+  signed.append(name, logout);
   // 언어: 한국어·영어를 KO·EN 버튼으로 바로 전환(기존 언어 선택 상자는 머리글에서 숨김).
   const langs = document.createElement('span');
   langs.className = 'church-account-lang';
@@ -148,7 +142,7 @@
     login.href = loginUrl();
     login.hidden = false;
     signed.hidden = true;
-    who.textContent = '';
+    name.textContent = '';
   }
   function shortName(value) {
     const normalized = String(value || '').replace(/\s+/g, ' ').trim();
@@ -162,8 +156,9 @@
       metadata.full_name || metadata.name || 'EKODI 회원').replace(/\s+/g, ' ').trim();
   }
   function member(value) {
-    who.textContent = shortName(value);
-    who.title = shortName(value);
+    name.textContent = shortName(value);
+    name.title = shortName(value) + ' · 마이페이지';
+    name.setAttribute('aria-label', name.title);
     login.hidden = true;
     signed.hidden = false;
   }

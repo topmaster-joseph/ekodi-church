@@ -61,7 +61,13 @@
 .site-header .church-account-lang-btn:focus-visible{outline:2px solid #22714e;outline-offset:-2px}
 @media(max-width:420px){.site-header .church-account-lang-btn{min-width:30px;padding:0 6px}}
 
-
-/* 사용자명(링크 없음) · 마이페이지 · 로그아웃 (2026-12-20) */
-.site-header .church-account-who{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#214936;font-weight:700}
-@media(max-width:560px){.site-header .church-account-who{display:none}}
+/* HEADER-NAME-MYPAGE-001 (2026-12-23): 사용자명이 마이페이지 링크다. 유일한 입구이므로 휴대폰에서도 항상 보인다. */
+.site-header .church-account .church-account-name.church-account-my{display:block!important;max-width:150px}
+@media(max-width:560px){.site-header .church-account .church-account-name.church-account-my{max-width:96px}}
+/* 휴대폰: 첫 줄 = 교회 이름 + 메뉴, 둘째 줄 = 언어·사용자명·로그아웃. 한 줄에 넣으면 메뉴 버튼이 화면 밖으로 잘린다. */
+@media(max-width:560px){
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])){flex-wrap:wrap!important;row-gap:6px!important;height:auto!important;padding-top:10px!important;padding-bottom:10px!important}
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .menu-button{margin-left:auto}
+  .site-header.church-header-simple .church-account:has(.church-account-signed:not([hidden])){order:5;flex:1 0 100%;justify-content:flex-end;margin-left:0}
+  .site-header .church-account .church-account-name.church-account-my{max-width:150px}
+}
