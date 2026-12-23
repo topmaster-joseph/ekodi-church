@@ -16,7 +16,7 @@
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
-  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
+  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-channel', 'panel-channel'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   let catBar = null, catFrame = null, currentCat = '';

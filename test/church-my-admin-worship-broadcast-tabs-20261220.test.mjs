@@ -20,9 +20,10 @@ test('tab buttons are exclusive and the studio frame mounts only when 방송설�
   assert.match(adopt, /ekodi:church-admin-tab/);
   assert.match(adopt, /get\('tab'\) === 'live'/);
   const studio = read('my/studio-tab.js');
-  assert.match(studio, /getElementById\('tab-broadcast'\)/);
+  assert.match(studio, /\['tab-broadcast', 'panel-studio', ''\]/);
+  assert.match(studio, /getElementById\(tabId\)/);
   assert.match(studio, /addEventListener\('ekodi:church-admin-tab', refresh\)/);
-  assert.match(studio, /frame\.src = \(activity !== .sunday. \|\| title \|\| date\) \? studioUrl\(true\) : slot\.dataset\.studioSrc/);
+  assert.match(studio, /frame\.src = \(activity !== .sunday. \|\| title \|\| date \|\| studioTab\) \? studioUrl\(true\) : slot\.dataset\.studioSrc/);
   assert.match(studio, /방송 준비실 새 창으로 열기/, 'falls back to a new-window link if the frame is refused');
 });
 
@@ -50,4 +51,14 @@ test('2026-12-20: every 사이트관리 church screen is a tab button in one row
   assert.match(adopt, /querySelector\('\.ekodi-admin-hub__groups'\)/, 'church buttons join the shared 사이트관리 button row');
   assert.match(adopt, /bar\.prepend\(/);
   assert.match(adopt, /hubFrame\.hidden = Boolean\(btn\)/, 'only one screen is open at a time');
+});
+
+test('2026-12-24: 「채널설정」 sits right of 방송설정 and opens the studio on its 송출(채널) tab', () => {
+  const html = read('my/index.html');
+  assert.match(html, />방송설정<\/button>\n(?:.*\n)?\s*<button type="button" role="tab" id="tab-channel" aria-controls="panel-channel"[^>]*>채널설정<\/button>/);
+  assert.match(html, /id="panel-channel" role="tabpanel" aria-labelledby="tab-channel" data-studio-tab="delivery" hidden/);
+  assert.match(read('my/admin-adopt.js'), /pair\('tab-channel', 'panel-channel'\)/);
+  const studio = read('my/studio-tab.js');
+  assert.match(studio, /\['tab-channel', 'panel-channel', 'delivery'\]/);
+  assert.match(studio, /if \(studioTab\) q\.set\('studioTab', studioTab\)/);
 });
