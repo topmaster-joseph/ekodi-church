@@ -1,6 +1,7 @@
 // 에코디교회 2026년 제3회 공동의회 — 교인 공개용 한눈에 보는 예결산·사역계획 화면.
 // 원본 데이터: 교회 게시판 관리자 전용 공식 카테고리 'assembly'(서버가 권한 검증) → 없으면 저장소 assembly.json.
-// 사역자(게시판 관리자)는 같은 화면에서 바로 고쳐 저장하고, 공지·일정을 홈페이지에 올릴 수 있다.
+// 수정·공지 올리기는 교회 마이페이지 「사이트관리 › 공동의회 수정」 안에서만 열린다(2026-12-23 소유자 지시). 교인 화면·전체 화면은 보기만 한다.
+// 저장하면 열려 있는 다른 화면(마이페이지 탭·전체 화면)도 새로고침 없이 새 내용으로 바뀐다.
 (() => {
   'use strict';
   const BOARD = '/ekodichurch/board/api';
@@ -14,6 +15,15 @@
 
   // 마이페이지 「공동의회」 탭(my/assembly-inline.js)에서는 보기만 한다: 수정 도구·인쇄·문서 제목 변경 없음.
   const VIEW_ONLY = document.currentScript?.dataset.view === 'member';
+  // 사이트관리 안(같은 사이트 프레임)에서 열렸을 때만 수정 화면이다. 표시용 조건이며, 저장 권한은 서버가 다시 확인한다.
+  const EDIT_MODE = !VIEW_ONLY && (() => {
+    const q = new URLSearchParams(location.search);
+    if (window.top === window || q.get('embed') !== 'my' || q.get('edit') !== '1') return false;
+    try { return window.parent.location.origin === location.origin && window.parent.location.pathname.startsWith('/ekodichurch/my'); } catch { return false; }
+  })();
+  if (EDIT_MODE) document.documentElement.dataset.assemblyEmbed = 'edit';
+  const LIVE_MS = 120000;
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ekodi-church-assembly') : null;
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -228,6 +238,26 @@
     if (!valid(d)) throw new Error('invalid');
     model = d; source = 'static';
   }
+  // 저장된 최신 내용 따라가기(보기 화면): 같은 브라우저는 저장 즉시, 다른 기기는 화면을 다시 볼 때와 2분마다.
+  let refreshing = false;
+  async function refresh() {
+    if (EDIT_MODE || editing || refreshing || document.hidden || $('assembly-content')?.closest('[hidden]')) return;
+    refreshing = true;
+    try {
+      const next = await loadBoard();
+      if (next && (source !== 'board' || next.item.id !== post?.id || next.item.updatedAt !== post?.updatedAt)) {
+        model = next.d; post = next.item; source = 'board'; render();
+      }
+    } catch { /* 연결이 끊겨도 보던 내용을 그대로 둔다 */ }
+    finally { refreshing = false; }
+  }
+  function followLive() {
+    channel?.addEventListener('message', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    setInterval(refresh, LIVE_MS);
+    const panel = $('assembly-content')?.closest('[role="tabpanel"]');
+    if (panel) new MutationObserver(refresh).observe(panel, {attributes: true, attributeFilter: ['hidden']});
+  }
   async function mutation(url, method, data) {
     const r = await fetch(BOARD + url, {method, credentials: 'same-origin', cache: 'no-store', headers: {authorization: 'Bearer ' + token, 'content-type': 'application/json'}, body: JSON.stringify(data)});
     const payload = await r.json().catch(() => ({}));
@@ -263,7 +293,8 @@
       }
       editing = false; dirty = false;
       await load(); render();
-      status('저장해 공개했습니다.');
+      channel?.postMessage('saved');
+      status('저장해 공개했습니다. 교인 화면에도 바로 반영됩니다.');
     } catch (err) { status(err.message); }
   }
 
@@ -301,6 +332,7 @@
   function toolbar() {
     const bar = $('assembly-editbar');
     if (!bar) return;
+    if (!EDIT_MODE) { bar.hidden = true; bar.innerHTML = ''; return; }
     if (!token) { bar.hidden = true; bar.innerHTML = ''; return; }
     bar.hidden = false;
     if (!serverReady) {
@@ -310,7 +342,7 @@
         + '<label class="as-check"><input type="checkbox" data-act="final"' + (model.status === 'final' ? ' checked' : '') + '> 의결 확정본</label>'
         + '<button type="button" class="primary" data-act="save">저장·공개</button><button type="button" data-act="cancel">취소</button></div><p id="assembly-edit-status" role="status"></p>';
     } else {
-      bar.innerHTML = '<p>사역자 계정 · 이 화면 그대로 수정할 수 있습니다.</p><div class="as-edit-actions"><button type="button" class="primary" data-act="edit">이 화면에서 수정</button><button type="button" data-act="announce">홈페이지 공지·일정 올리기</button></div><p id="assembly-edit-status" role="status"></p>';
+      bar.innerHTML = '<p>사이트관리 · 고친 뒤 「저장·공개」를 누르면 교인 화면에 바로 반영됩니다.</p><div class="as-edit-actions"><button type="button" class="primary" data-act="edit">자료 수정</button><button type="button" data-act="announce">홈페이지 공지·일정 올리기</button></div><p id="assembly-edit-status" role="status"></p>';
     }
   }
   function onToolbar(e) {
@@ -331,12 +363,14 @@
       return;
     }
     render();
+    if (!EDIT_MODE) followLive();
     if (VIEW_ONLY) { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
+    $('assembly-print').addEventListener('click', () => window.print());
+    if (!EDIT_MODE) { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
     $('assembly-content').addEventListener('click', onEditClick);
     $('assembly-content').addEventListener('input', () => { dirty = true; });
     $('assembly-editbar').addEventListener('click', onToolbar);
     $('assembly-editbar').addEventListener('change', onToolbar);
-    $('assembly-print').addEventListener('click', () => window.print());
     window.addEventListener('beforeunload', e => { if (editing && dirty) { e.preventDefault(); e.returnValue = ''; } });
     window.addEventListener('ekodi:auth-state', checkManager);
     window.addEventListener('ekodi:auth-logout', () => { token = ''; editing = false; render(); });
