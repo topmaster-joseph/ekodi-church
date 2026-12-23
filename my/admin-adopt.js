@@ -194,8 +194,13 @@
   // 예전 주소(?tab=live): 사이트관리 탭을 열고 방송설정을 바로 펼친다.
   if (wantLive) {
     const live = document.getElementById('tab-broadcast');
-    const once = () => { if (sitePanel()?.contains(extras)) { openSite(); select(live); return true; } return false; };
-    if (!once()) { const w = new MutationObserver(() => { if (once()) w.disconnect(); }); w.observe(document.body, { childList: true, subtree: true }); setTimeout(() => w.disconnect(), 20000); }
+    // 권한 확인이 끝나 「사이트관리」가 보인 뒤에 연다. 먼저 펼치면 방송실이 숨은 채 카메라만 켜지고 화면은 공지사항에 머문다(2026-12-24 신고).
+    const once = () => {
+      const site = document.getElementById('ekodi-mypage-tab-site');
+      if (!site || site.hidden || !sitePanel()?.contains(extras)) return false;
+      openSite(); select(live); return true;
+    };
+    if (!once()) { const w = new MutationObserver(() => { if (once()) w.disconnect(); }); w.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); setTimeout(() => w.disconnect(), 20000); }
   }
   // 예전 주소(?tab=prep): 관리자임이 확인되어 버튼이 보이면 바로 펼친다.
   if (wantPrep && prepBtn) {
