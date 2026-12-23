@@ -16,7 +16,7 @@
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
-  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
+  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-channel', 'panel-channel'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   let catBar = null, catFrame = null, currentCat = '';
@@ -54,6 +54,11 @@
   document.addEventListener('ekodi:church-admin-tab', e => { if (e.detail?.tab === 'tab-presence') mountPresence(); });
   function setPrep(open) { select(open ? prepBtn : null); }
   tabs.forEach(([b, p]) => b.addEventListener('click', () => select(p.hidden ? b : null)));
+  // 「예배자료」 안의 「주보 편집」·「방송 열기」는 같은 줄의 탭을 바로 연다.
+  document.getElementById('panel-chapel')?.addEventListener('click', e => {
+    const target = document.getElementById(e.target.closest('[data-hub-open]')?.dataset.hubOpen || '');
+    if (target && !target.hidden) { target.click(); target.scrollIntoView({ block: 'center', inline: 'center' }); }
+  });
   // 권한이 확인된 화면만 버튼이 보인다(권한은 각 화면·API가 서버에서 다시 확인한다).
   const presenceLink = document.getElementById('presenceAdminLink');
   const membership = document.getElementById('adminMembership');
@@ -95,7 +100,7 @@
   // 2026-12-20 22:24 소유자 지시: 사이트관리 메뉴를 비슷한 것끼리 묶어 「묶음 탭」(1줄) → 「세부 탭」(2줄)로 보인다.
   // 교인명부(구글시트 원장)와 교적·가정(교적 상세)은 같은 「교인」 묶음에 두고 이름으로 구분한다.
   const CATS = [
-    ['예배', ['주보설정', '방송설정', '채플 설교', '예배위원']],
+    ['예배', ['예배자료', '주보설정', '방송설정', '채널설정', '예배위원']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['공동의회 수정', '일정', '사역 · 팀', '사역보고']],
@@ -194,8 +199,13 @@
   // 예전 주소(?tab=live): 사이트관리 탭을 열고 방송설정을 바로 펼친다.
   if (wantLive) {
     const live = document.getElementById('tab-broadcast');
-    const once = () => { if (sitePanel()?.contains(extras)) { openSite(); select(live); return true; } return false; };
-    if (!once()) { const w = new MutationObserver(() => { if (once()) w.disconnect(); }); w.observe(document.body, { childList: true, subtree: true }); setTimeout(() => w.disconnect(), 20000); }
+    // 권한 확인이 끝나 「사이트관리」가 보인 뒤에 연다. 먼저 펼치면 방송실이 숨은 채 카메라만 켜지고 화면은 공지사항에 머문다(2026-12-24 신고).
+    const once = () => {
+      const site = document.getElementById('ekodi-mypage-tab-site');
+      if (!site || site.hidden || !sitePanel()?.contains(extras)) return false;
+      openSite(); select(live); return true;
+    };
+    if (!once()) { const w = new MutationObserver(() => { if (once()) w.disconnect(); }); w.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); setTimeout(() => w.disconnect(), 20000); }
   }
   // 예전 주소(?tab=prep): 관리자임이 확인되어 버튼이 보이면 바로 펼친다.
   if (wantPrep && prepBtn) {

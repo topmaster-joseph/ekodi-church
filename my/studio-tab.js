@@ -2,10 +2,11 @@
 // The studio stays a single source at /live/church/ (EKODI Live module); it is framed same-origin
 // with embed=church-mypage, which the platform allows only for a same-origin iframe navigation.
 // Host permission is still checked by the studio itself; nothing here widens it.
-(() => {
-  'use strict';
-  const tab = document.getElementById('tab-broadcast');
-  const slot = document.getElementById('panel-studio');
+// 2026-12-24: 「채널설정」(tab-channel → panel-channel)도 같은 방송 준비실을 송출(채널) 탭으로 바로 연다.
+'use strict';
+[['tab-broadcast', 'panel-studio', ''], ['tab-channel', 'panel-channel', 'delivery']].forEach(([tabId, slotId, studioTab]) => {
+  const tab = document.getElementById(tabId);
+  const slot = document.getElementById(slotId);
   if (!tab || !slot) return;
   // 다른 화면의 「방송 준비」 링크는 단독 방송 화면이 아니라 이 탭(?tab=live)으로 온다(2026-12-20 소유자 지시).
   // 그 링크가 실어 온 방송 종류(activity)·제목(title)·날짜(date)만 검사해 방송 준비실에 넘긴다.
@@ -19,6 +20,7 @@
     if (date) q.set('date', date);
     if (title) q.set('title', title);
     if (embed) q.set('embed', 'church-mypage');
+    if (studioTab) q.set('studioTab', studioTab);
     return '/live/church/?' + q.toString();
   }
   const NEW_WINDOW = studioUrl(false);
@@ -51,7 +53,7 @@
     frame = document.createElement('iframe');
     frame.className = 'studio-frame';
     frame.title = 'EKODI Live 방송 준비실';
-    frame.src = (activity !== 'sunday' || title || date) ? studioUrl(true) : slot.dataset.studioSrc;
+    frame.src = (activity !== 'sunday' || title || date || studioTab) ? studioUrl(true) : slot.dataset.studioSrc;
     frame.allow = 'camera; microphone; display-capture; fullscreen; autoplay; clipboard-write';
     frame.setAttribute('allowfullscreen', '');
     frame.addEventListener('load', () => {
@@ -75,4 +77,4 @@
   document.addEventListener('ekodi:church-admin-tab', refresh);
   tab.addEventListener('click', () => setTimeout(refresh, 0));
   refresh();
-})();
+});

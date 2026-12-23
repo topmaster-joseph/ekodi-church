@@ -188,3 +188,16 @@ body:not(:has(main :target)) main > .hero .overview-grid a:focus-visible{
 /* 에코디선교회 카드 → 국내외 선교여행 목록 (ekodi-platform #12047) */
 .community-card-link { display: inline-block; margin-top: .65rem; color: #1d4d3a; font-weight: 700; font-size: .9rem; text-decoration: none; }
 .community-card-link:hover, .community-card-link:focus-visible { text-decoration: underline; }
+/* 2026-12-24: 휴대폰 「예배안내」는 큰 문구보다 예배 시간이 첫 화면에 보이게 한다. */
+@media(max-width:800px){
+  #worship.section{padding:22px 20px 28px}
+  #worship .section-label{display:none}
+  #worship .worship-grid{gap:0}
+  #worship h2{margin:8px 0 0;font-size:clamp(23px,6.6vw,32px);line-height:1.4;word-break:keep-all}
+  #worship .schedule{margin-top:12px}
+  #worship .schedule>div{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;padding:13px 0!important;text-align:left}
+  #worship .schedule :is(span,strong,small){width:auto;text-align:left!important}
+  #worship .schedule span{flex:0 0 64px;font-size:13px}
+  #worship .schedule strong{flex:1 1 auto;margin:0;font-size:17px}
+  #worship .schedule small{display:inline;flex:0 0 auto;margin:0}
+}

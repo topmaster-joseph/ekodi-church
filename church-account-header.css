@@ -71,3 +71,14 @@
   .site-header.church-header-simple .church-account:has(.church-account-signed:not([hidden])){order:5;flex:1 0 100%;justify-content:flex-end;margin-left:0}
   .site-header .church-account .church-account-name.church-account-my{max-width:150px}
 }
+/* 2026-12-24: 휴대폰에서 로그인 머리글을 한 줄로 줄여 본문을 먼저 보인다. 로고 기호 대신 교회 이름을 남기고, 아주 좁은 화면은 두 줄을 유지한다. */
+@media(min-width:350px) and (max-width:560px){
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])){flex-wrap:nowrap!important;gap:6px!important;min-height:58px!important;padding:6px 12px!important}
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) :is(.brand-mark,.brand small){display:none!important}
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .brand strong{font-size:17px!important}
+  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .menu-button{order:6;margin-left:0}
+  .site-header.church-header-simple .church-account:has(.church-account-signed:not([hidden])){order:5;flex:1 1 auto;min-width:0;gap:5px;margin-left:auto}
+  .site-header.church-header-simple .church-account-signed:not([hidden]){gap:5px;flex:0 1 auto}
+  .site-header.church-header-simple .church-account .church-account-name.church-account-my{max-width:92px;padding:7px 9px}
+  .site-header.church-header-simple .church-account-logout{padding:7px 4px;border-color:transparent}
+}
