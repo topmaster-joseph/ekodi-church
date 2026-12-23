@@ -242,7 +242,7 @@ async function loadReviews(){
     const items=dates.map(date=>({date,page:pages[date]||''}));
     // 초안 명령 없이: 이번·다음 모임 초안이 없으면 공통본문으로 자동 생성합니다(비공개).
     await autoDrafts(dates.slice(1));
-    const data=items.length?await rest(TABLE+'?select=service_date,title,scripture,preacher,songs,notice,service_time,is_published&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
+    const data=items.length?await rest(TABLE+'?select=service_date,title,scripture,preacher,songs,prayer,notice,service_time,is_published'+(SITE==='mission'?',sermon':'')+'&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     // Google Drive originals (managers only; the table is closed to the public).
     let src={};try{const s=SITE==='church'&&items.length?await rest('church_worship_sources?select=service_date,bulletin_url,sermon_url,slides_url&service_type=eq.sunday&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];src=Object.fromEntries((s||[]).map(r=>[r.service_date,r]))}catch{}
@@ -275,7 +275,7 @@ document.addEventListener('click',async event=>{
   const button=event.target.closest('[data-review]');if(!button)return;
   const date=button.closest('[data-date]')?.dataset.date;if(!date||!sb.ready)return;
   const publish=button.dataset.review==='publish';
-  if(!confirm(publish?`${date} 예배자료를 최종 검토했고 일반에 공개합니다.`:`${date} 예배자료를 다시 비공개로 돌립니다.`))return;
+  if(!confirm(publish?`${date} ${SITE==='mission'?'에코디선교회 토요모임 순서지·나눔원고':'예배자료'}를 최종 검토했고 일반에 공개합니다.`:`${date} ${SITE==='mission'?'토요모임 자료':'예배자료'}를 다시 비공개로 돌립니다.`))return;
   button.disabled=true;
   let data=null,error=null;
   try{data=await rest(TABLE+'?service_type=eq.'+SITE_SERVICE+'&service_date=eq.'+date,{method:'PATCH',body:{is_published:publish,updated_at:new Date().toISOString()},prefer:'return=representation'})}catch(e){error=e}
@@ -450,12 +450,23 @@ async function persist(published=false){
   return p;
 }
 async function saveDraft(){try{await persist(false);setStatus('webStatus','초안 저장됨')}catch(error){alert(`저장 실패: ${error.message}`)}}
-function bulletinHtml(p){return`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</title><style>body{font-family:serif;max-width:760px;margin:40px auto;padding:24px;color:#222}h1{text-align:center;margin-bottom:6px}.meta{text-align:center;color:#555;margin-bottom:30px}.row{padding:12px 0;border-bottom:1px solid #ddd}.row b{display:inline-block;width:110px}.notice{white-space:pre-wrap}@media print{button{display:none}}</style><h1>에코디교회 ${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</h1><div class="meta">${esc(p.date)} · ${esc(p.time)}</div><div class="row"><b>본문</b>${esc(p.scripture)}</div><div class="row"><b>말씀</b>${esc(p.title)}</div><div class="row"><b>설교</b>${esc(p.preacher)}</div><div class="row"><b>찬양</b><span style="white-space:pre-wrap">${esc(p.songs)}</span></div><div class="row"><b>대표기도</b>${esc(p.prayer)}</div><div class="row"><b>식사준비</b>${esc(p.meal)}</div><div class="row"><b>공지</b><span class="notice">${esc(p.notice)}</span></div><p style="margin-top:36px;text-align:center">말씀대로 살아내고 살려내는 공동체 · EKODI CHURCH</p><button onclick="print()">인쇄 / PDF 저장</button></html>`}
+// MISSION-SATURDAY-SHEET-001 (2026-12-23 소유자 지시): 토요모임은 에코디교회가 아니라 「에코디선교회 토요모임」입니다.
+// 순서지·PPT·방송 제목의 소속은 모임 종류로 정하고, 토요모임은 기본 순서(여는찬양·말씀 읽기·하브루타 나눔·결단찬양·마침기도)대로
+// 순서 · 내용 · 담당 3칸 순서지, 하브루타 나눔원고, 방송 설정을 함께 보여 줍니다. 공개는 여전히 '검토 완료 · 공개'로만 합니다.
+function orgFor(p){return (p?.service||p?.service_type)==='saturday'?'에코디선교회':'에코디교회'}
+function songsFor(text,slot){const out=[];for(const line of String(text||'').split(/\r?\n/)){const m=line.trim().match(/^([^:：]{1,20})[:：]\s*(.*)$/);if(m&&m[1].trim()===slot)out.push(m[2].trim())}return out.join(', ')}
+function sharingSections(sermon){const secs=Array.isArray(sermon?.sections)?sermon.sections:[];return secs.map(x=>({title:String(x?.title||'').trim(),paras:(Array.isArray(x?.paras)?x.paras:[]).map(v=>String(v||'').trim()).filter(Boolean)})).filter(x=>x.title||x.paras.length)}
+function sharingQuestions(sermon){const q=sharingSections(sermon).find(x=>/질문/.test(x.title));return q?q.paras:[]}
+function yymmdd(date){return String(date||'').replace(/-/g,'').slice(2)}
+function broadcastInfo(p){const label=orgFor(p)+' '+(p.service==='saturday'?'토요모임':'주일모임');const home=p.service==='saturday'?'https://ekodi.kr/ekodimission/':'https://ekodi.kr/ekodichurch/';
+  return {title:[p.title,label,yymmdd(p.date)].filter(Boolean).join(' | '),description:[p.title,p.scripture?'말씀: '+p.scripture:'',p.preacher?'말씀나눔: '+p.preacher:'',label+' 라이브',home].filter(Boolean).join('\n'),
+    studio:(p.service==='saturday'?'/ekodimission/live':'../live/')+'?'+new URLSearchParams({mode:'studio',service:label,date:p.date||'',title:p.title||'',scripture:p.scripture||'',preacher:p.preacher||'',notice:p.notice||''}).toString()}}
+function bulletinHtml(p){return`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</title><style>body{font-family:serif;max-width:760px;margin:40px auto;padding:24px;color:#222}h1{text-align:center;margin-bottom:6px}.meta{text-align:center;color:#555;margin-bottom:30px}.row{padding:12px 0;border-bottom:1px solid #ddd}.row b{display:inline-block;width:110px}.notice{white-space:pre-wrap}@media print{button{display:none}}</style><h1>${esc(orgFor(p))} ${esc(p.serviceName)} ${p.service==='saturday'?'순서지':'주보'}</h1><div class="meta">${esc(p.date)} · ${esc(p.time)}</div><div class="row"><b>본문</b>${esc(p.scripture)}</div><div class="row"><b>말씀</b>${esc(p.title)}</div><div class="row"><b>${p.service==='saturday'?'말씀나눔':'설교'}</b>${esc(p.preacher)}</div><div class="row"><b>찬양</b><span style="white-space:pre-wrap">${esc(p.songs)}</span></div><div class="row"><b>${p.service==='saturday'?'마침기도':'대표기도'}</b>${esc(p.prayer)}</div><div class="row"><b>식사준비</b>${esc(p.meal)}</div><div class="row"><b>공지</b><span class="notice">${esc(p.notice)}</span></div><p style="margin-top:36px;text-align:center">말씀대로 살아내고 살려내는 공동체 · ${p.service==='saturday'?'EKODI MISSION':'EKODI CHURCH'}</p><button onclick="print()">인쇄 / PDF 저장</button></html>`}
 function openBulletin(){saveLocal();const w=window.open('','_blank');w.document.write(bulletinHtml(payload()));w.document.close();setStatus('bulletinStatus')}
-function pptHtml(p,songImages=[]){const slides=[['에코디교회 '+p.serviceName,`${p.date} · ${p.time}`],[p.scripture||'오늘의 말씀',p.title||'말씀으로 삶을 읽습니다'],['찬양',p.songs||'찬양 순서'],['말씀',`${p.title||''}\n${p.scripture||''}\n${p.preacher||''}`],['공동체 소식',p.notice||'함께 나눌 소식'],['보냄','들은 말씀을 오늘의 삶으로 살아냅니다.']];const imageSlides=songImages.map(s=>`<section class="slide img"><img src="${s.src}" alt="${esc(s.title)}"></section>`).join('');return`<html><head><meta charset="utf-8"><style>@page{size:13.333in 7.5in;margin:0}.slide.img{padding:0}.slide.img img{max-width:100%;max-height:100%;object-fit:contain}body{margin:0;font-family:Arial,sans-serif}.slide{page-break-after:always;width:13.333in;height:7.5in;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1in;box-sizing:border-box}.slide h1{font-size:34pt}.slide p{font-size:22pt;white-space:pre-wrap;line-height:1.5}</style></head><body>${slides.map((s,i)=>`<section class="slide"><h1>${esc(s[0])}</h1><p>${esc(s[1])}</p></section>`+(i===2?imageSlides:'')).join('')}</body></html>`}
+function pptHtml(p,songImages=[]){const sat=p.service==='saturday';const qs=sat?(p.questions||[]):[];const slides=sat?[[orgFor(p)+' '+p.serviceName,`${p.date} · ${p.time}`],['여는찬양',songsFor(p.songs,'여는찬양')||'곡 미정'],['말씀 읽기',`${p.scripture||'공통본문 확인필요'}\n${p.title||''}`],['하브루타 나눔',`${p.title||''}\n${p.preacher||''}`],...qs.map((q,i)=>['나눔 질문 '+(i+1),q]),['결단찬양',songsFor(p.songs,'결단찬양')||'곡 미정'],['마침기도',p.prayer||'인도자'],['모임 소식',p.notice||'함께 나눌 소식'],['보냄','들은 말씀을 오늘의 삶으로 살아냅니다.']]:[[orgFor(p)+' '+p.serviceName,`${p.date} · ${p.time}`],[p.scripture||'오늘의 말씀',p.title||'말씀으로 삶을 읽습니다'],['찬양',p.songs||'찬양 순서'],['말씀',`${p.title||''}\n${p.scripture||''}\n${p.preacher||''}`],['공동체 소식',p.notice||'함께 나눌 소식'],['보냄','들은 말씀을 오늘의 삶으로 살아냅니다.']];const imgAt=sat?1:2;const imageSlides=songImages.map(s=>`<section class="slide img"><img src="${s.src}" alt="${esc(s.title)}"></section>`).join('');return`<html><head><meta charset="utf-8"><style>@page{size:13.333in 7.5in;margin:0}.slide.img{padding:0}.slide.img img{max-width:100%;max-height:100%;object-fit:contain}body{margin:0;font-family:Arial,sans-serif}.slide{page-break-after:always;width:13.333in;height:7.5in;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1in;box-sizing:border-box}.slide h1{font-size:34pt}.slide p{font-size:22pt;white-space:pre-wrap;line-height:1.5}</style></head><body>${slides.map((s,i)=>`<section class="slide"><h1>${esc(s[0])}</h1><p>${esc(s[1])}</p></section>`+(i===imgAt?imageSlides:'')).join('')}</body></html>`}
 async function downloadPpt(){saveLocal();const p=payload();let songImages=[];try{songImages=await praiseImagesForPpt()}catch(e){console.warn('[praise images]',e.message)}const blob=new Blob([pptHtml(p,songImages)],{type:'application/vnd.ms-powerpoint'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${p.date||'service'}-${p.serviceName}-EKODI.ppt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setStatus('pptStatus')}
 async function publishWebsite(){try{await persist(true);setStatus('webStatus','홈페이지 게시됨');return true}catch(error){alert(`게시 실패: ${error.message}`);return false}}
-function openLive(){saveLocal();const p=payload();const q=new URLSearchParams({mode:'studio',service:p.serviceName,date:p.date,title:p.title,scripture:p.scripture,preacher:p.preacher,notice:p.notice});setStatus('liveStatus','스튜디오 연결');window.open(`../live/?${q.toString()}`,'_blank')}
+function openLive(){saveLocal();const p=payload();const q=new URLSearchParams({mode:'studio',service:p.serviceName,date:p.date,title:p.title,scripture:p.scripture,preacher:p.preacher,notice:p.notice});setStatus('liveStatus','스튜디오 연결');window.open(SITE==='mission'?broadcastInfo({...p,service:'saturday'}).studio:`../live/?${q.toString()}`,'_blank')}
 
 document.querySelectorAll('.service-tab').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('.service-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');service=btn.dataset.service;loadLocal();await loadRemote();await applyCommonScripture();await loadBulletinEditor()}));
 ['serviceDate','scripture','title','preacher','songs','prayer','notice','meal'].forEach(id=>$(id).addEventListener('input',render));
@@ -551,6 +562,23 @@ async function autoDrafts(dates){
 async function praiseRow(date){
   try{return (await rest(`church_worship_praise?select=items,slides_url,contributor_name,submitted_at,expires_at&service_type=eq.${SITE_SERVICE}&service_date=eq.${date}&limit=1`))?.[0]||null}catch{return null}
 }
+// 토요모임 3칸 순서지(순서 · 내용 · 담당)와 나눔원고 · 마침기도 · 방송 설정 (MISSION-SATURDAY-SHEET-001)
+function missionOrderHtml(rows,row,bySlot,songHtml){
+  const detail={'말씀 읽기':row?.scripture||'공통본문 확인필요','하브루타 나눔':row?.title?'「'+row.title+'」':'제목 확인필요','마침기도':row?.prayer?'아래 기도문':'기도문 미정'};
+  const who={'하브루타 나눔':row?.preacher||'인도자'};
+  return `<ol class="sheet-order sheet-order--3col">${rows.map(r=>`<li class="${r.song?'is-song':''}"><span class="sheet-name">${esc(r.name)}</span>${r.song?`<span class="sheet-songs">${songHtml(bySlot.get(r.name))}</span>`:`<span class="sheet-detail">${esc(detail[r.name]||r.detail||'')}</span>`}<span class="sheet-who-col">${esc(who[r.name]||r.who||'')}</span></li>`).join('')}</ol>`;
+}
+function missionDocsHtml(row,date){
+  if(!row)return '';
+  const secs=sharingSections(row.sermon);
+  const p={service:'saturday',date,title:row.title||'',scripture:row.scripture||'',preacher:row.preacher||'',notice:row.notice||''};const b=broadcastInfo(p);
+  const manuscript=secs.length?secs.map(x=>`<h4>${esc(x.title)}</h4>${/질문/.test(x.title)?`<ol>${x.paras.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:x.paras.map(v=>`<p>${esc(v)}</p>`).join('')}`).join(''):'<p class="sheet-empty">나눔원고 초안이 아직 없습니다.</p>';
+  return `<div class="sheet-docs">
+    <details class="sheet-doc" open><summary>하브루타 나눔원고</summary>${manuscript}</details>
+    <details class="sheet-doc"><summary>마침기도</summary><p>${esc(row.prayer||'기도문 미정')}</p></details>
+    <details class="sheet-doc"><summary>방송 설정</summary><dl><dt>방송 제목</dt><dd>${esc(b.title)}</dd><dt>방송 설명</dt><dd class="pre">${esc(b.description)}</dd></dl><p class="sheet-note">방송 예약·송출은 자동으로 시작하지 않습니다. 스튜디오에서 직접 확인해 주세요.</p><a class="source" href="${esc(b.studio)}" target="_blank" rel="noopener">라이브 스튜디오 열기 ↗</a></details>
+  </div>`;
+}
 async function renderSheet(date,{row,page,src}={}){
   const box=document.querySelector(`[data-sheet="${CSS.escape(date||'')}"]`);if(!box||!WO)return;
   box.innerHTML='<p class="sheet-loading">순서지를 불러오는 중…</p>';
@@ -568,8 +596,8 @@ async function renderSheet(date,{row,page,src}={}){
   const canApply=Boolean(text&&row&&!row.is_published&&text!==(row.songs||''));
   box.innerHTML=`<div class="sheet">
     <div class="sheet-head"><b>${esc(row?.title||'제목 미정')}</b><span>${esc([row?.scripture,row?.preacher].filter(Boolean).join(' · ')||'본문 확인필요')}</span></div>
-    <ol class="sheet-order">${rows.map(r=>r.song?`<li class="is-song"><span class="sheet-name">${esc(r.name)}</span><span class="sheet-songs">${songHtml(bySlot.get(r.name))}</span></li>`:`<li><span class="sheet-name">${esc(r.name)}</span><span class="sheet-detail">${esc(r.detail||r.who)}</span></li>`).join('')}</ol>
-    ${order.source==='default'?`<p class="sheet-note">${SITE_SERVICE==='saturday'?'토요모임 기본 순서입니다(확인필요).':'이 주일 자료가 아직 없어 기본 순서로 보여 줍니다.'}</p>`:''}
+    ${SITE==='mission'?missionOrderHtml(rows,row,bySlot,songHtml):`<ol class="sheet-order">${rows.map(r=>r.song?`<li class="is-song"><span class="sheet-name">${esc(r.name)}</span><span class="sheet-songs">${songHtml(bySlot.get(r.name))}</span></li>`:`<li><span class="sheet-name">${esc(r.name)}</span><span class="sheet-detail">${esc(r.detail||r.who)}</span></li>`).join('')}</ol>`}${SITE==='mission'?missionDocsHtml(row,date):''}
+    ${order.source==='default'?`<p class="sheet-note">${SITE_SERVICE==='saturday'?'에코디선교회 토요모임 기본 순서입니다. 내용·찬양은 초안이며 목사님 확인 후 공개합니다.':'이 주일 자료가 아직 없어 기본 순서로 보여 줍니다.'}</p>`:''}
     <div class="sheet-ppt">${ppt}</div>
     <p class="sheet-who">${who}</p>
     <div class="sheet-actions">${canApply?`<button type="button" data-praise-apply="${esc(date)}">받은 찬양을 ${DOC_NAME}에 반영</button>`:''}${praise?`<button type="button" data-praise-rotate="${esc(date)}">새 링크로 바꾸기</button><button type="button" data-praise-revoke="${esc(date)}">링크 끄기</button>`:''}</div>
@@ -621,7 +649,7 @@ async function praiseImagesForPpt(date=$('serviceDate').value){
 }
 async function downloadPptFor(date){
   const r=sheetCtx.rows?.[date]||{};
-  const p={service:SITE_SERVICE,serviceName:names[SITE_SERVICE],time:r.service_time||defaultTimes[SITE_SERVICE],date,scripture:r.scripture||'',title:r.title||'',preacher:r.preacher||'',songs:r.songs||'',notice:r.notice||''};
+  const p={service:SITE_SERVICE,serviceName:names[SITE_SERVICE],time:r.service_time||defaultTimes[SITE_SERVICE],date,scripture:r.scripture||'',title:r.title||'',preacher:r.preacher||'',songs:r.songs||'',prayer:r.prayer||'',notice:r.notice||'',questions:sharingQuestions(r.sermon)};
   let imgs=[];try{imgs=await praiseImagesForPpt(date)}catch{}
   const blob=new Blob([pptHtml(p,imgs)],{type:'application/vnd.ms-powerpoint'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${date}-${p.serviceName}-EKODI.ppt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
