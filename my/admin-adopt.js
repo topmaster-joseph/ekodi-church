@@ -17,7 +17,7 @@
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
   const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
-    pair('tab-roster', 'panel-roster')].filter(([b, p]) => b && p);
+    pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   let catBar = null, catFrame = null, currentCat = '';
   function select(btn) {
@@ -66,7 +66,7 @@
     if (catBar && hubBar) { const host = hubBar.closest('[data-ekodi-site-admin-hub]'); if (host) categorize(host, hubBar); }
   }
   const watchButtons = new MutationObserver(syncButtons);
-  [presenceLink, roster].forEach(n => n && watchButtons.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
+  [presenceLink, roster, document.getElementById('tab-assembly-edit')].forEach(n => n && watchButtons.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
   if (membership) watchButtons.observe(membership, { childList: true });
   syncButtons();
   // 공통 사이트관리 버튼 줄이 그려지면 교회 버튼을 그 줄 맨 앞에, 교회 화면을 그 줄 바로 아래에 둔다.
@@ -98,7 +98,7 @@
     ['예배', ['주보설정', '방송설정', '채플 설교', '예배위원']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
-    ['사역', ['일정', '사역 · 팀', '사역보고']],
+    ['사역', ['공동의회 수정', '일정', '사역 · 팀', '사역보고']],
     ['재정', ['헌금관리', '수입지출 원장', '회계관리', '통장 · 이체', '기부금영수증']],
     ['소통', ['소식', '채널 관리', '마케팅 AI', '문서보관']]
   ];

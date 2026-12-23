@@ -124,3 +124,11 @@
   a{color:inherit;text-decoration:none}
   .is-editing [data-k]{outline:0;background:none}
 }
+
+/* 사이트관리 › 공동의회 수정(같은 사이트 프레임): 머리글·바닥글은 바깥 마이페이지가 보여 준다. */
+html[data-assembly-embed] :is(.site-header,.site-footer,.church-shell-spacer,.church-section-subnav,.assembly-hero,.assembly-print){display:none!important}
+html[data-assembly-embed] body{padding-top:0!important;background:transparent}
+html[data-assembly-embed] .assembly-main{display:flex;flex-direction:column}
+html[data-assembly-embed] .assembly-editbar{order:-1;position:sticky;top:0;left:auto;bottom:auto;transform:none;width:auto;margin:0;border-width:0 0 1px;border-radius:0;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+html[data-assembly-embed] .assembly-body{padding-top:10px;padding-bottom:24px}
+html[data-assembly-embed] .assembly-sticky{position:static!important}

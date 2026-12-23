@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122303">
+  <link rel="stylesheet" href="./styles.css?v=2026122304">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -66,6 +66,7 @@
         <button type="button" role="tab" id="tab-chapel" aria-controls="panel-chapel" aria-selected="false" aria-expanded="false" hidden>채플 설교</button>
         <button type="button" role="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="false" aria-expanded="false" hidden>현장 출결</button>
         <button type="button" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false" aria-expanded="false" hidden>예배위원</button>
+        <button type="button" role="tab" id="tab-assembly-edit" aria-controls="panel-assembly-edit" aria-selected="false" aria-expanded="false" hidden>공동의회 수정</button>
       </nav>
       <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-broadcast" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage" hidden></section>
@@ -80,6 +81,8 @@
       </section>
       <section class="worship-detail" id="panel-membership" hidden><div id="adminMembership" class="admin-membership"></div></section>
       <section class="worship-detail" id="panel-roster" role="tabpanel" aria-labelledby="tab-roster" hidden><div id="adminRoster" class="admin-roster" hidden></div></section>
+      <!-- 공동의회 자료 수정은 여기(사이트관리)에서만 한다(2026-12-23 소유자 지시). 교인 화면과 전체 화면은 보기만 한다. 저장 권한은 교회 게시판 서버가 다시 확인한다. -->
+      <section class="worship-detail" id="panel-assembly-edit" role="tabpanel" aria-labelledby="tab-assembly-edit" data-assembly-src="/ekodichurch/assembly/2026/?embed=my&amp;edit=1" hidden></section>
       </div>
       <div id="siteAdminHub" data-ekodi-site-admin-hub="ekodi-church" hidden></div>
     </section>
@@ -88,7 +91,7 @@
       <div id="inlineNotices" class="my-notices" aria-live="polite"><p class="my-notice-empty">공지사항을 불러오는 중입니다.</p></div>
       <p class="inline-full-link"><a href="/ekodichurch/notices/">공지사항 전체 보기 →</a></p>
     </section>
-    <!-- 회원 화면만 보인다. 사역자 수정·인쇄는 전체 화면(/assembly/2026/)에서 한다. 탭을 처음 열 때 assembly-inline.js가 자료를 불러온다. -->
+    <!-- 회원 화면만 보인다. 수정은 「사이트관리 › 공동의회 수정」, 인쇄는 전체 화면(/assembly/2026/)에서 한다. 탭을 처음 열 때 assembly-inline.js가 자료를 불러온다. -->
     <section class="member-panel" id="panel-assembly" role="tabpanel" aria-labelledby="tab-assembly" tabindex="0" hidden>
       <div class="member-panel-heading"><h2 id="assembly-title">공동의회</h2><p id="assembly-lead"></p></div>
       <div class="my-assembly">
@@ -174,11 +177,12 @@
   <script src="./inline-pages.js?v=20261220" defer></script>
   <script src="./worship-checkin.js?v=20261220" defer></script>
   <script src="./notices-inline.js?v=20261223" defer></script>
-  <script src="./assembly-inline.js?v=2026122303" defer></script>
+  <script src="./assembly-inline.js?v=2026122304" defer></script>
+  <script src="./assembly-edit-tab.js?v=2026122304" defer></script>
   <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./member-link.js?v=2026122302" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
-  <script src="./admin-adopt.js?v=2026122301" defer></script>
+  <script src="./admin-adopt.js?v=2026122304" defer></script>
   <script src="./studio-tab.js?v=20261220" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>

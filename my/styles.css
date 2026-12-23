@@ -385,3 +385,6 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .my-assembly-meta{margin:0 0 10px;font-weight:700;color:#1f5b4a;word-break:keep-all}
 .my-assembly .assembly-nav{flex-wrap:wrap;margin:0 0 12px}
 .my-assembly .as-sec{scroll-margin-top:90px}
+
+/* 사이트관리 › 공동의회 수정 */
+#panel-assembly-edit .assembly-edit-frame{display:block;width:100%;height:max(560px,calc(100dvh - 190px));border:1px solid #dae2d7;border-radius:14px;background:#fbfaf6}
