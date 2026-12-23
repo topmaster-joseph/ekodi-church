@@ -11,7 +11,7 @@ test('사이트관리 holds 예배설정 and 방송설정 as tab buttons, each o
   assert.match(extras, /id="tab-broadcast" aria-controls="panel-studio"[^>]*>방송설정</);
   assert.match(extras, /id="panel-studio" role="tabpanel"[^>]*data-studio-src="\/live\/church\/\?mode=studio&amp;activity=sunday&amp;embed=church-mypage"/);
   assert.doesNotMatch(extras, /<a href="\/live\/church\/\?mode=studio&amp;activity=sunday">방송 준비실<\/a>/, 'no separate page link any more');
-  assert.match(html, /studio-tab\.js\?v=20261220/);
+  assert.match(html, /studio-tab\.js\?v=2026122401/);
 });
 
 test('tab buttons are exclusive and the studio frame mounts only when 방송설정 is open', () => {
