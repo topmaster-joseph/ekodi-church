@@ -88,7 +88,7 @@
     if (!document.querySelector('link[href*="church-account-header.css"]')) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = '/ekodichurch/church-account-header.css?v=20261223a';
+      css.href = '/ekodichurch/church-account-header.css?v=20261224a';
       document.head.appendChild(css);
     }
     if (document.querySelector('script[src*="church-account-header.js"]')) return;
