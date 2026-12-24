@@ -25,6 +25,12 @@ test('every church footer carries gatherings and quick links (소식지 → 마�
     assert.match(footer, /<a href="\/ekodichurch\/my\/">마이페이지<\/a>/, path);
     assert.match(footer, /고유번호 307-82-82097/, path);
     assert.doesNotMatch(footer, /010-/, path);
+    // CHURCH-FOOTER-003 (2026-12-25 소유자 「불필요한 링크 문구 삭제」): 상단 메뉴와 겹치는 주요일정, 위 이메일과 겹치는 문의, 맨 위로 링크는 두지 않는다.
+    assert.doesNotMatch(footer, />주요일정<\/a>/, path);
+    assert.doesNotMatch(footer, />문의<\/a>/, path);
+    assert.doesNotMatch(footer, /맨 위로/, path);
+    assert.match(footer, /개인정보처리방침/, path);
+    assert.match(footer, /이용약관/, path);
   }
   assert.ok(footers >= 12, 'all church user pages');
   const css = readFileSync(new URL('../church-footer.css', import.meta.url), 'utf8');
