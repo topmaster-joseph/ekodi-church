@@ -61,7 +61,7 @@
     const b6 = d.budget2026, b7 = d.budget2027, m = d.meeting;
     const votes = d.agenda.filter(a => a.kind === '의결').length;
     const in7 = sum(b7.income, 'amount'), ex7 = sum(b7.expense, 'amount'), in6 = sum(b6.income, 'budget');
-    const card = (label, value, sub, href) => '<a class="as-card" href="#' + href + '"><span>' + label + '</span><b>' + value + '</b><small>' + sub + '</small></a>';
+    const card = (label, value, sub, href) => '<a class="as-card" data-sec="' + href + '" href="#' + href + '"><span>' + label + '</span><b>' + value + '</b><small>' + sub + '</small></a>';
     return '<section class="as-sec as-glance" id="glance" aria-labelledby="glance-h"><h2 id="glance-h">한눈에 보기</h2><div class="as-cards">'
       + card('일시', esc(m.date.slice(5).replace('-', '.')) + ' (주일) ' + esc(m.time || ''), m.dateConfirmed ? '확정' : '안 · 확인필요', 'overview')
       + card('의결 안건', votes + '건', '사역계획·예산·감사·결산일정', 'agenda')
@@ -146,6 +146,41 @@
     return '<section class="as-sec" id="' + id + '" aria-labelledby="' + id + '-h"><h2 id="' + id + '-h">' + title + '</h2>' + (hint ? '<p class="as-hint">' + hint + '</p>' : '') + body + '</section>';
   }
 
+  // 세부 탭: 누르면 그 내용만 바로 아래에 보인다(2026-12-24 소유자 지시). 인쇄에는 전체가 나온다.
+  let current = 'glance';
+  function showSection(id, move) {
+    if (!NAV.some(([k]) => k === id)) return false;
+    current = id;
+    const content = $('assembly-content');
+    for (const s of content.querySelectorAll('.as-sec')) s.hidden = s.id !== id;
+    for (const a of $('assembly-nav').children) {
+      const on = a.dataset.sec === id;
+      a.setAttribute('aria-selected', String(on));
+      a.tabIndex = on ? 0 : -1;
+    }
+    if (move) {
+      const top = content.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.7) $('assembly-nav').scrollIntoView({block: 'start'});
+    }
+    return true;
+  }
+  // 탭과 「한눈에」 카드가 같은 방식으로 내용을 연다.
+  function onSection(e) {
+    const link = e.target.closest('a[data-sec]');
+    if (!link) return;
+    e.preventDefault();
+    showSection(link.dataset.sec, true);
+    if (!VIEW_ONLY && !EDIT_MODE) history.replaceState(history.state, '', '#' + link.dataset.sec);
+  }
+  function onSectionKey(e) {
+    const step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (!step && e.key !== ' ') return;
+    e.preventDefault();
+    const at = NAV.findIndex(([k]) => k === current);
+    showSection(NAV[(at + (step || 0) + NAV.length) % NAV.length][0], true);
+    $('assembly-nav').querySelector('[aria-selected="true"]').focus();
+  }
+
   const NAV = [['glance', '한눈에'], ['overview', '개요'], ['agenda', '회의순서'], ['report', '2026 사역'], ['finance', '2026 재정'], ['plan', '2027 계획'], ['budget', '2027 예산'], ['attend', '참석']];
 
   function render() {
@@ -158,7 +193,7 @@
     draft.hidden = d.status === 'final';
     draft.innerHTML = '<strong>' + (d.status === 'final' ? '' : '의결 전 회의 자료') + '</strong> · 빨간 「확인필요」는 통장 거래내역·회의록 서명본으로 확인한 뒤 채웁니다.'
       + ' <span class="as-src">' + (source === 'board' ? '교회 사역자 최종 저장: ' + esc(String(post?.updatedAt || '').slice(0, 16).replace('T', ' ')) : '기본 자료') + '</span>';
-    $('assembly-nav').innerHTML = NAV.map(([k, l]) => '<a href="#' + k + '">' + l + '</a>').join('');
+    $('assembly-nav').innerHTML = NAV.map(([k, l]) => '<a role="tab" data-sec="' + k + '" aria-controls="' + k + '" href="#' + k + '">' + l + '</a>').join('');
     $('assembly-content').innerHTML = glance(d) + overview(d) + agenda(d) + report(d) + finance(d) + plan(d) + budget(d) + attend(d);
     const content = $('assembly-content');
     content.classList.toggle('is-editing', editing);
@@ -169,6 +204,7 @@
         else el.innerHTML = esc(el.textContent).replace(/확인필요/g, '<span class="as-need">확인필요</span>');
       }
     });
+    showSection(current);
     toolbar();
   }
 
@@ -363,10 +399,15 @@
       return;
     }
     render();
+    $('assembly-nav').addEventListener('click', onSection);
+    $('assembly-nav').addEventListener('keydown', onSectionKey);
+    $('assembly-content').addEventListener('click', onSection);
     if (!EDIT_MODE) followLive();
-    if (VIEW_ONLY) { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
+    showSection(location.hash.slice(1), true);
+    if (VIEW_ONLY) return;
+    window.addEventListener('hashchange', () => showSection(location.hash.slice(1), true));
     $('assembly-print').addEventListener('click', () => window.print());
-    if (!EDIT_MODE) { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); return; }
+    if (!EDIT_MODE) return;
     $('assembly-content').addEventListener('click', onEditClick);
     $('assembly-content').addEventListener('input', () => { dirty = true; });
     $('assembly-editbar').addEventListener('click', onToolbar);
@@ -375,7 +416,6 @@
     window.addEventListener('ekodi:auth-state', checkManager);
     window.addEventListener('ekodi:auth-logout', () => { token = ''; editing = false; render(); });
     window.addEventListener('storage', e => { if (e.key === AUTH_KEY) checkManager(); });
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     checkManager();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

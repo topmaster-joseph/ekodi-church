@@ -74,6 +74,11 @@
   [presenceLink, roster, document.getElementById('tab-assembly-edit')].forEach(n => n && watchButtons.observe(n, { attributes: true, attributeFilter: ['hidden'] }));
   if (membership) watchButtons.observe(membership, { childList: true });
   syncButtons();
+  function syncSelected() {
+    if (!hubBar || !hubFrame) return;
+    for (const [b, p] of tabs) b.setAttribute('aria-selected', String(!p.hidden));
+    for (const b of hubBar.querySelectorAll('[data-hub-item]')) b.setAttribute('aria-selected', String(!hubFrame.hidden && b.dataset.hubItem === hubFrame.dataset.hubItem));
+  }
   // 공통 사이트관리 버튼 줄이 그려지면 교회 버튼을 그 줄 맨 앞에, 교회 화면을 그 줄 바로 아래에 둔다.
   function merge() {
     const host = document.querySelector('[data-ekodi-site-admin-hub]');
@@ -82,6 +87,23 @@
     hubBar = bar; hubFrame = host.querySelector('.ekodi-admin-hub__frame');
     // 2026-12-20 18:45 소유자 지시: 버튼 디자인 동일하게 — 교회 버튼도 공통 버튼과 같은 클래스를 쓴다.
     tabs.forEach(([b]) => b.classList.add('ekodi-admin-hub__group'));
+    // 공통 사이트관리가 「분류 → 세부 탭」 두 단으로 바뀐 뒤(2026-12-23)에도 교회 묶음 탭이 세부 메뉴를 직접 연다(2026-12-24):
+    // 세부 메뉴마다 버튼을 하나씩 두고, 공통 분류 버튼·세부 줄은 숨긴다(같은 메뉴가 두 줄로 겹치지 않게).
+    const items = host.__ekodiHubItems;
+    if (Array.isArray(items) && items.length && !bar.dataset.churchItems) {
+      bar.dataset.churchItems = '1';
+      host.dataset.churchFlat = '1';
+      for (const b of bar.querySelectorAll('[data-hub-group]')) b.hidden = true;
+      for (const i of items) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ekodi-admin-hub__group'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+        b.dataset.hubItem = i.id; b.textContent = i.label;
+        b.addEventListener('click', () => host.__ekodiHubOpenKey(i.key));
+        bar.append(b);
+      }
+      // 공통 모듈은 화면이 열릴 때마다 분류 기준으로 선택 표시를 다시 매기므로, 실제로 열린 화면에 맞춰 바로잡는다.
+      new MutationObserver(syncSelected).observe(hubFrame, { attributes: true, attributeFilter: ['data-hub-item', 'hidden'] });
+    }
     // 「교회 현황」 공통 버튼은 교회 사이트관리에서 뺀다(2026-12-20 18:51 소유자 지시).
     for (const b of bar.querySelectorAll('[data-hub-item]')) if (b.textContent.trim() === '교회 현황') b.hidden = true;
     if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
@@ -105,7 +127,7 @@
     ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['공동의회 수정', '일정', '사역 · 팀', '사역보고']],
     ['재정', ['헌금관리', '수입지출 원장', '회계관리', '통장 · 이체', '기부금영수증']],
-    ['소통', ['소식', '마케팅 AI', '문서보관']]
+    ['소통', ['소식', '소식지 관리', '마케팅 AI', '문서보관']]
   ];
   // 2026-12-24 소유자 지시: 채널 설정은 「채널관리」 한 곳(방송 송출 탭 포함)으로 모으고 방송설정 옆에 둔다.
   const RENAME = { '채널 관리': '채널관리', '교적 · 가정': '교적 상세' };

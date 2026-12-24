@@ -19,7 +19,7 @@ test('수정은 사이트관리 안 프레임에서만 열리고, 교인 화면�
   assert.match(admin, /data-assembly-src="\/ekodichurch\/assembly\/2026\/\?embed=my&amp;edit=1" hidden/);
   assert.match(page, /window\.top === window \|\| q\.get\('embed'\) !== 'my' \|\| q\.get\('edit'\) !== '1'/);
   assert.match(page, /if \(!EDIT_MODE\) \{ bar\.hidden = true; bar\.innerHTML = ''; return; \}/);
-  assert.match(page, /if \(!EDIT_MODE\) \{[^\n]*return; \}\n    \$\('assembly-content'\)\.addEventListener\('click', onEditClick\)/);
+  assert.match(page, /if \(!EDIT_MODE\) return;\n    \$\('assembly-content'\)\.addEventListener\('click', onEditClick\)/);
   assert.match(read('my/admin-adopt.js'), /pair\('tab-assembly-edit', 'panel-assembly-edit'\)/);
   assert.match(read('my/assembly-edit-tab.js'), /me\?\.authenticated === true && me\.manage === true/);
 });
