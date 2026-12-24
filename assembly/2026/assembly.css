@@ -132,3 +132,9 @@ html[data-assembly-embed] .assembly-main{display:flex;flex-direction:column}
 html[data-assembly-embed] .assembly-editbar{order:-1;position:sticky;top:0;left:auto;bottom:auto;transform:none;width:auto;margin:0;border-width:0 0 1px;border-radius:0;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 html[data-assembly-embed] .assembly-body{padding-top:10px;padding-bottom:24px}
 html[data-assembly-embed] .assembly-sticky{position:static!important}
+
+/* 세부 탭: 고른 내용만 보인다. 모든 탭이 한눈에 보이게 줄바꿈하고, 인쇄에는 전체를 넣는다. */
+.assembly-nav{flex-wrap:wrap;overflow:visible}
+.assembly-nav a[aria-selected="true"]{background:var(--green,#2f6455);border-color:var(--green,#2f6455);color:#fff;font-weight:700}
+@media screen{.as-sec[hidden]{display:none!important}}
+@media print{.as-sec[hidden]{display:block!important}}
