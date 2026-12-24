@@ -65,15 +65,12 @@
         <button type="button" role="tab" id="tab-chapel" aria-controls="panel-chapel" aria-selected="false" aria-expanded="false" hidden>예배자료</button>
         <button type="button" role="tab" id="tab-prep" aria-controls="panel-prep" aria-selected="false" aria-expanded="false" hidden>주보설정</button>
         <button type="button" role="tab" id="tab-broadcast" aria-controls="panel-studio" aria-selected="false" aria-expanded="false">방송설정</button>
-        <!-- 2026-12-24 소유자 지시: 방송설정 오른쪽 「채널설정」 — 방송 준비실의 송출(채널) 탭을 바로 열어 유튜브·페이스북·인스타그램 채널을 확인·수정한다. -->
-        <button type="button" role="tab" id="tab-channel" aria-controls="panel-channel" aria-selected="false" aria-expanded="false">채널설정</button>
         <button type="button" role="tab" id="tab-presence" aria-controls="panel-presence" aria-selected="false" aria-expanded="false" hidden>현장 출결</button>
         <button type="button" role="tab" id="tab-roster" aria-controls="panel-roster" aria-selected="false" aria-expanded="false" hidden>예배위원</button>
         <button type="button" role="tab" id="tab-assembly-edit" aria-controls="panel-assembly-edit" aria-selected="false" aria-expanded="false" hidden>공동의회 수정</button>
       </nav>
       <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-broadcast" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage" hidden></section>
-      <section class="worship-detail member-panel-studio" id="panel-channel" role="tabpanel" aria-labelledby="tab-channel" data-studio-tab="delivery" hidden></section>
       <!-- 행사가 끝난 다음 날부터 data-until 이 지난 묶음은 숨는다(worship-hub.js). 권한은 각 화면이 서버에서 다시 확인한다. -->
       <section class="worship-detail worship-hub" id="panel-chapel" role="tabpanel" aria-labelledby="tab-chapel" hidden>
         <article class="worship-hub-card" data-until="2026-12-24">
@@ -88,17 +85,17 @@
           <dl>
             <div><dt>보기</dt><dd><a href="/church/christmas/2026#order-worship" target="_blank" rel="noopener">순서지</a><a href="/ekodichurch/christmas/261225/" target="_blank" rel="noopener">성도용 함께 보기</a></dd></div>
             <div><dt>송출</dt><dd><a href="/ekodichurch/christmas/261225/presenter/" target="_blank" rel="noopener">원고 · 화면 넘기기</a><a href="/ekodichurch/christmas/261225/?screen=1" target="_blank" rel="noopener">예배당 스크린</a></dd></div>
-            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/1RWO-AtU8UeiPHFp-LqRybppwjSy2NeB7gibxR0z_ZaY/edit" target="_blank" rel="noopener">순서지 원본</a><a href="/church/christmas/2026#christmas-message" target="_blank" rel="noopener">성탄메시지</a></dd></div>
+            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/19V86ruzY2Er5TzX2eUJIta5yiIYt8RRNjWAnCI6e8kU/edit" target="_blank" rel="noopener">순서지 원본</a><a href="/church/christmas/2026#christmas-message" target="_blank" rel="noopener">성탄메시지</a></dd></div>
           </dl>
-          <p>PPT는 순서지와 성탄메시지로 자동으로 만들어집니다. 화면 문구는 「원고 · 화면 넘기기」 안에서 고칩니다. 순서지 원본에는 옛 순서가 남아 있어, 모두 고친 뒤부터 웹에 반영됩니다.</p>
+          <p>PPT는 순서지와 성탄메시지로 자동으로 만들어집니다. 화면 문구는 「원고 · 화면 넘기기」 안에서 고칩니다. 순서지 원본을 고치면 약 1분 뒤 웹에 반영됩니다.</p>
         </article>
         <article class="worship-hub-card" data-until="2026-12-25">
           <h3>성탄 축하모임 · 기념식사 <small>12월 25일(금) 15:00</small></h3>
           <dl>
             <div><dt>보기</dt><dd><a href="/mission/christmas/2026#order-meal" target="_blank" rel="noopener">순서지</a></dd></div>
-            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/1bb0_aZWdnvnnKLM4xG3W_zqphtYQ6FugtBnJR19u_O4/edit" target="_blank" rel="noopener">순서지 원본</a></dd></div>
+            <div><dt>수정</dt><dd><a href="https://docs.google.com/document/d/15T82drkYh3j4Sqz-a2ejDagCiDcljTN-OFLNHc_UhRg/edit" target="_blank" rel="noopener">순서지 원본</a></dd></div>
           </dl>
-          <p>순서지 원본에는 옛 순서가 남아 있어, 모두 고친 뒤부터 웹에 반영됩니다.</p>
+          <p>순서지 원본을 고치면 약 1분 뒤 웹에 반영됩니다.</p>
         </article>
         <article class="worship-hub-card" data-sunday-card>
           <h3>주일모임 <small data-sunday-when>다가오는 주일 11:00</small></h3>
@@ -223,9 +220,9 @@
   <script src="./devotion-inline.js?v=20261219" defer></script>
   <script src="./member-link.js?v=2026122302" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
-  <script src="./admin-adopt.js?v=2026122403" defer></script>
+  <script src="./admin-adopt.js?v=2026122404" defer></script>
   <script src="./worship-hub.js?v=20261224" defer></script>
-  <script src="./studio-tab.js?v=2026122401" defer></script>
+  <script src="./studio-tab.js?v=2026122402" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>
   <script src="/ekodichurch/church-shell.js?v=20261114b" defer></script>
