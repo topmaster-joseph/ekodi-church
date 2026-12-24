@@ -12,7 +12,7 @@
   if (!root) return;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; };
   const BAPTISM = [['none', '없음'], ['infant', '유아세례'], ['catechumen', '학습'], ['confirmed', '입교'], ['baptized', '세례']];
-  const ERR = { name_required: '이름을 입력해 주세요.', phone_required: '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)', invalid_date: '날짜 형식을 확인해 주세요.', too_long: '입력한 내용이 너무 깁니다.', identity_required: '이메일이 인증된 에코디 계정으로 로그인해 주세요.' };
+  const ERR = { name_required: '이름을 입력해 주세요.', phone_required: '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)', invalid_date: '날짜 형식을 확인해 주세요.', too_long: '입력한 내용이 너무 깁니다.', identity_required: '이메일이 인증된 계정으로 로그인해 주세요.' };
 
   async function token() {
     if (typeof window.ekodiChurchToken === 'function') { try { const t = await window.ekodiChurchToken(); if (t) return String(t); } catch {} }

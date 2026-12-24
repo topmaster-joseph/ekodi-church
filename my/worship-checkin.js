@@ -20,7 +20,7 @@
     worship_not_today: ['이 QR은 ' + label + ' 전용입니다', '출석 체크는 그 주일 00시 01분부터 23시 59분까지 가능합니다.'],
     worship_date_invalid: ['QR 정보를 읽을 수 없습니다', '이번 주 주보의 출석 QR을 다시 찍어 주세요.'],
     qr_session_not_open: ['출석이 마감되었습니다', label + ' 출석 접수가 끝났습니다. 담당자에게 말씀해 주세요.'],
-    identity_required: ['이메일 인증이 필요합니다', '이메일이 확인된 에코디 계정으로 로그인해 주세요.']
+    identity_required: ['이메일 인증이 필요합니다', '이메일이 확인된 계정으로 로그인해 주세요.']
   };
 
   const card = document.createElement('section');

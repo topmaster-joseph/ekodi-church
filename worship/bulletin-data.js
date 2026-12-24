@@ -27,7 +27,7 @@
     link.className = 'bp-checkin';
     link.href = target;
     link.dataset.checkinDate = date;
-    link.setAttribute('aria-label', date + ' 주일예배 출석 QR — 휴대폰 카메라로 찍으면 에코디 로그인 후 출석');
+    link.setAttribute('aria-label', date + ' 주일예배 출석 QR — 휴대폰 카메라로 찍으면 로그인 후 출석');
     link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
     const img = document.createElement('img');
     img.src = new URL('checkin-qr.png', base).href; img.alt = '주일예배 출석 QR'; img.width = 54; img.height = 54;

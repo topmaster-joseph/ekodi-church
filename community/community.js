@@ -39,7 +39,7 @@
     box.replaceChildren();
     if (tier === 'visitor') {
       box.append('글 제목만 보입니다. 내용은 로그인한 뒤 볼 수 있습니다. ');
-      const a = el('a', '', '에코디 통합인증 로그인'); a.href = loginUrl(); box.append(a);
+      const a = el('a', '', '로그인'); a.href = loginUrl(); box.append(a);
     } else if (tier === 'user') {
       box.append('홈페이지 회원 · 나눔 글을 읽을 수 있습니다. 글쓰기와 기도제목은 교회 등록회원에게 열립니다. ');
       const a = el('a', '', '교회 등록 신청'); a.href = '/ekodichurch/my/'; box.append(a);
@@ -82,7 +82,7 @@
     article.append(box);
     if (tier === 'visitor') {
       box.append('내용은 로그인한 뒤 볼 수 있습니다. ');
-      const a = el('a', '', '에코디 통합인증 로그인'); a.href = loginUrl(); box.append(a);
+      const a = el('a', '', '로그인'); a.href = loginUrl(); box.append(a);
       return;
     }
     box.textContent = '불러오는 중…';
