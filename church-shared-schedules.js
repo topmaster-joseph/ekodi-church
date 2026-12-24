@@ -97,7 +97,7 @@
         login.searchParams.set('site','church');
         login.searchParams.set('return_to',location.origin+location.pathname+location.search);
         description.replaceChildren(document.createTextNode('일정 상세 안내는 로그인한 뒤 볼 수 있습니다. '));
-        const link=add('a','church-public-login','에코디 통합인증 로그인');
+        const link=add('a','church-public-login','로그인');
         link.href=login.href;
         description.append(link);
         return;

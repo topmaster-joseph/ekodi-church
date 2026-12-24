@@ -33,7 +33,7 @@
     login.searchParams.set('site','church');
     login.searchParams.set('return_to',destination);
     link.href=login.toString();
-    link.setAttribute('aria-label','My EKODI 로그인 후 이동');
+    link.setAttribute('aria-label','로그인 후 이동');
   }
 
   function apply(live,roomId=''){

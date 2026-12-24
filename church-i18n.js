@@ -296,7 +296,7 @@ const TEXT={
 '에코디교회 · 오늘의 증언':{en:'EKODI Church · Today’s witness','zh-CN':'EKODI教会 · 今天的见证',ja:'EKODI教会 · 今日の証し'},
 '이 기기에 저장된 공동체 생활 기록을 비웠습니다.':{en:'Community-life records stored on this device were cleared.','zh-CN':'已清除此设备上保存的群体生活记录。',ja:'この端末に保存された共同体生活の記録を消去しました。'},
 '언어 선택':{en:'Language selection','zh-CN':'语言选择',ja:'言語選択'},
-'My EKODI 로그인 후 이동':{en:'Continue after signing in','zh-CN':'登录后继续',ja:'ログイン後に続行'},
+'로그인 후 이동':{en:'Continue after signing in','zh-CN':'登录后继续',ja:'ログイン後に続行'},
 '에코디교회 다국어 실시간 방송':{en:'EKODI Church multilingual live broadcast','zh-CN':'EKODI教会多语言直播',ja:'EKODI教会 多言語ライブ配信'},
 '닫기':{en:'Close','zh-CN':'关闭',ja:'閉じる'},
 '말씀은 하나로, 언어는 각자의 언어로.':{en:'One Word, in each person’s language.','zh-CN':'同一话语，各自的语言。',ja:'一つのみことばを、それぞれの言葉で。'},

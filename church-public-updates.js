@@ -68,7 +68,7 @@
   };
   function loginPrompt(text){
     const box=el('p','church-public-locked',text+' ');
-    const link=el('a','church-public-login','에코디 통합인증 로그인');
+    const link=el('a','church-public-login','로그인');
     link.href=churchLoginUrl();
     box.append(link);
     return box;
