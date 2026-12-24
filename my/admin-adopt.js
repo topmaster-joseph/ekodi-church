@@ -16,7 +16,7 @@
   const nav = extras.querySelector('.church-admin-quick');
   const pair = (b, p) => [document.getElementById(b), document.getElementById(p)];
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
-  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-channel', 'panel-channel'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
+  const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null;
   let catBar = null, catFrame = null, currentCat = '';
@@ -100,14 +100,15 @@
   // 2026-12-20 22:24 소유자 지시: 사이트관리 메뉴를 비슷한 것끼리 묶어 「묶음 탭」(1줄) → 「세부 탭」(2줄)로 보인다.
   // 교인명부(구글시트 원장)와 교적·가정(교적 상세)은 같은 「교인」 묶음에 두고 이름으로 구분한다.
   const CATS = [
-    ['예배', ['예배자료', '주보설정', '방송설정', '채널설정', '예배위원']],
+    ['예배', ['예배자료', '주보설정', '방송설정', '채널 관리', '예배위원']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['공동의회 수정', '일정', '사역 · 팀', '사역보고']],
     ['재정', ['헌금관리', '수입지출 원장', '회계관리', '통장 · 이체', '기부금영수증']],
-    ['소통', ['소식', '채널 관리', '마케팅 AI', '문서보관']]
+    ['소통', ['소식', '마케팅 AI', '문서보관']]
   ];
-  const RENAME = { '교적 · 가정': '교적 상세' };
+  // 2026-12-24 소유자 지시: 채널 설정은 「채널관리」 한 곳(방송 송출 탭 포함)으로 모으고 방송설정 옆에 둔다.
+  const RENAME = { '채널 관리': '채널관리', '교적 · 가정': '교적 상세' };
   const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
   function catOf(b) {
     const label = b.dataset.churchLabel || norm(b.textContent);

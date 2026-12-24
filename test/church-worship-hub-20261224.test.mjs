@@ -5,7 +5,7 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 test('2026-12-24: 사이트관리 › 예배 starts with 「예배자료」, gathering view/send/edit for every linked worship', () => {
   const html = read('my/index.html'), panel = html.slice(html.indexOf('id="panel-chapel"'), html.indexOf('id="panel-presence"'));
   assert.match(html, /id="tab-chapel"[^>]*hidden>예배자료<\/button>\n\s*<button[^>]*id="tab-prep"/);
-  assert.match(read('my/admin-adopt.js'), /\['예배', \['예배자료', '주보설정', '방송설정', '채널설정', '예배위원'\]\]/);
+  assert.match(read('my/admin-adopt.js'), /\['예배', \['예배자료', '주보설정', '방송설정', '채널 관리', '예배위원'\]\]/);
   for (const href of ['/ekodichurch/christmas/261225/?screen=1', '/ekodichurch/christmas/261225/presenter/', '/church/christmas/2026#order-worship', '/church/christmas/2026#christmas-message', '/mission/christmas/2026#order-meal', '/ekodimission/prep/']) assert.ok(panel.includes('href="' + href + '"'), href);
   for (const id of ['tab-prep', 'tab-broadcast']) assert.ok(panel.includes('data-hub-open="' + id + '"') && html.includes('id="' + id + '"'));
   assert.equal((html.match(/id="tab-chapel"/g) || []).length, 1);

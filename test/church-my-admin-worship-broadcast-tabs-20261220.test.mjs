@@ -53,12 +53,8 @@ test('2026-12-20: every 사이트관리 church screen is a tab button in one row
   assert.match(adopt, /hubFrame\.hidden = Boolean\(btn\)/, 'only one screen is open at a time');
 });
 
-test('2026-12-24: 「채널설정」 sits right of 방송설정 and opens the studio on its 송출(채널) tab', () => {
-  const html = read('my/index.html');
-  assert.match(html, />방송설정<\/button>\n(?:.*\n)?\s*<button type="button" role="tab" id="tab-channel" aria-controls="panel-channel"[^>]*>채널설정<\/button>/);
-  assert.match(html, /id="panel-channel" role="tabpanel" aria-labelledby="tab-channel" data-studio-tab="delivery" hidden/);
-  assert.match(read('my/admin-adopt.js'), /pair\('tab-channel', 'panel-channel'\)/);
-  const studio = read('my/studio-tab.js');
-  assert.match(studio, /\['tab-channel', 'panel-channel', 'delivery'\]/);
-  assert.match(studio, /if \(studioTab\) q\.set\('studioTab', studioTab\)/);
+test('2026-12-24: channel settings live in one place — 채널관리 beside 방송설정, no separate 채널설정 tab', () => {
+  assert.doesNotMatch(read('my/index.html'), /tab-channel|panel-channel|채널설정/);
+  assert.match(read('my/admin-adopt.js'), /'방송설정', '채널 관리', '예배위원'/);
+  assert.match(read('my/admin-adopt.js'), /'채널 관리': '채널관리'/);
 });
