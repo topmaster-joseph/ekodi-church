@@ -27,5 +27,15 @@ test('2026-12-25: 찬양 칸은 예배순서의 찬양·찬송을 모두 보이�
   assert.match(js, /!SLOTS\.includes\(ALIAS\(k\)\)/);
   assert.match(js, /function draftCaption\(\)/);
   assert.match(js, /suggested = items \|\| \[\]; draftCaption\(\);/);
-  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122501/);
+  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122502/);
+});
+
+test('2026-12-25: 곡명 옆 [이미지]·[PPT] 버튼, 홈페이지 사진·영상도 추천 후보', () => {
+  const js = read('worship/bulletin-editor.js');
+  assert.match(js, /data-song-image="\$\{s\}" target="_blank" rel="noopener" aria-disabled="true">이미지<\/a><a class="be-song-link" data-song-ppt/);
+  assert.match(js, /tbm=isch&q=' \+ encodeURIComponent\(v \+ ' 악보'\)/);
+  assert.match(js, /\^https:\\\/\\\/docs\\\.google\\\.com\\\/presentation/);
+  const idx = JSON.parse(read('events/index.json'));
+  assert.ok(idx.photos.some(p => p.src.startsWith('/mission/assets/') && p.kind === 'video'));
+  assert.match(read('worship/photo-suggest.js'), /mission\\\/assets/);
 });

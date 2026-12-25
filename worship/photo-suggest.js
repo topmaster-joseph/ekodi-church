@@ -9,7 +9,8 @@
   if (window.EkodiPhotoSuggest) return;
   const INDEX = '/ekodichurch/events/index.json';
   const DAYS = 31;
-  const SAFE_SRC = /^\/ekodichurch\/events\/[\w-]+\/[\w-]+\.(webp|jpe?g|png)$/;
+  // 교회 행사 사진 + 홈페이지(선교회 성탄 등)에 올라간 사진·영상 대표 화면(2026-12-25).
+  const SAFE_SRC = /^\/(?:ekodichurch\/events\/[\w-]+|mission\/assets)\/[\w-]+\.(webp|jpe?g|png)$/;
   const day = s => Date.parse(s + 'T00:00:00Z');
   let cache = null;
 
@@ -28,7 +29,7 @@
     const seen = new Set();
     return (await all()).filter(p => day(p.date) > start && day(p.date) <= end)
       .sort((a, b) => b.date.localeCompare(a.date) || a.src.localeCompare(b.src))
-      .filter(p => { const key = [p.org || '', p.date, String(p.title || '').replace(/\s+/g, '')].join('|'); if (seen.has(key)) return false; seen.add(key); return true; });
+      .filter(p => { const key = [p.org || '', p.kind || '', p.date, String(p.title || '').replace(/\s+/g, '')].join('|'); if (seen.has(key)) return false; seen.add(key); return true; });
   }
 
   function caption(p) {
@@ -77,7 +78,7 @@
       const img = document.createElement('img');
       img.src = item.src; img.alt = ''; img.loading = 'lazy';
       const who = document.createElement('span');
-      who.textContent = (item.org === 'mission' ? '선교회 · ' : '교회 · ') + item.date.slice(5).replace('-', '/');
+      who.textContent = (item.kind === 'video' ? '영상 · ' : '') + (item.org === 'mission' ? '선교회 · ' : '교회 · ') + item.date.slice(5).replace('-', '/');
       const what = document.createElement('small');
       what.textContent = item.title;
       b.append(img, who, what);

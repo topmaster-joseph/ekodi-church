@@ -48,6 +48,9 @@
     + '.be-body label{display:grid;gap:3px;font-size:13px}.be-body input[type=text]{border:1px solid #c9d6cd;border-radius:8px;padding:7px 9px;font:inherit}'
     + '.be-body .be-row{display:flex;flex-wrap:wrap;gap:8px}.be-body button{border:1px solid #c9d6cd;border-radius:9px;padding:8px 12px;background:#fff;color:#183c33;font:inherit;font-weight:700;cursor:pointer}'
     + '.be-body button.primary{background:#183c33;color:#fff;border-color:#183c33}.be-body button[disabled]{opacity:.5;cursor:wait}'
+    + '.be-song-row{display:flex;gap:6px;align-items:center}.be-song-row input{flex:1;min-width:0}'
+    + '.be-song-link{flex:0 0 auto;padding:8px 10px;border:1px solid #c9d6cc;border-radius:8px;background:#f3f8f4;color:#183c33;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}'
+    + '.be-song-link[aria-disabled=true]{opacity:.4;pointer-events:none}'
     + '.be-note{font-size:12px;color:#5a6b63;margin:0}.be-status{font-size:13px;font-weight:700;margin:0;min-height:1.4em}'
     + '.be-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.be-thumbs figure{margin:0;position:relative}.be-thumbs img{width:100%;height:70px;object-fit:cover;border-radius:6px}'
     + '.be-thumbs button{position:absolute;top:2px;right:2px;padding:0 6px;font-size:12px;background:#fff}'
@@ -129,7 +132,7 @@
   panel.innerHTML = '<header><strong>주보 바로 편집 · 공개 전</strong><button type="button" data-be="close">닫기</button></header>'
     + '<div class="be-body">'
     + '<div><h4>주보 사진 · 최근 한 달 단체사진 추천</h4><div data-be="suggest"></div><label>사진 설명<input type="text" data-be="photocap" maxlength="120" placeholder="예: 2026년 12월 05일, 에코디교회에서"></label><p class="be-note">추천 사진을 누르면 주보 1면 사진 자리에 바로 들어가고 저장됩니다(Google 주보 원본에도 1~2분 안에 반영). 얼굴이 나온 단체사진은 당사자 동의를 확인한 뒤 골라 주세요.</p></div>'
-    + '<div><h4>찬양 곡명</h4>' + SLOTS.map(s => `<label>${s}<input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
+    + '<div><h4>찬양 곡명</h4>' + SLOTS.map(s => `<label>${s}<span class="be-song-row"><input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"><a class="be-song-link" data-song-image="${s}" target="_blank" rel="noopener" aria-disabled="true">이미지</a><a class="be-song-link" data-song-ppt target="_blank" rel="noopener" aria-disabled="true">PPT</a></span></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
     + '<div><h4>주보 글</h4><div class="be-row"><button type="button" data-be="edit">본문 직접 고치기 켜기</button></div><p class="be-note">켜면 노란 점선 칸(매일묵상·교회소식·봉사·통계·위원회·협력기관·적용질문)을 주보 위에서 바로 고칠 수 있습니다. 소식 줄 끝에서 Enter를 누르면 새 줄이 생깁니다.</p></div>'
     + '<div><h4>사진·안내 이미지 (최대 ' + MAX_IMAGES + '장)</h4><div class="be-thumbs" data-be="thumbs"></div><label>설명(선택)<input type="text" data-be="caption" maxlength="120" placeholder="예: 11월 15일 공동의회"></label><div class="be-row"><label class="be-file"><input type="file" accept="image/*" multiple data-be="file" hidden><button type="button" data-be="pick">이미지 추가</button></label></div><p class="be-note">추가한 이미지는 주보 3면에 실립니다. 얼굴이 나온 단체 사진은 당사자 동의를 확인한 뒤 올려 주세요.</p></div>'
     + '<div class="be-row"><button type="button" class="primary" data-be="save">저장</button><button type="button" data-be="reload">다시 불러오기</button></div>'
@@ -138,9 +141,24 @@
   const $ = name => panel.querySelector(`[data-be="${name}"]`);
   const say = msg => { panel.querySelector('.be-status').textContent = msg; };
 
+  // 곡명 옆 [이미지]·[PPT] 바로가기(2026-12-25 소유자 지시): 이미지는 그 곡명으로 악보·가사 이미지를 찾는 검색 창,
+  // PPT는 이 주 Google PPT 원본(materials.json 정본). 악보 파일은 웹에 올리지 않고 PPT에만 넣는다.
+  function songLinks() {
+    panel.querySelectorAll('[data-song-image]').forEach(a => {
+      const v = panel.querySelector(`[data-song="${a.dataset.songImage}"]`).value.split(',')[0].trim();
+      if (v) { a.href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(v + ' 악보'); a.removeAttribute('aria-disabled'); a.title = v + ' 이미지 찾기'; }
+      else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+    });
+  }
+  fetch('./materials.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(m => {
+    const url = m && m.sources && m.sources.slides && m.sources.slides.url;
+    if (!/^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+\/edit$/.test(url || '')) return;
+    panel.querySelectorAll('[data-song-ppt]').forEach(a => { a.href = url; a.removeAttribute('aria-disabled'); a.title = 'Google PPT 원본 열기'; });
+  }).catch(() => {});
   function fillSongs() {
     const parsed = data.parseSongs(current.songs);
     SLOTS.forEach((s, i) => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || parsed[ALIAS(s)] || (i === 0 ? parsed.기타.join(', ') : '') || FIXED[s] || ''; });
+    songLinks();
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
@@ -198,7 +216,7 @@
   $('close').addEventListener('click', () => { panel.hidden = true; open.hidden = false; });
   $('edit').addEventListener('click', () => setEditing(!editing));
   $('pick').addEventListener('click', () => $('file').click());
-  panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', refresh));
+  panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', () => { refresh(); songLinks(); }));
   $('photocap').addEventListener('input', refresh);
   $('thumbs').addEventListener('click', event => {
     const i = event.target && event.target.dataset ? event.target.dataset.remove : undefined;
