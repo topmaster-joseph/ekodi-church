@@ -7,6 +7,34 @@
   if (!panel || !tab) return;
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   for (const card of panel.querySelectorAll('[data-until]')) card.hidden = card.dataset.until < today;
+  // 일자별 목록형(2026-12-25): 매주 모임은 오늘 이후 가장 가까운 그 요일로 날짜를 잡고, 날짜·시간 순으로 묶는다.
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const dayOf = iso => new Date(iso + 'T00:00:00Z').getUTCDay();
+  const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  for (const card of panel.querySelectorAll('[data-weekday]')) {
+    if (!card.dataset.date) card.dataset.date = addDays(today, (Number(card.dataset.weekday) - dayOf(today) + 7) % 7);
+  }
+  function arrange() {
+    const cards = [...panel.querySelectorAll('.worship-hub-card')]
+      .sort((a, b) => (a.dataset.date + a.dataset.time).localeCompare(b.dataset.date + b.dataset.time));
+    panel.querySelectorAll('.worship-hub-day').forEach(n => n.remove());
+    let last = '';
+    for (const card of cards) {
+      const d = card.dataset.date;
+      if (!card.hidden && d !== last) {
+        last = d;
+        const [, m, day] = d.split('-').map(Number);
+        const head = document.createElement('div');
+        head.className = 'worship-hub-day';
+        head.setAttribute('role', 'heading');
+        head.setAttribute('aria-level', '3');
+        head.textContent = m + '월 ' + day + '일(' + WEEK[dayOf(d)] + ')' + (d === today ? ' · 오늘' : d === addDays(today, 1) ? ' · 내일' : '');
+        panel.append(head);
+      }
+      panel.append(card);
+    }
+  }
+  arrange();
   const GOOGLE = /^https:\/\/docs\.google\.com\/(document|presentation)\/d\/[\w-]+\/edit$/;
   const json = url => fetch(url, { cache: 'no-store', credentials: 'omit' }).then(r => (r.ok ? r.json() : null));
   let started = false;
@@ -19,6 +47,8 @@
     const set = (key, href) => { const a = panel.querySelector('[data-sunday="' + key + '"]'); if (a) { a.hidden = !href; if (href) a.href = href; } };
     set('page', next.page); set('stage', next.page + '?view=stage'); set('operator', next.page + '?view=operator'); set('sermonPage', next.page + 'sermon/');
     const [, month, day] = next.date.split('-').map(Number);
+    const card = panel.querySelector('[data-sunday-card]');
+    if (card) { card.dataset.date = next.date; arrange(); }
     const data = await json(next.page + 'materials.json').catch(() => null);
     panel.querySelector('[data-sunday-when]').textContent = month + '월 ' + day + '일(일) 11:00' + (data?.title ? ' · ' + data.title : '');
     for (const key of ['bulletin', 'slides', 'sermon']) { const url = data?.sources?.[key]?.url || ''; set(key, GOOGLE.test(url) ? url : ''); }
