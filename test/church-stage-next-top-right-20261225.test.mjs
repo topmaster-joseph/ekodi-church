@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-test('2026-12-25: 발표 화면 「다음 →」은 항상 오른쪽 위(모든 주간 화면 공통 review-gate.js)', () => {
+test('2026-12-26: 조작판 첫 줄 [이전][n/N][다음], 둘째 줄 [암전][전체화면], 슬라이드 공통본문 표기 제거', () => {
   const js = readFileSync(new URL('../worship/review-gate.js', import.meta.url), 'utf8');
-  assert.match(js, /next\.classList\.add\('stage-next-top'\);\n\s*stage\.appendChild\(next\);/);
-  assert.match(js, /body\[data-view=stage\] #next\.stage-next-top,body\[data-view=vertical\] #next\.stage-next-top,#presentation:fullscreen #next\.stage-next-top\{position:fixed;top:max\(10px/);
+  assert.match(js, /br\.className = 'sc-break'/);
+  assert.match(js, /next\.after\(br\);/);
+  assert.match(js, /br\.after\(blackout\); blackout\.after\(full\);/);
+  assert.match(js, /#stage-controls \.sc-break\{flex-basis:100%;height:0\}/);
+  assert.match(js, /foot\.textContent = foot\.textContent\.split\(\/\\s·\\s\/\)\[0\]/);
+  assert.doesNotMatch(js, /stage-next-top/);
 });
 test('2026-12-25: 예배자료 메뉴에 「매일묵상」 탭 — 말씀나눔 원고의 매일묵상 단락만 보인다', () => {
   const js = readFileSync(new URL('../worship/review-gate.js', import.meta.url), 'utf8');

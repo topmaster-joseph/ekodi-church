@@ -27,7 +27,7 @@ test('2026-12-25: 찬양 칸은 예배순서의 찬양·찬송을 모두 보이�
   assert.match(js, /!SLOTS\.includes\(ALIAS\(k\)\)/);
   assert.match(js, /function draftCaption\(\)/);
   assert.match(js, /suggested = items \|\| \[\]; draftCaption\(\);/);
-  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122503/);
+  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122601/);
 });
 
 test('2026-12-25: 곡명 옆 [이미지]·[PPT] 버튼, 홈페이지 사진·영상도 추천 후보', () => {
@@ -47,4 +47,10 @@ test('2026-12-25: 주보 바로 편집 저장은 만료된 로그인 토큰을 �
   assert.match(js, /if \(response\.status === 401\) \{ await freshKey\(true\);/);
   assert.match(js, /const patched = await authed\(API \+ filter/);
   assert.doesNotMatch(js, /const key = review\.key/);
+});
+
+test('2026-12-26: 주보 바로 편집에서 공통본문(말씀봉독)을 확인·수정 — 주보 예배순서에만', () => {
+  const js = read('worship/bulletin-editor.js');
+  assert.ok(js.includes('data-be=\"scripture\"'));
+  assert.match(js, /if \(reading\) bulletin\.order = \{ \.\.\.\(current\.bulletin && current\.bulletin\.order\), \[READING\]: reading \};/);
 });

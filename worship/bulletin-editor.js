@@ -157,6 +157,7 @@
   panel.innerHTML = '<header><strong>주보 바로 편집 · 공개 전</strong><button type="button" data-be="close">닫기</button></header>'
     + '<div class="be-body">'
     + '<div><h4>주보 사진 · 최근 한 달 단체사진 추천</h4><div data-be="suggest"></div><label>사진 설명<input type="text" data-be="photocap" maxlength="120" placeholder="예: 2026년 12월 05일, 에코디교회에서"></label><p class="be-note">추천 사진을 누르면 주보 1면 사진 자리에 바로 들어가고 저장됩니다(Google 주보 원본에도 1~2분 안에 반영). 얼굴이 나온 단체사진은 당사자 동의를 확인한 뒤 골라 주세요.</p></div>'
+    + '<div><h4>공통본문</h4><label>말씀봉독 본문<input type="text" data-be="scripture" maxlength="80" placeholder="예: 요한일서 5:1–5"></label><p class="be-note">주보 예배순서에만 표시됩니다(슬라이드 아래쪽에는 표시하지 않음). Google 주보 원본에서 자동으로 채워지고, 여기서 고칠 수 있습니다.</p></div>'
     + '<div><h4>찬양 곡명</h4>' + SLOTS.map(s => `<label>${s}<span class="be-song-row"><input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"><a class="be-song-link" data-song-image="${s}" target="_blank" rel="noopener" aria-disabled="true">이미지</a><a class="be-song-link" data-song-ppt target="_blank" rel="noopener" aria-disabled="true">PPT</a></span></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
     + '<div><h4>주보 글</h4><div class="be-row"><button type="button" data-be="edit">본문 직접 고치기 켜기</button></div><p class="be-note">켜면 노란 점선 칸(매일묵상·교회소식·봉사·통계·위원회·협력기관·적용질문)을 주보 위에서 바로 고칠 수 있습니다. 소식 줄 끝에서 Enter를 누르면 새 줄이 생깁니다.</p></div>'
     + '<div><h4>사진·안내 이미지 (최대 ' + MAX_IMAGES + '장)</h4><div class="be-thumbs" data-be="thumbs"></div><label>설명(선택)<input type="text" data-be="caption" maxlength="120" placeholder="예: 11월 15일 공동의회"></label><div class="be-row"><label class="be-file"><input type="file" accept="image/*" multiple data-be="file" hidden><button type="button" data-be="pick">이미지 추가</button></label></div><p class="be-note">추가한 이미지는 주보 3면에 실립니다. 얼굴이 나온 단체 사진은 당사자 동의를 확인한 뒤 올려 주세요.</p></div>'
@@ -180,10 +181,22 @@
     if (!/^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+\/edit$/.test(url || '')) return;
     panel.querySelectorAll('[data-song-ppt]').forEach(a => { a.href = url; a.removeAttribute('aria-disabled'); a.title = 'Google PPT 원본 열기'; });
   }).catch(() => {});
+  // 공통본문(2026-12-26 소유자 지시): 슬라이드에서는 빼고 주보 예배순서(말씀봉독)에만 — 저장값 → 순서표 순으로 채운다.
+  const READING = '말씀봉독';
+  function readingRowText() {
+    const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => String((r.children[0] && r.children[0].textContent) || '').replace(/[*\s]/g, '') === READING);
+    const cell = tr && (tr.querySelector('.bp-detail') || tr.children[1]);
+    return cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+  function fillScripture() {
+    const o = current.bulletin && current.bulletin.order;
+    $('scripture').value = (o && typeof o[READING] === 'string' && o[READING].trim()) || readingRowText();
+  }
   function fillSongs() {
     const parsed = data.parseSongs(current.songs);
     SLOTS.forEach((s, i) => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || parsed[ALIAS(s)] || (i === 0 ? parsed.기타.join(', ') : '') || FIXED[s] || ''; });
     songLinks();
+    fillScripture();
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
@@ -274,6 +287,8 @@
     say('저장 중…');
     try {
       const bulletin = { ...current.bulletin, ...fromPage(), images, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page' }, photoCaption: $('photocap').value.trim() };
+      const reading = $('scripture').value.trim();
+      if (reading) bulletin.order = { ...(current.bulletin && current.bulletin.order), [READING]: reading };
       delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
