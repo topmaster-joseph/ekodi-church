@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('2026-12-25: 같은 날 같은 행사 사진은 한 장만 추천한다', async () => {
+  const photos = [
+    { src: '/ekodichurch/events/a/1.webp', date: '2026-12-05', org: 'church', title: '재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄 찬양팀 방문' },
+    { src: '/ekodichurch/events/a/2.webp', date: '2026-12-05', org: 'church', title: '재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄 찬양팀 방문' },
+    { src: '/ekodichurch/events/a/3.webp', date: '2026-12-05', org: 'church', title: '재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄 찬양팀 방문' },
+    { src: '/ekodichurch/events/b/1.webp', date: '2026-12-20', org: 'mission', title: '토요모임' },
+  ];
+  const window = {};
+  const ctx = { window, document: {}, fetch: async () => ({ ok: true, json: async () => ({ photos }) }), Date, Set, String, Number, Array, Promise };
+  vm.runInNewContext(read('worship/photo-suggest.js'), ctx);
+  const items = await window.EkodiPhotoSuggest.list('2026-12-27');
+  assert.deepEqual(items.map(p => p.src), ['/ekodichurch/events/b/1.webp', '/ekodichurch/events/a/1.webp']);
+  assert.equal(window.EkodiPhotoSuggest.caption(items[1]), '2026년 12월 05일, 재한 전주 미얀마 유학생 모임(KPMC) 순회 성탄 찬양팀 방문');
+});
+
+test('2026-12-25: 찬양 칸은 예배순서의 찬양·찬송을 모두 보이고 정해진 곡을 미리 넣으며, 사진 설명 초안을 채운다', () => {
+  const js = read('worship/bulletin-editor.js');
+  assert.match(js, /const ORDER_SONGS = \(\(\) => \{/);
+  assert.match(js, /fixed: d && !\/확인필요\/\.test\(d\) \? d : ''/);
+  assert.match(js, /parsed\[s\] \|\| parsed\[ALIAS\(s\)\] \|\| \(i === 0 \? parsed\.기타\.join\(', '\) : ''\) \|\| FIXED\[s\] \|\| ''/);
+  assert.match(js, /!SLOTS\.includes\(ALIAS\(k\)\)/);
+  assert.match(js, /function draftCaption\(\)/);
+  assert.match(js, /suggested = items \|\| \[\]; draftCaption\(\);/);
+  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122501/);
+});
