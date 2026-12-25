@@ -6,7 +6,7 @@ test('2026-12-26: 조작판 첫 줄 [이전][n/N][다음], 둘째 줄 [암전][�
   assert.match(js, /br\.className = 'sc-break'/);
   assert.match(js, /next\.after\(br\);/);
   assert.match(js, /br\.after\(blackout\); blackout\.after\(full\);/);
-  assert.match(js, /#stage-controls \.sc-break\{flex-basis:100%;height:0\}/);
+  assert.match(js, /grid-template-columns:minmax\(104px,1fr\) auto minmax\(104px,1fr\)/);
   assert.match(js, /foot\.textContent = foot\.textContent\.split\(\/\\s·\\s\/\)\[0\]/);
   assert.doesNotMatch(js, /stage-next-top/);
 });

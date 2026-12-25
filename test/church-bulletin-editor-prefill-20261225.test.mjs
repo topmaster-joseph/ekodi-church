@@ -27,7 +27,7 @@ test('2026-12-25: 찬양 칸은 예배순서의 찬양·찬송을 모두 보이�
   assert.match(js, /!SLOTS\.includes\(ALIAS\(k\)\)/);
   assert.match(js, /function draftCaption\(\)/);
   assert.match(js, /suggested = items \|\| \[\]; draftCaption\(\);/);
-  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122601/);
+  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122602/);
 });
 
 test('2026-12-25: 곡명 옆 [이미지]·[PPT] 버튼, 홈페이지 사진·영상도 추천 후보', () => {
@@ -44,7 +44,7 @@ test('2026-12-25: 주보 바로 편집 저장은 만료된 로그인 토큰을 �
   const js = read('worship/bulletin-editor.js');
   assert.match(js, /async function freshKey\(force = false\)/);
   assert.match(js, /grant_type=refresh_token/);
-  assert.match(js, /if \(response\.status === 401\) \{ await freshKey\(true\);/);
+  assert.match(js, /if \(\[400, 401, 403\]\.includes\(response\.status\) && init\.retry !== false\) \{ await freshKey\(true\);/);
   assert.match(js, /const patched = await authed\(API \+ filter/);
   assert.doesNotMatch(js, /const key = review\.key/);
 });
@@ -53,4 +53,14 @@ test('2026-12-26: 주보 바로 편집에서 공통본문(말씀봉독)을 확�
   const js = read('worship/bulletin-editor.js');
   assert.ok(js.includes('data-be=\"scripture\"'));
   assert.match(js, /if \(reading\) bulletin\.order = \{ \.\.\.\(current\.bulletin && current\.bulletin\.order\), \[READING\]: reading \};/);
+});
+
+test('2026-12-26: 찬양곡 설정·전체 PPT 링크·공유, 주보 글 항상 고치기, 사진 업로드 실패 안내', () => {
+  const js = read('worship/bulletin-editor.js');
+  assert.ok(js.includes('<h4>찬양곡 설정</h4>'));
+  assert.ok(js.includes('data-be="deckshare">공유</button>'));
+  assert.match(js, /bulletin\.songDeck = deck;/);
+  assert.match(js, /draftCaption\(\); setEditing\(true\); say\(/);
+  assert.ok(!js.includes('켜면 노란 점선 칸'));
+  assert.match(js, /사진을 올리지 못했습니다 — /);
 });

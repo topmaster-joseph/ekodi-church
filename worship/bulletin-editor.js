@@ -19,10 +19,12 @@
   const SESSION_KEY = 'sb-renzehysxirjilvdxacv-auth-token';
   const jwtExp = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch { return 0; } };
   async function freshKey(force = false) {
-    if (!force && jwtExp(key) > Date.now() / 1000 + 60) return key;
     try {
       const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
       const cur = raw && (raw.currentSession || raw.session || raw);
+      // 2026-12-26: 사진 업로드(Storage)는 Supabase 로그인 토큰만 받는다(다른 형식이면 400). 저장된 로그인 세션이 있으면 그것을 먼저 쓴다.
+      if (!force && cur && cur.access_token && Number(cur.expires_at || 0) > Date.now() / 1000 + 60) return (key = cur.access_token);
+      if (!force && !cur && jwtExp(key) > Date.now() / 1000 + 60) return key;
       if (cur && cur.access_token && cur.access_token !== key && Number(cur.expires_at || 0) > Date.now() / 1000 + 60) return (key = cur.access_token);
       if (!cur || !cur.refresh_token) return key;
       const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ refresh_token: cur.refresh_token }) });
@@ -36,7 +38,7 @@
   async function authed(url, init, build) {
     await freshKey();
     let response = await fetch(url, { ...init, headers: build() });
-    if (response.status === 401) { await freshKey(true); response = await fetch(url, { ...init, headers: build() }); }
+    if ([400, 401, 403].includes(response.status) && init.retry !== false) { await freshKey(true); response = await fetch(url, { ...init, headers: build() }); }
     return response;
   }
   window.EkodiBulletinEditor = true;
@@ -141,7 +143,16 @@
     const blob = await shrink(file);
     const path = `sunday/${date}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
     const response = await authed(`${SUPABASE_URL}/storage/v1/object/church-bulletin/${path}`, { method: 'POST', body: blob }, () => ({ apikey: KEY, authorization: 'Bearer ' + key, 'content-type': 'image/jpeg', 'x-upsert': 'true' }));
-    if (!response.ok) throw new Error('이미지 업로드 실패 (' + response.status + ')');
+    if (!response.ok) {
+      const info = await response.json().catch(() => ({}));
+      const msg = String(info.message || info.error || '');
+      const why = /jwt|token|auth/i.test(msg) ? '로그인이 만료됐습니다. 화면을 새로고침한 뒤 다시 올려 주세요.'
+        : /mime|type/i.test(msg) ? 'JPG·PNG·WebP 사진만 올릴 수 있습니다.'
+        : /size|large|exceed/i.test(msg) ? '사진이 너무 큽니다(5MB 이하).'
+        : /row-level|policy|unauthor/i.test(msg) ? '이 계정에는 주보 사진을 올릴 권한이 없습니다. 교회 사이트 관리자 계정으로 로그인해 주세요.'
+        : '잠시 뒤 다시 올려 주세요.';
+      throw new Error('사진을 올리지 못했습니다 — ' + why + ' (' + response.status + ')');
+    }
     return `${SUPABASE_URL}/storage/v1/object/public/church-bulletin/${path}`;
   }
 
@@ -158,8 +169,9 @@
     + '<div class="be-body">'
     + '<div><h4>주보 사진 · 최근 한 달 단체사진 추천</h4><div data-be="suggest"></div><label>사진 설명<input type="text" data-be="photocap" maxlength="120" placeholder="예: 2026년 12월 05일, 에코디교회에서"></label><p class="be-note">추천 사진을 누르면 주보 1면 사진 자리에 바로 들어가고 저장됩니다(Google 주보 원본에도 1~2분 안에 반영). 얼굴이 나온 단체사진은 당사자 동의를 확인한 뒤 골라 주세요.</p></div>'
     + '<div><h4>공통본문</h4><label>말씀봉독 본문<input type="text" data-be="scripture" maxlength="80" placeholder="예: 요한일서 5:1–5"></label><p class="be-note">주보 예배순서에만 표시됩니다(슬라이드 아래쪽에는 표시하지 않음). Google 주보 원본에서 자동으로 채워지고, 여기서 고칠 수 있습니다.</p></div>'
-    + '<div><h4>찬양 곡명</h4>' + SLOTS.map(s => `<label>${s}<span class="be-song-row"><input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"><a class="be-song-link" data-song-image="${s}" target="_blank" rel="noopener" aria-disabled="true">이미지</a><a class="be-song-link" data-song-ppt target="_blank" rel="noopener" aria-disabled="true">PPT</a></span></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
-    + '<div><h4>주보 글</h4><div class="be-row"><button type="button" data-be="edit">본문 직접 고치기 켜기</button></div><p class="be-note">켜면 노란 점선 칸(매일묵상·교회소식·봉사·통계·위원회·협력기관·적용질문)을 주보 위에서 바로 고칠 수 있습니다. 소식 줄 끝에서 Enter를 누르면 새 줄이 생깁니다.</p></div>'
+    + '<div><h4>찬양곡 설정</h4>' + SLOTS.map(s => `<label>${s}<span class="be-song-row"><input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"><a class="be-song-link" data-song-image="${s}" target="_blank" rel="noopener" aria-disabled="true">이미지</a><a class="be-song-link" data-song-ppt target="_blank" rel="noopener" aria-disabled="true">PPT</a></span></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
+    + '<div class="be-deck"><h4>찬양곡 전체 PPT</h4><label>Google PPT 링크<span class="be-song-row"><input type="url" data-be="deck" placeholder="https://docs.google.com/presentation/d/…/edit"><a class="be-song-link" data-be="deckopen" target="_blank" rel="noopener" aria-disabled="true">열기</a><button type="button" class="be-song-link" data-be="deckshare">공유</button></span></label><p class="be-note">찬양팀이 만든 찬양곡 PPT 링크를 넣고 [저장]하면 곡별 [PPT] 버튼이 이 PPT를 엽니다. [공유]로 이 편집 화면 주소를 찬양팀에 보내 링크를 직접 넣게 할 수 있습니다(교회 관리자 로그인 필요).</p></div>'
+    + '<div class="be-edit-hidden" hidden><button type="button" data-be="edit"></button></div>'
     + '<div><h4>사진·안내 이미지 (최대 ' + MAX_IMAGES + '장)</h4><div class="be-thumbs" data-be="thumbs"></div><label>설명(선택)<input type="text" data-be="caption" maxlength="120" placeholder="예: 11월 15일 공동의회"></label><div class="be-row"><label class="be-file"><input type="file" accept="image/*" multiple data-be="file" hidden><button type="button" data-be="pick">이미지 추가</button></label></div><p class="be-note">추가한 이미지는 주보 3면에 실립니다. 얼굴이 나온 단체 사진은 당사자 동의를 확인한 뒤 올려 주세요.</p></div>'
     + '<div class="be-row"><button type="button" class="primary" data-be="save">저장</button><button type="button" data-be="reload">다시 불러오기</button></div>'
     + '<p class="be-status" role="status" aria-live="polite"></p></div>';
@@ -179,7 +191,7 @@
   fetch('./materials.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(m => {
     const url = m && m.sources && m.sources.slides && m.sources.slides.url;
     if (!/^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+\/edit$/.test(url || '')) return;
-    panel.querySelectorAll('[data-song-ppt]').forEach(a => { a.href = url; a.removeAttribute('aria-disabled'); a.title = 'Google PPT 원본 열기'; });
+    weekDeck = url; deckLinks();
   }).catch(() => {});
   // 공통본문(2026-12-26 소유자 지시): 슬라이드에서는 빼고 주보 예배순서(말씀봉독)에만 — 저장값 → 순서표 순으로 채운다.
   const READING = '말씀봉독';
@@ -192,11 +204,23 @@
     const o = current.bulletin && current.bulletin.order;
     $('scripture').value = (o && typeof o[READING] === 'string' && o[READING].trim()) || readingRowText();
   }
+  // 찬양곡 전체 PPT(2026-12-26): 링크를 저장하면 곡별 [PPT]가 이 PPT를 연다. [공유]는 이 편집 화면 주소를 보낸다.
+  const DECK_OK = u => /^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+(\/[\w#=&?.-]*)?$/.test(String(u || '').trim());
+  let weekDeck = '';
+  function deckLinks() {
+    const v = $('deck').value.trim();
+    const url = DECK_OK(v) ? v : weekDeck;
+    const o = $('deckopen');
+    if (DECK_OK(v)) { o.href = v; o.removeAttribute('aria-disabled'); } else { o.removeAttribute('href'); o.setAttribute('aria-disabled', 'true'); }
+    panel.querySelectorAll('[data-song-ppt]').forEach(a => { if (url) { a.href = url; a.removeAttribute('aria-disabled'); } });
+  }
   function fillSongs() {
     const parsed = data.parseSongs(current.songs);
     SLOTS.forEach((s, i) => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || parsed[ALIAS(s)] || (i === 0 ? parsed.기타.join(', ') : '') || FIXED[s] || ''; });
     songLinks();
     fillScripture();
+    $('deck').value = (current.bulletin && typeof current.bulletin.songDeck === 'string') ? current.bulletin.songDeck : '';
+    deckLinks();
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
@@ -255,6 +279,13 @@
   $('edit').addEventListener('click', () => setEditing(!editing));
   $('pick').addEventListener('click', () => $('file').click());
   panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', () => { refresh(); songLinks(); }));
+  $('deck').addEventListener('input', deckLinks);
+  $('deckshare').addEventListener('click', async () => {
+    const url = location.origin + location.pathname + '?edit=songs';
+    const text = date + ' 주일모임 찬양곡 PPT 링크를 이 화면 「찬양곡 전체 PPT」 칸에 넣고 [저장]해 주세요.';
+    try { if (navigator.share) { await navigator.share({ title: '찬양곡 PPT 링크 입력', text, url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
+  });
   $('photocap').addEventListener('input', refresh);
   $('thumbs').addEventListener('click', event => {
     const i = event.target && event.target.dataset ? event.target.dataset.remove : undefined;
@@ -287,24 +318,26 @@
     say('저장 중…');
     try {
       const bulletin = { ...current.bulletin, ...fromPage(), images, _pendingOriginal: { at: new Date().toISOString(), from: 'worship-page' }, photoCaption: $('photocap').value.trim() };
+      const deck = $('deck').value.trim();
+      if (deck && !DECK_OK(deck)) throw new Error('찬양곡 PPT는 Google 프레젠테이션 링크(https://docs.google.com/presentation/…)만 넣을 수 있습니다.');
+      bulletin.songDeck = deck;
       const reading = $('scripture').value.trim();
       if (reading) bulletin.order = { ...(current.bulletin && current.bulletin.order), [READING]: reading };
       delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
       current.bulletin = bulletin; current.songs = songs; current.exists = true;
-      setEditing(false);
+      setEditing(true);
       data.render(bulletin, current.photo_url, songs);
       say('저장했습니다. 공개하면 이 내용 그대로 보입니다.');
     } catch (error) { say(error.message || '저장에 실패했습니다.'); } finally { $('save').disabled = false; }
   });
   $('reload').addEventListener('click', async () => {
-    setEditing(false);
     say('불러오는 중…');
-    try { await loadRow(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
+    try { await loadRow(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); setEditing(true); say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
   });
 
   mountSuggest();
-  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
+  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); setEditing(true); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
     .catch(error => say(error.message || '불러오기에 실패했습니다.'));
 })();
