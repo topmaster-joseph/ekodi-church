@@ -27,7 +27,7 @@ test('2026-12-25: 찬양 칸은 예배순서의 찬양·찬송을 모두 보이�
   assert.match(js, /!SLOTS\.includes\(ALIAS\(k\)\)/);
   assert.match(js, /function draftCaption\(\)/);
   assert.match(js, /suggested = items \|\| \[\]; draftCaption\(\);/);
-  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122603/);
+  assert.match(read('worship/review-gate.js'), /bulletin-editor\.js\?v=2026122604/);
 });
 
 test('2026-12-25: 곡명 옆 [이미지]·[PPT] 버튼, 홈페이지 사진·영상도 추천 후보', () => {

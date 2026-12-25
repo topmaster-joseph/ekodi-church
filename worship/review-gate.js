@@ -130,7 +130,7 @@
     const photos = document.createElement('script');
     photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122603';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122604';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }
