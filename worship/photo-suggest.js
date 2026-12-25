@@ -24,8 +24,11 @@
     const end = day(serviceDate);
     if (!Number.isFinite(end)) return [];
     const start = end - DAYS * 86400000;
+    // 같은 날 같은 행사(같은 기관·제목)의 사진은 거의 같은 장면이라 한 장만 추천한다(2026-12-25 소유자 지시).
+    const seen = new Set();
     return (await all()).filter(p => day(p.date) > start && day(p.date) <= end)
-      .sort((a, b) => b.date.localeCompare(a.date) || a.src.localeCompare(b.src));
+      .sort((a, b) => b.date.localeCompare(a.date) || a.src.localeCompare(b.src))
+      .filter(p => { const key = [p.org || '', p.date, String(p.title || '').replace(/\s+/g, '')].join('|'); if (seen.has(key)) return false; seen.add(key); return true; });
   }
 
   function caption(p) {

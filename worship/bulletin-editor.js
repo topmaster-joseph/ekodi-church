@@ -17,7 +17,21 @@
   window.EkodiBulletinEditor = true;
 
   const EDITABLE = ['week', 'announce', 'serve', 'stats', 'committee', 'sponsors', 'questions'];
-  const SLOTS = ['경배찬양', '헌신찬양', '결단찬양'];
+  // 찬양 곡명 칸(2026-12-25 소유자 지시): 이 주 예배순서에 있는 찬양·찬송을 순서대로 모두 보이고,
+  // 순서지에 이미 정해진 곡(예: 입례찬송·회개찬송·파송찬송)은 칸에 미리 넣는다. 「찬양곡: 확인필요」는 빈칸.
+  const ORDER_SONGS = (() => {
+    const table = document.querySelector('.bp-order table');
+    if (!table) return [];
+    return [...table.querySelectorAll('tr')].map(tr => {
+      const k = String((tr.children[0] && tr.children[0].textContent) || '').replace(/[*\s]/g, '');
+      const cell = tr.querySelector('.bp-detail');
+      const d = cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
+      return { k, fixed: d && !/확인필요/.test(d) ? d : '' };
+    }).filter(x => /^[가-힣]{2,6}(찬양|찬송)$/.test(x.k));
+  })();
+  const SLOTS = ORDER_SONGS.length ? ORDER_SONGS.map(x => x.k) : ['경배찬양', '헌신찬양', '결단찬양'];
+  const FIXED = Object.fromEntries(ORDER_SONGS.map(x => [x.k, x.fixed]));
+  const ALIAS = k => (/찬송$/.test(k) ? k.replace(/찬송$/, '찬양') : k.replace(/찬양$/, '찬송'));
   const MAX_IMAGES = 6;
   const headers = (extra = {}) => ({ apikey: KEY, authorization: 'Bearer ' + key, accept: 'application/json', ...extra });
   const block = name => pages.querySelector(`[data-b="${name}"]`);
@@ -126,13 +140,13 @@
 
   function fillSongs() {
     const parsed = data.parseSongs(current.songs);
-    SLOTS.forEach(s => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || (s === '경배찬양' ? parsed.기타.join(', ') : ''); });
+    SLOTS.forEach((s, i) => { panel.querySelector(`[data-song="${s}"]`).value = parsed[s] || parsed[ALIAS(s)] || (i === 0 ? parsed.기타.join(', ') : '') || FIXED[s] || ''; });
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
     // from the Google 주보) instead of dropping them on save.
     const parsed = data.parseSongs(current.songs);
-    const others = Object.keys(parsed).filter(k => k !== '기타' && !SLOTS.includes(k) && parsed[k]).map(k => `${k}: ${parsed[k]}`);
+    const others = Object.keys(parsed).filter(k => k !== '기타' && !SLOTS.includes(k) && !SLOTS.includes(ALIAS(k)) && parsed[k]).map(k => `${k}: ${parsed[k]}`);
     return SLOTS.map(s => [s, panel.querySelector(`[data-song="${s}"]`).value.trim()]).filter(([, v]) => v).map(([s, v]) => `${s}: ${v}`).concat(others).join('\n');
   }
   function drawThumbs() {
@@ -167,8 +181,16 @@
       say('주보 사진을 바꿨습니다. 설명을 고치려면 위 칸을 고친 뒤 [저장]을 누르세요.');
     } catch (error) { say(error.message || '사진을 넣지 못했습니다.'); }
   }
+  // 사진 설명 초안(2026-12-25 소유자 지시): 저장된 설명이 없으면 가장 최근 추천 사진의 날짜·행사명으로 칸을 미리 채운다(저장은 [저장]을 눌러야).
+  let suggested = [];
+  function draftCaption() {
+    const input = $('photocap');
+    if (!input || input.value.trim() || !suggested.length || !window.EkodiPhotoSuggest) return;
+    input.value = window.EkodiPhotoSuggest.caption(suggested[0]);
+    input.dataset.draft = '1';
+  }
   function mountSuggest() {
-    if (window.EkodiPhotoSuggest) window.EkodiPhotoSuggest.mount($('suggest'), date, pickPhoto).catch(() => {});
+    if (window.EkodiPhotoSuggest) window.EkodiPhotoSuggest.mount($('suggest'), date, pickPhoto).then(items => { suggested = items || []; draftCaption(); }).catch(() => {});
     else $('suggest').innerHTML = '<p class="be-note">사진 추천을 불러오지 못했습니다. 아래 [이미지 추가]로 올려 주세요.</p>';
   }
 
@@ -221,10 +243,10 @@
   $('reload').addEventListener('click', async () => {
     setEditing(false);
     say('불러오는 중…');
-    try { await loadRow(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
+    try { await loadRow(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); say('저장된 내용을 불러왔습니다.'); } catch (error) { say(error.message); }
   });
 
   mountSuggest();
-  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
+  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
     .catch(error => say(error.message || '불러오기에 실패했습니다.'));
 })();
