@@ -130,7 +130,7 @@
     const photos = document.createElement('script');
     photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122601';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122602';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }
@@ -200,7 +200,11 @@
     if (!document.getElementById('stage-controls-style')) {
       const css = document.createElement('style');
       css.id = 'stage-controls-style';
-      css.textContent = '#stage-controls{display:flex!important;flex-wrap:wrap!important;justify-content:center;white-space:nowrap}#stage-controls .sc-break{flex-basis:100%;height:0}#stage-controls>*{flex:0 0 auto}';
+      // 2026-12-26: 이전·다음을 넓게(가운데 숫자가 길어도 「다음」이 아래로 내려가지 않게) — 3칸 격자, 둘째 줄 [암전][전체화면].
+      css.textContent = '#stage-controls{display:grid!important;grid-template-columns:minmax(104px,1fr) auto minmax(104px,1fr);gap:8px!important;width:min(94vw,440px);white-space:nowrap;align-items:center}'
+        + '#stage-controls .sc-break{display:none}#stage-controls>button{width:100%;min-height:48px}'
+        + '#stage-controls #previous{grid-column:1}#stage-controls #progress{grid-column:2;text-align:center;padding:0 4px}#stage-controls #next{grid-column:3}'
+        + '#stage-controls #blackout{grid-column:1}#stage-controls #fullscreen{grid-column:2/4}';
       document.head.appendChild(css);
     }
     const foot = document.querySelector('.slide-footer > span:first-child');
