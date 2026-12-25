@@ -72,6 +72,16 @@
       + '.bp-head .bp-brand small{font-weight:700;color:#222;letter-spacing:.02em}';
     document.head.append(style);
   })();
+  // 2026-12-26 소유자 지시: 하단 계좌 안내는 왼쪽 칸 중앙·오른쪽 칸 중앙에 하나씩 둔다. 사이트 공통 footer 규칙
+  // (휴대폰에서 세로로 쌓기·안쪽 여백)이 주보 하단까지 바꾸지 않도록 여기서 고정한다.
+  (function footLayout() {
+    if (document.getElementById('bp-foot-layout')) return;
+    const style = document.createElement('style');
+    style.id = 'bp-foot-layout';
+    style.textContent = '.bp-sheet footer.bp-foot{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:center;padding:8px 0 0!important;text-align:center}'
+      + '.bp-sheet footer.bp-foot>span{min-width:0;padding:0 8px;text-align:center}';
+    document.head.append(style);
+  })();
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const block = name => pages.querySelector(`[data-b="${name}"]`);
   const rows = list => (Array.isArray(list) ? list : []).filter(r => Array.isArray(r) && r.some(c => String(c).trim()));

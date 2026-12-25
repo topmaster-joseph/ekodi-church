@@ -44,7 +44,7 @@
     panel.innerHTML = '<p class="prep-loading">예배준비실을 불러오는 중입니다…</p>';
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/ekodichurch/mypage/styles.css?v=20261220-prevweek';
+    link.href = '/ekodichurch/mypage/styles.css?v=20261226-phone';
     link.addEventListener('load', () => { try { scope(link.sheet.cssRules); } catch { /* keep unscoped */ } });
     const html = await fetch('/ekodichurch/mypage/', { cache: 'no-store' }).then(r => r.text());
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -63,7 +63,7 @@
     });
     await Promise.all([
       script('/ekodichurch/mypage/app.js?v=20261220-prevweek'),
-      script('/ekodichurch/mypage/bulletin-sheet.js?v=2026122601')
+      script('/ekodichurch/mypage/bulletin-sheet.js?v=2026122602')
     ]);
     bulletinFirst(wrap);
   }

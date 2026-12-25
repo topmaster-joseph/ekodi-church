@@ -25,5 +25,5 @@ test('두 주 동안 매시간 확인해도 늘 일요일이고 지난 날짜가
 test('화면은 이 계산만 쓰고, 고친 파일을 새로 받는다', () => {
   assert.match(src, /return nextSunday\(\);/);
   assert.doesNotMatch(src, /getDay\(\)/);
-  assert.match(read('my/prep-tab.js'), /bulletin-sheet\.js\?v=2026122601/);
+  assert.match(read('my/prep-tab.js'), /bulletin-sheet\.js\?v=2026122602/);
 });
