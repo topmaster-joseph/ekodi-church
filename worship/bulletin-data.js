@@ -16,36 +16,43 @@
   // non-members are guided to the church introduction and registration. Drawn in the browser per date;
   // the generic checkin-qr.png (site QR) stays as the fallback. Placed in page 1's empty top-right
   // corner so the fixed-size sheet layout (and print) does not move.
-  (function addCheckinQr() {
-    const head = pages.querySelector('.bp-sheet .bp-head');
-    if (!head || head.querySelector('.bp-checkin')) return;
+  // 2026-12-26 소유자 지시: 주보 매 페이지 왼쪽 위에는 홈페이지 QR, 오른쪽 위에는 참여 체크 QR(두 번째 장에도).
+  (function addBulletinQrs() {
+    const heads = [...pages.querySelectorAll('.bp-sheet .bp-head')];
+    if (!heads.length) return;
     const base = (script && script.src) || location.href;
-    const target = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? 'https://ekodi.kr/checkin?site=church&w=' + date
-      : 'https://ekodi.kr/checkin?site=church';
-    const link = document.createElement('a');
-    link.className = 'bp-checkin';
-    link.href = target;
-    link.dataset.checkinDate = date;
-    link.setAttribute('aria-label', date + ' 주일예배 참여 QR — 휴대폰 카메라로 찍으면 로그인 후 참여 체크');
-    link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
-    const img = document.createElement('img');
-    img.src = new URL('checkin-qr.png', base).href; img.alt = '주일예배 참여 QR'; img.width = 54; img.height = 54;
-    img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
-    const cap = document.createElement('span');
-    cap.textContent = '참여 체크';
-    link.append(img, cap);
-    if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
-    head.append(link);
-    const draw = () => {
+    const checkin = /^\d{4}-\d{2}-\d{2}$/.test(date) ? 'https://ekodi.kr/checkin?site=church&w=' + date : 'https://ekodi.kr/checkin?site=church';
+    const HOME_URL = 'https://ekodichurch.kr';
+    const made = [];
+    function qr(head, cls, target, caption, side, label, fallback) {
+      if (head.querySelector('.' + cls)) return;
+      const link = document.createElement('a');
+      link.className = cls; link.href = target; link.setAttribute('aria-label', label);
+      if (cls === 'bp-checkin') link.dataset.checkinDate = date;
+      link.style.cssText = 'position:absolute;' + side + ':0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
+      const img = document.createElement('img');
+      img.alt = label; img.width = 54; img.height = 54;
+      img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
+      if (fallback) img.src = new URL(fallback, base).href;
+      const cap = document.createElement('span'); cap.textContent = caption;
+      link.append(img, cap);
+      if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
+      head.append(link);
+      made.push([img, target, link]);
+    }
+    heads.forEach(head => {
+      qr(head, 'bp-home-qr', HOME_URL, '홈페이지', 'left', '에코디교회 홈페이지 QR', '');
+      qr(head, 'bp-checkin', checkin, '참여 체크', 'right', date + ' 주일예배 참여 QR — 휴대폰 카메라로 찍으면 로그인 후 참여 체크', 'checkin-qr.png');
+    });
+    const draw = () => made.forEach(([img, target, link]) => {
       try {
         const box = document.createElement('div');
         new window.QRCode(box, { text: target, width: 216, height: 216, correctLevel: window.QRCode.CorrectLevel.M });
         const canvas = box.querySelector('canvas');
         const data = canvas && canvas.toDataURL('image/png');
         if (data && data.startsWith('data:image/png')) { img.src = data; img.style.imageRendering = 'auto'; link.dataset.qr = 'dated'; }
-      } catch { /* keep the generic site QR */ }
-    };
+      } catch { /* keep the generic QR */ }
+    });
     if (window.QRCode) { draw(); return; }
     const lib = document.createElement('script');
     lib.src = new URL('vendor/qrcode.min.js', base).href;

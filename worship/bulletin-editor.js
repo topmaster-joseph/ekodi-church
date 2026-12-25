@@ -75,6 +75,7 @@
     + '.be-body label{display:grid;gap:3px;font-size:13px}.be-body input[type=text]{border:1px solid #c9d6cd;border-radius:8px;padding:7px 9px;font:inherit}'
     + '.be-body .be-row{display:flex;flex-wrap:wrap;gap:8px}.be-body button{border:1px solid #c9d6cd;border-radius:9px;padding:8px 12px;background:#fff;color:#183c33;font:inherit;font-weight:700;cursor:pointer}'
     + '.be-body button.primary{background:#183c33;color:#fff;border-color:#183c33}.be-body button[disabled]{opacity:.5;cursor:wait}'
+    + '.be-body > div[hidden]{display:none!important}'
     + '.be-song-row{display:flex;gap:6px;align-items:center}.be-song-row input{flex:1;min-width:0}'
     + '.be-song-link{flex:0 0 auto;padding:8px 10px;border:1px solid #c9d6cc;border-radius:8px;background:#f3f8f4;color:#183c33;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}'
     + '.be-song-link[aria-disabled=true]{opacity:.4;pointer-events:none}'
@@ -290,13 +291,23 @@
     navMain.append(b);
   }
   if (new URLSearchParams(location.search).get('edit')) { panel.hidden = false; open.hidden = true; }
+  // [공유]로 받은 찬양팀 링크(?edit=songs, 2026-12-26 소유자 지시): 찬양곡 설정·찬양곡 전체 PPT와 [저장]만 보인다.
+  if (new URLSearchParams(location.search).get('edit') === 'songs') {
+    panel.querySelector('header strong').textContent = '찬양곡 설정 · ' + date;
+    panel.querySelectorAll('.be-body > div').forEach(d => {
+      const h = d.querySelector('h4');
+      const keep = (h && /찬양곡/.test(h.textContent)) || d.querySelector('[data-be="save"]');
+      d.hidden = !keep;
+    });
+    const r = panel.querySelector('[data-be="reload"]'); if (r) r.hidden = true;
+  }
   $('close').addEventListener('click', () => { panel.hidden = true; open.hidden = false; });
   $('edit').addEventListener('click', () => setEditing(!editing));
   $('pick').addEventListener('click', () => $('file').click());
   panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', () => { refresh(); songLinks(); }));
   $('deck').addEventListener('input', deckLinks);
   $('deckshare').addEventListener('click', async () => {
-    const url = location.origin + location.pathname + '?edit=songs';
+    const url = location.origin + location.pathname + '?edit=songs';  // 받은 사람은 찬양곡 부분만 본다
     const text = date + ' 주일모임 찬양곡 PPT 링크를 이 화면 「찬양곡 전체 PPT」 칸에 넣고 [저장]해 주세요.';
     try { if (navigator.share) { await navigator.share({ title: '찬양곡 PPT 링크 입력', text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
