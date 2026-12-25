@@ -182,3 +182,28 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+// 발표 화면 「다음 →」 버튼은 항상 오른쪽 위에(2026-12-25 소유자 지시). 휴대폰으로 넘길 때
+// 아래 조작판을 찾지 않도록 버튼을 발표 화면(#presentation, 전체화면 대상) 바로 아래로 옮겨 고정한다.
+// 버튼 요소 자체를 옮기므로 기존 클릭·키보드 동작은 그대로다.
+(() => {
+  'use strict';
+  function place() {
+    const next = document.getElementById('next');
+    const stage = document.getElementById('presentation');
+    if (!next || !stage || next.classList.contains('stage-next-top')) return;
+    if (!document.getElementById('stage-next-top-style')) {
+      const css = document.createElement('style');
+      css.id = 'stage-next-top-style';
+      css.textContent = '#presentation{position:relative}'
+        + '#next.stage-next-top{position:absolute;top:10px;right:10px;z-index:20;min-height:48px;padding:10px 18px;border:1px solid #d9e1d9;border-radius:12px;background:#ffffffee;color:#183c33;font:700 16px/1.2 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer;opacity:1}'
+        + 'body[data-view=stage] #next.stage-next-top,body[data-view=vertical] #next.stage-next-top,#presentation:fullscreen #next.stage-next-top{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}'
+        + '#next.stage-next-top:focus-visible{outline:3px solid #ad8c4f;outline-offset:3px}';
+      document.head.appendChild(css);
+    }
+    next.classList.add('stage-next-top');
+    stage.appendChild(next);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place, { once: true });
+  else place();
+})();
