@@ -27,13 +27,13 @@
     link.className = 'bp-checkin';
     link.href = target;
     link.dataset.checkinDate = date;
-    link.setAttribute('aria-label', date + ' 주일예배 출석 QR — 휴대폰 카메라로 찍으면 로그인 후 출석');
+    link.setAttribute('aria-label', date + ' 주일예배 참여 QR — 휴대폰 카메라로 찍으면 로그인 후 참여 체크');
     link.style.cssText = 'position:absolute;right:0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
     const img = document.createElement('img');
-    img.src = new URL('checkin-qr.png', base).href; img.alt = '주일예배 출석 QR'; img.width = 54; img.height = 54;
+    img.src = new URL('checkin-qr.png', base).href; img.alt = '주일예배 참여 QR'; img.width = 54; img.height = 54;
     img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
     const cap = document.createElement('span');
-    cap.textContent = '출석 체크';
+    cap.textContent = '참여 체크';
     link.append(img, cap);
     if (getComputedStyle(head).position === 'static') head.style.position = 'relative';
     head.append(link);
