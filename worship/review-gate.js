@@ -130,7 +130,7 @@
     const photos = document.createElement('script');
     photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122503';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122601';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }
@@ -183,26 +183,30 @@
   else start();
 })();
 
-// 발표 화면 「다음 →」 버튼은 항상 오른쪽 위에(2026-12-25 소유자 지시). 휴대폰으로 넘길 때
-// 아래 조작판을 찾지 않도록 버튼을 발표 화면(#presentation, 전체화면 대상) 바로 아래로 옮겨 고정한다.
-// 버튼 요소 자체를 옮기므로 기존 클릭·키보드 동작은 그대로다.
+// 발표 화면 조작판(2026-12-26 소유자 지시): 첫 줄 [← 이전] [n / N] [다음 →] — 가운데 숫자 때문에 「다음」이 아래로 밀리지 않게,
+// 둘째 줄 [암전 B] [전체화면 F]. 슬라이드 아래쪽의 공통본문 표기(「EKODI CHURCH · 성경 본문」)는 슬라이드에서 빼고 주보에만 둔다.
 (() => {
   'use strict';
   function place() {
+    const bar = document.getElementById('stage-controls');
     const next = document.getElementById('next');
-    const stage = document.getElementById('presentation');
-    if (!next || !stage || next.classList.contains('stage-next-top')) return;
-    if (!document.getElementById('stage-next-top-style')) {
+    if (bar && next && !bar.querySelector('.sc-break')) {
+      const br = document.createElement('span');
+      br.className = 'sc-break'; br.setAttribute('aria-hidden', 'true');
+      next.after(br);
+      const blackout = document.getElementById('blackout'), full = document.getElementById('fullscreen');
+      if (blackout && full) { br.after(blackout); blackout.after(full); }
+    }
+    if (!document.getElementById('stage-controls-style')) {
       const css = document.createElement('style');
-      css.id = 'stage-next-top-style';
-      css.textContent = '#presentation{position:relative}'
-        + '#next.stage-next-top{position:absolute;top:10px;right:10px;z-index:20;min-height:48px;padding:10px 18px;border:1px solid #d9e1d9;border-radius:12px;background:#ffffffee;color:#183c33;font:700 16px/1.2 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer;opacity:1}'
-        + 'body[data-view=stage] #next.stage-next-top,body[data-view=vertical] #next.stage-next-top,#presentation:fullscreen #next.stage-next-top{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}'
-        + '#next.stage-next-top:focus-visible{outline:3px solid #ad8c4f;outline-offset:3px}';
+      css.id = 'stage-controls-style';
+      css.textContent = '#stage-controls{display:flex!important;flex-wrap:wrap!important;justify-content:center;white-space:nowrap}#stage-controls .sc-break{flex-basis:100%;height:0}#stage-controls>*{flex:0 0 auto}';
       document.head.appendChild(css);
     }
-    next.classList.add('stage-next-top');
-    stage.appendChild(next);
+    const foot = document.querySelector('.slide-footer > span:first-child');
+    const strip = () => { if (foot && /\s·\s/.test(foot.textContent)) foot.textContent = foot.textContent.split(/\s·\s/)[0]; };
+    strip();
+    if (foot) new MutationObserver(strip).observe(foot, { childList: true, characterData: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place, { once: true });
   else place();
