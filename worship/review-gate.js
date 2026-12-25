@@ -182,3 +182,72 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+// 발표 화면 「다음 →」 버튼은 항상 오른쪽 위에(2026-12-25 소유자 지시). 휴대폰으로 넘길 때
+// 아래 조작판을 찾지 않도록 버튼을 발표 화면(#presentation, 전체화면 대상) 바로 아래로 옮겨 고정한다.
+// 버튼 요소 자체를 옮기므로 기존 클릭·키보드 동작은 그대로다.
+(() => {
+  'use strict';
+  function place() {
+    const next = document.getElementById('next');
+    const stage = document.getElementById('presentation');
+    if (!next || !stage || next.classList.contains('stage-next-top')) return;
+    if (!document.getElementById('stage-next-top-style')) {
+      const css = document.createElement('style');
+      css.id = 'stage-next-top-style';
+      css.textContent = '#presentation{position:relative}'
+        + '#next.stage-next-top{position:absolute;top:10px;right:10px;z-index:20;min-height:48px;padding:10px 18px;border:1px solid #d9e1d9;border-radius:12px;background:#ffffffee;color:#183c33;font:700 16px/1.2 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer;opacity:1}'
+        + 'body[data-view=stage] #next.stage-next-top,body[data-view=vertical] #next.stage-next-top,#presentation:fullscreen #next.stage-next-top{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}'
+        + '#next.stage-next-top:focus-visible{outline:3px solid #ad8c4f;outline-offset:3px}';
+      document.head.appendChild(css);
+    }
+    next.classList.add('stage-next-top');
+    stage.appendChild(next);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place, { once: true });
+  else place();
+})();
+
+// 「매일묵상」 탭(2026-12-25 소유자 지시): 예배자료 화면 메뉴(주보 · 말씀나눔 · …)에 매일묵상 일정을 별도 탭으로.
+// 일정은 말씀나눔 원고(Google 원본 동기화 포함)의 「매일묵상 …」 단락을 그대로 쓰고, 그 단락만 보여 준다.
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const inSermon = /\/worship\/\d{4}-\d{2}-\d{2}\/sermon\/$/.test(location.pathname);
+  const isDevotion = h => /^매일\s*묵상/.test((h.textContent || '').trim());
+  function addTab() {
+    const nav = document.querySelector('.mode-nav-main');
+    if (!nav || nav.querySelector('[data-devotion-tab]')) return;
+    const a = document.createElement('a');
+    a.href = './sermon/?part=devotion'; a.dataset.devotionTab = '1'; a.textContent = '매일묵상';
+    const sermon = nav.querySelector('a[href="./sermon/"]');
+    if (sermon) sermon.after(a); else nav.append(a);
+  }
+  function sermonTabs() {
+    const main = document.querySelector('main.doc');
+    const docNav = document.querySelector('.doc-nav');
+    if (!main) return;
+    if (docNav && !docNav.querySelector('[data-part-tab]')) {
+      const make = (label, part) => { const a = document.createElement('a'); a.href = part ? '?part=' + part : './'; a.dataset.partTab = part || 'sermon'; a.textContent = label; if ((params.get('part') || '') === part) a.setAttribute('aria-current', 'page'); return a; };
+      docNav.firstElementChild ? docNav.firstElementChild.after(make('말씀나눔', ''), make('매일묵상', 'devotion')) : docNav.append(make('말씀나눔', ''), make('매일묵상', 'devotion'));
+    }
+    if (params.get('part') !== 'devotion') return;
+    const apply = () => {
+      const kids = [...main.children];
+      const start = kids.findIndex(n => n.tagName === 'H2' && isDevotion(n));
+      if (start < 0) return false;
+      let inside = false;
+      kids.forEach((n, i) => {
+        if (n.tagName === 'H2') inside = i === start;
+        n.hidden = !(inside || n.tagName === 'H1');
+      });
+      return true;
+    };
+    if (!apply()) { [...main.children].forEach(n => { n.hidden = n.tagName !== 'H1'; }); const note = document.createElement('p'); note.dataset.devotionEmpty = '1'; note.textContent = '이번 주 매일묵상 일정이 아직 원고에 없습니다.'; main.append(note); }
+    // 원고 동기화(sermon-data.js)가 본문을 다시 그리면 한 번 더 맞춘다.
+    new MutationObserver(() => { if (apply()) main.querySelector('[data-devotion-empty]')?.remove(); }).observe(main, { childList: true });
+  }
+  const run = () => (inSermon ? sermonTabs() : addTab());
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+  else run();
+})();
