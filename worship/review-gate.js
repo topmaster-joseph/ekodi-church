@@ -207,3 +207,47 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place, { once: true });
   else place();
 })();
+
+// 「매일묵상」 탭(2026-12-25 소유자 지시): 예배자료 화면 메뉴(주보 · 말씀나눔 · …)에 매일묵상 일정을 별도 탭으로.
+// 일정은 말씀나눔 원고(Google 원본 동기화 포함)의 「매일묵상 …」 단락을 그대로 쓰고, 그 단락만 보여 준다.
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const inSermon = /\/worship\/\d{4}-\d{2}-\d{2}\/sermon\/$/.test(location.pathname);
+  const isDevotion = h => /^매일\s*묵상/.test((h.textContent || '').trim());
+  function addTab() {
+    const nav = document.querySelector('.mode-nav-main');
+    if (!nav || nav.querySelector('[data-devotion-tab]')) return;
+    const a = document.createElement('a');
+    a.href = './sermon/?part=devotion'; a.dataset.devotionTab = '1'; a.textContent = '매일묵상';
+    const sermon = nav.querySelector('a[href="./sermon/"]');
+    if (sermon) sermon.after(a); else nav.append(a);
+  }
+  function sermonTabs() {
+    const main = document.querySelector('main.doc');
+    const docNav = document.querySelector('.doc-nav');
+    if (!main) return;
+    if (docNav && !docNav.querySelector('[data-part-tab]')) {
+      const make = (label, part) => { const a = document.createElement('a'); a.href = part ? '?part=' + part : './'; a.dataset.partTab = part || 'sermon'; a.textContent = label; if ((params.get('part') || '') === part) a.setAttribute('aria-current', 'page'); return a; };
+      docNav.firstElementChild ? docNav.firstElementChild.after(make('말씀나눔', ''), make('매일묵상', 'devotion')) : docNav.append(make('말씀나눔', ''), make('매일묵상', 'devotion'));
+    }
+    if (params.get('part') !== 'devotion') return;
+    const apply = () => {
+      const kids = [...main.children];
+      const start = kids.findIndex(n => n.tagName === 'H2' && isDevotion(n));
+      if (start < 0) return false;
+      let inside = false;
+      kids.forEach((n, i) => {
+        if (n.tagName === 'H2') inside = i === start;
+        n.hidden = !(inside || n.tagName === 'H1');
+      });
+      return true;
+    };
+    if (!apply()) { [...main.children].forEach(n => { n.hidden = n.tagName !== 'H1'; }); const note = document.createElement('p'); note.dataset.devotionEmpty = '1'; note.textContent = '이번 주 매일묵상 일정이 아직 원고에 없습니다.'; main.append(note); }
+    // 원고 동기화(sermon-data.js)가 본문을 다시 그리면 한 번 더 맞춘다.
+    new MutationObserver(() => { if (apply()) main.querySelector('[data-devotion-empty]')?.remove(); }).observe(main, { childList: true });
+  }
+  const run = () => (inSermon ? sermonTabs() : addTab());
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+  else run();
+})();
