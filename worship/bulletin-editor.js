@@ -275,6 +275,21 @@
   }
 
   open.addEventListener('click', () => { panel.hidden = false; open.hidden = true; });
+  // 화면 메뉴(주보 · 말씀나눔 · …)에 「바로 편집」(2026-12-26 소유자 지시): 누르면 주보 화면으로 가서 편집 창을 연다.
+  // 주보 글은 이미 화면 위에서 바로 고칠 수 있는 상태(노란 점선 칸)다.
+  const navMain = document.querySelector('.mode-nav-main');
+  if (navMain && !navMain.querySelector('[data-nav-edit]')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.navEdit = '1'; b.className = 'nav-edit'; b.textContent = '✎ 바로 편집';
+    b.addEventListener('click', () => {
+      const p = new URLSearchParams(location.search).get('view');
+      if (p && p !== 'bulletin') { location.href = location.pathname + '?view=bulletin&edit=1'; return; }
+      panel.hidden = false; open.hidden = true;
+      pages.scrollIntoView({ block: 'start' });
+    });
+    navMain.append(b);
+  }
+  if (new URLSearchParams(location.search).get('edit')) { panel.hidden = false; open.hidden = true; }
   $('close').addEventListener('click', () => { panel.hidden = true; open.hidden = false; });
   $('edit').addEventListener('click', () => setEditing(!editing));
   $('pick').addEventListener('click', () => $('file').click());

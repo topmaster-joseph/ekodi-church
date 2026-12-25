@@ -130,7 +130,7 @@
     const photos = document.createElement('script');
     photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122602';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122603';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }
@@ -267,4 +267,25 @@
   s.src = '/ekodichurch/worship/presenter.js?v=2026122501';
   s.defer = true;
   document.head.appendChild(s);
+})();
+
+// 「예배 준비」 접기 메뉴 없애기(2026-12-26 소유자 지시): 진행자 · 현장·방송 16:9 · 인스타 9:16 을 같은 줄 탭으로 바로 보인다.
+(() => {
+  'use strict';
+  function flatten() {
+    const main = document.querySelector('.mode-nav-main');
+    const prep = document.querySelector('details.mode-nav-prep');
+    if (!main || !prep) return;
+    prep.querySelectorAll('.mode-nav-prep-links a').forEach(a => main.append(a));
+    prep.remove();
+    const view = new URLSearchParams(location.search).get('view') || 'bulletin';
+    main.querySelectorAll('[data-mode-link]').forEach(a => a.toggleAttribute('aria-current', a.dataset.modeLink === view));
+    if (!document.getElementById('mode-nav-flat-style')) {
+      const css = document.createElement('style'); css.id = 'mode-nav-flat-style';
+      css.textContent = '.mode-nav-main{display:flex;flex-wrap:wrap;gap:6px}.mode-nav-main .nav-edit{border:1px solid #c9a227;background:#fff7d6;color:#5a4300;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}';
+      document.head.appendChild(css);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flatten, { once: true });
+  else flatten();
 })();
