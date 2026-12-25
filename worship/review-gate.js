@@ -289,3 +289,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', flatten, { once: true });
   else flatten();
 })();
+
+// 주보·말씀나눔 화면에는 교회 사이트 머리글·바닥글(2026-12-26, A안). 발표·진행자·스크린 화면에는 붙이지 않는다.
+(() => {
+  const view = new URLSearchParams(location.search).get('view') || 'bulletin';
+  const p = location.pathname;
+  const weekly = /\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(p), sermon = /\/worship\/\d{4}-\d{2}-\d{2}\/sermon\/$/.test(p);
+  if (!((weekly && view === 'bulletin') || sermon) || new URLSearchParams(location.search).get('screen')) return;
+  if (window.top !== window) return; // 마이페이지 안 보기 창에서는 마이페이지 머리글이 이미 있다.
+  const s = document.createElement('script');
+  s.src = '/ekodichurch/worship/site-frame.js?v=2026122601';
+  s.defer = true;
+  document.head.appendChild(s);
+})();
