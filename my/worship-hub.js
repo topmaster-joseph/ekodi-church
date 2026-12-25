@@ -78,6 +78,30 @@
     started = true;
     sunday().catch(() => { started = false; });
   }
+  // 예배자료 화면(주보·PPT·말씀나눔·검토 화면)은 새 창 대신 마이페이지 안에서 연다(2026-12-25 소유자 지시).
+  // 같은 사이트의 예배 화면(/ekodichurch/worship/…)만 프레임으로 열고, Google 원본 등 바깥 주소는 그대로 새 창.
+  const viewer = document.createElement('section');
+  viewer.className = 'worship-hub-viewer'; viewer.hidden = true;
+  viewer.innerHTML = '<div class="worship-hub-viewer-bar"><button type="button" data-viewer-close>← 예배자료</button><strong data-viewer-title></strong><a data-viewer-new target="_blank" rel="noopener">새 창</a></div><iframe title="예배자료 화면" data-viewer-frame></iframe>';
+  panel.after(viewer);
+  const frame = viewer.querySelector('[data-viewer-frame]');
+  function closeViewer() { viewer.hidden = true; frame.src = 'about:blank'; panel.hidden = tab.getAttribute('aria-selected') !== 'true'; }
+  viewer.querySelector('[data-viewer-close]').addEventListener('click', closeViewer);
+  panel.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const url = new URL(a.getAttribute('href'), location.href);
+    if (url.origin !== location.origin || !/^\/ekodichurch\/worship\//.test(url.pathname)) return;
+    e.preventDefault();
+    const card = a.closest('.worship-hub-card');
+    const title = card && card.querySelector('.worship-hub-title');
+    viewer.querySelector('[data-viewer-title]').textContent = (title ? title.textContent.trim() + ' · ' : '') + a.textContent.trim();
+    viewer.querySelector('[data-viewer-new]').href = url.href;
+    frame.src = url.href;
+    panel.hidden = true; viewer.hidden = false;
+    viewer.scrollIntoView({ block: 'start' });
+  });
+  document.addEventListener('ekodi:church-admin-tab', () => { if (!viewer.hidden && tab.getAttribute('aria-selected') !== 'true') { viewer.hidden = true; frame.src = 'about:blank'; } });
   document.addEventListener('ekodi:church-admin-tab', open);
   open();
 })();

@@ -327,7 +327,8 @@ body .ekodi-admin-hub__group:focus-visible,
 .member-tabs [role="tab"] strong,.member-tabs .member-tab-link strong{font-size:13px!important;font-weight:800!important}
 .member-tabs [role="tab"][aria-selected="true"]{background:linear-gradient(180deg,#285c45,#1b4433)!important;border-color:#1b4433!important;color:#fff!important}
 .member-tabs [role="tab"][aria-selected="true"] strong{color:#fff!important}
-@media(max-width:620px){.member-tabs-inner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.member-tabs-inner::-webkit-scrollbar{display:none}}
+/* 2026-12-25 소유자 지시: 휴대폰에서도 마이페이지 탭 버튼을 가로로 밀지 않고 한 화면에 모두 보이게 줄바꿈한다. */
+@media(max-width:620px){.member-tabs-inner{flex-wrap:wrap;gap:5px!important}.member-tabs [role="tab"],.member-tabs .member-tab-link{min-height:34px!important;padding:5px 11px!important}.member-tabs [role="tab"] strong,.member-tabs .member-tab-link strong{font-size:13px!important}}
 /* 탭 이름과 겹치는 패널 제목·설명은 숨긴다 */
 .member-panel-heading{display:none!important}
 /* 사이트관리: 묶음 탭(1줄) + 세부 탭(2줄), 안내 문구 숨김 */
@@ -437,3 +438,9 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .worship-hub-body[hidden]{display:none}
 @media (max-width:720px){.worship-hub-body{padding-left:4px}}
 .worship-hub-card[hidden]{display:none!important}
+/* 2026-12-25: 예배자료 화면을 마이페이지 안에서 보기 */
+.worship-hub-viewer{margin-top:6px}.worship-hub-viewer[hidden]{display:none}
+.worship-hub-viewer-bar{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:2px solid #1f4d3a}
+.worship-hub-viewer-bar button,.worship-hub-viewer-bar a{flex:0 0 auto;min-height:40px;padding:6px 12px;border:1px solid #ceddce;border-radius:9px;background:#f6faf6;color:#1b4433;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.worship-hub-viewer-bar strong{flex:1;min-width:0;font-size:14.5px;color:#173b2d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.worship-hub-viewer iframe{display:block;width:100%;height:calc(100dvh - 170px);min-height:520px;border:1px solid #dae2d7;border-radius:10px;margin-top:8px;background:#fff}
