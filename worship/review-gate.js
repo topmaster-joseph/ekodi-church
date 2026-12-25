@@ -251,3 +251,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
 })();
+
+// 진행자 화면(?view=operator)을 3단(예배순서 · 지금/다음 화면 · 원고/방송실)으로(2026-12-25). 모든 주간 화면 공통.
+(() => {
+  if (new URLSearchParams(location.search).get('view') !== 'operator' || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
+  const s = document.createElement('script');
+  s.src = '/ekodichurch/worship/presenter.js?v=2026122501';
+  s.defer = true;
+  document.head.appendChild(s);
+})();
