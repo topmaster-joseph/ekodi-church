@@ -51,20 +51,25 @@
     link.href = href;
   }
 
+  // 다가오는 주일(당일 포함)을 한국시간으로 계산한다. 예전에는 기기 날짜를 UTC로 바꾸며
+  // 0시~오전 9시에 하루 앞(토요일)으로 밀렸다(2026-12-26 수정).
+  function nextSunday(now = Date.now()) {
+    const k = new Date(now + 9 * 3600e3);
+    return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + (7 - k.getUTCDay()) % 7)).toISOString().slice(0, 10);
+  }
+
   function pickDate() {
     const select = $('originalDate');
     const value = select && select.value;
     if (/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return value;
-    const d = new Date();
-    d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
-    return d.toISOString().slice(0, 10);
+    return nextSunday();
   }
 
   async function open() {
     date = pickDate();
     const base = `/ekodichurch/worship/${date}/`;
     say('주보를 불러오는 중…');
-    $('sheetDate').textContent = date + ' 주일모임';
+    $('sheetDate').textContent = date + '(일) 주일모임';
     const response = await fetch(base, { cache: 'no-store' });
     if (!response.ok) { host().innerHTML = '<p class="sheet-empty">이 날짜의 웹 주보가 아직 없습니다.</p>'; say(''); return; }
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -204,5 +209,5 @@
     const timer = setInterval(() => { if (wire()) clearInterval(timer); }, 300);
     setTimeout(() => clearInterval(timer), 15000);
   }
-  window.EkodiBulletinSheet = { open, fromSheets, save };
+  window.EkodiBulletinSheet = { open, fromSheets, save, nextSunday };
 })();
