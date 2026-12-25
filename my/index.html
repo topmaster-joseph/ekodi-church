@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122418">
+  <link rel="stylesheet" href="./styles.css?v=2026122501">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -71,16 +71,16 @@
       </nav>
       <section class="worship-detail member-panel-prep" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" tabindex="0" hidden></section>
       <section class="worship-detail member-panel-studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-broadcast" data-studio-src="/live/church/?mode=studio&amp;activity=sunday&amp;embed=church-mypage" hidden></section>
-      <!-- 행사가 끝난 다음 날부터 data-until 이 지난 묶음은 숨는다(worship-hub.js). 권한은 각 화면이 서버에서 다시 확인한다. -->
+      <!-- 2026-12-25 소유자 지시: 일자별 목록형 — worship-hub.js가 날짜(data-date, 매주 모임은 data-weekday의 다음 날짜)·시간 순으로 묶어 보여 준다. 행사가 끝난 다음 날부터 data-until 이 지난 묶음은 숨는다(worship-hub.js). 권한은 각 화면이 서버에서 다시 확인한다. -->
       <section class="worship-detail worship-hub" id="panel-chapel" role="tabpanel" aria-labelledby="tab-chapel" hidden>
-        <article class="worship-hub-card" data-until="2026-12-24">
+        <article class="worship-hub-card" data-date="2026-12-24" data-time="13:10" data-until="2026-12-24">
           <h3>정명여고 채플 <small>12월 24일(목) 13:10</small></h3>
           <dl>
             <div><dt>송출</dt><dd><a href="/ekodichurch/chapel/261224/presenter/" target="_blank" rel="noopener">원고 · 화면 넘기기</a></dd></div>
             <div><dt>보기</dt><dd><a href="/ekodichurch/chapel/261224/?screen=1" target="_blank" rel="noopener">강당 스크린</a></dd></div>
           </dl>
         </article>
-        <article class="worship-hub-card" data-until="2026-12-25">
+        <article class="worship-hub-card" data-date="2026-12-25" data-time="11:00" data-until="2026-12-25">
           <h3>성탄축하예배 <small>12월 25일(금) 11:00</small></h3>
           <dl>
             <div><dt>보기</dt><dd><a href="/church/christmas/2026#order-worship" target="_blank" rel="noopener">순서지</a><a href="/ekodichurch/christmas/261225/" target="_blank" rel="noopener">성도용 함께 보기</a></dd></div>
@@ -89,7 +89,7 @@
           </dl>
           <p>PPT는 순서지와 성탄메시지로 자동으로 만들어집니다. 화면 문구는 「원고 · 화면 넘기기」 안에서 고칩니다. 순서지 원본을 고치면 약 1분 뒤 웹에 반영됩니다.</p>
         </article>
-        <article class="worship-hub-card" data-until="2026-12-25">
+        <article class="worship-hub-card" data-date="2026-12-25" data-time="15:00" data-until="2026-12-25">
           <h3>성탄 축하모임 · 기념식사 <small>12월 25일(금) 15:00</small></h3>
           <dl>
             <div><dt>보기</dt><dd><a href="/mission/christmas/2026#order-meal" target="_blank" rel="noopener">순서지</a></dd></div>
@@ -97,7 +97,7 @@
           </dl>
           <p>순서지 원본을 고치면 약 1분 뒤 웹에 반영됩니다.</p>
         </article>
-        <article class="worship-hub-card" data-sunday-card>
+        <article class="worship-hub-card" data-sunday-card data-weekday="0" data-time="11:00">
           <h3>주일모임 <small data-sunday-when>다가오는 주일 11:00</small></h3>
           <dl>
             <div><dt>보기</dt><dd><a data-sunday="page" href="/ekodichurch/worship/" target="_blank" rel="noopener">주보</a><a data-sunday="stage" href="/ekodichurch/worship/" target="_blank" rel="noopener">PPT</a><a data-sunday="sermonPage" href="/ekodichurch/worship/" target="_blank" rel="noopener">설교 원고</a></dd></div>
@@ -106,7 +106,7 @@
           </dl>
           <p>주보와 설교 원고는 원본을 고치면 웹에도 반영됩니다. PPT는 원본을 고친 뒤 웹 화면을 새로 만들어야 합니다.</p>
         </article>
-        <article class="worship-hub-card">
+        <article class="worship-hub-card" data-weekday="6" data-time="11:00">
           <h3>토요모임 <small>매주 토요일 · 에코디선교회</small></h3>
           <dl>
             <div><dt>준비</dt><dd><a href="/ekodimission/prep/" target="_blank" rel="noopener">모임준비실</a></dd></div>
@@ -221,7 +221,7 @@
   <script src="./member-link.js?v=2026122302" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
   <script src="./admin-adopt.js?v=2026122501" defer></script>
-  <script src="./worship-hub.js?v=20261224" defer></script>
+  <script src="./worship-hub.js?v=2026122501" defer></script>
   <script src="./studio-tab.js?v=2026122402" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>
