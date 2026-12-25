@@ -12,8 +12,33 @@
   const data = window.EkodiBulletinData;
   const pages = document.querySelector('[data-bulletin-date]');
   const date = review.date || (data && data.date);
-  const key = review.key || '';
+  let key = review.key || '';
   if (!pages || !data || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !key || window.EkodiBulletinEditor) return;
+  // 2026-12-25: 화면을 연 지 1시간이 지나 로그인 토큰이 만료되면 [저장]이 「거부(401)」로 끝났다.
+  // 저장·업로드 직전에 저장된 로그인 세션을 확인해 만료가 가까우면 갱신 토큰으로 새로 받고, 401이면 한 번 더 갱신해 다시 보낸다.
+  const SESSION_KEY = 'sb-renzehysxirjilvdxacv-auth-token';
+  const jwtExp = t => { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch { return 0; } };
+  async function freshKey(force = false) {
+    if (!force && jwtExp(key) > Date.now() / 1000 + 60) return key;
+    try {
+      const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      const cur = raw && (raw.currentSession || raw.session || raw);
+      if (cur && cur.access_token && cur.access_token !== key && Number(cur.expires_at || 0) > Date.now() / 1000 + 60) return (key = cur.access_token);
+      if (!cur || !cur.refresh_token) return key;
+      const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ refresh_token: cur.refresh_token }) });
+      const d = await r.json().catch(() => null);
+      if (!r.ok || !d || !d.access_token) return key;
+      const next = { ...cur, ...d, expires_at: Number(d.expires_at) || Math.floor(Date.now() / 1000) + Number(d.expires_in || 3600) };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(raw.currentSession ? { ...raw, currentSession: next } : raw.session ? { ...raw, session: next } : { ...raw, ...next }));
+      return (key = next.access_token);
+    } catch { return key; }
+  }
+  async function authed(url, init, build) {
+    await freshKey();
+    let response = await fetch(url, { ...init, headers: build() });
+    if (response.status === 401) { await freshKey(true); response = await fetch(url, { ...init, headers: build() }); }
+    return response;
+  }
   window.EkodiBulletinEditor = true;
 
   const EDITABLE = ['week', 'announce', 'serve', 'stats', 'committee', 'sponsors', 'questions'];
@@ -78,7 +103,7 @@
 
   async function loadRow() {
     const url = API + '?select=bulletin,photo_url,songs&service_type=eq.sunday&service_date=eq.' + date + '&limit=1';
-    const response = await fetch(url, { headers: headers(), cache: 'no-store' });
+    const response = await authed(url, { cache: 'no-store' }, () => headers());
     if (!response.ok) throw new Error('불러오기 실패 (' + response.status + ')');
     const row = (await response.json())[0];
     current = { bulletin: (row && row.bulletin) || {}, songs: (row && row.songs) || '', photo_url: row ? row.photo_url : null, exists: !!row };
@@ -90,14 +115,14 @@
     const stamp = new Date().toISOString();
     const body = { ...patch, updated_at: stamp };
     const filter = '?service_type=eq.sunday&service_date=eq.' + date;
-    const patched = await fetch(API + filter, { method: 'PATCH', headers: headers({ 'content-type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify(body), cache: 'no-store' });
+    const patched = await authed(API + filter, { method: 'PATCH', body: JSON.stringify(body), cache: 'no-store' }, () => headers({ 'content-type': 'application/json', Prefer: 'return=representation' }));
     if (!patched.ok) throw new Error('저장이 거부되었습니다 (' + patched.status + ')');
     const rows = await patched.json().catch(() => []);
     if (Array.isArray(rows) && rows.length) return;
     // No row yet: create it unpublished from this week's packet.
     const packet = await fetch(new URL('materials.json', location.href), { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
     const row = { service_type: 'sunday', service_date: date, service_name: '주일모임', service_time: '일요일 오전 11시', scripture: packet.scripture || '', title: packet.title || '', preacher: packet.preacher || '', is_published: false, ...body };
-    const created = await fetch(API + '?on_conflict=service_type,service_date', { method: 'POST', headers: headers({ 'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(row), cache: 'no-store' });
+    const created = await authed(API + '?on_conflict=service_type,service_date', { method: 'POST', body: JSON.stringify(row), cache: 'no-store' }, () => headers({ 'content-type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }));
     if (!created.ok) throw new Error('저장이 거부되었습니다 (' + created.status + ')');
   }
 
@@ -115,7 +140,7 @@
   async function upload(file, kind = 'image') {
     const blob = await shrink(file);
     const path = `sunday/${date}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/church-bulletin/${path}`, { method: 'POST', headers: { apikey: KEY, authorization: 'Bearer ' + key, 'content-type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+    const response = await authed(`${SUPABASE_URL}/storage/v1/object/church-bulletin/${path}`, { method: 'POST', body: blob }, () => ({ apikey: KEY, authorization: 'Bearer ' + key, 'content-type': 'image/jpeg', 'x-upsert': 'true' }));
     if (!response.ok) throw new Error('이미지 업로드 실패 (' + response.status + ')');
     return `${SUPABASE_URL}/storage/v1/object/public/church-bulletin/${path}`;
   }
