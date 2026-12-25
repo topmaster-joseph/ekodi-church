@@ -27,6 +27,12 @@ export function buildIndex() {
       });
     }
   }
+  // 홈페이지(ekodi.kr)에 이미 올라간 사진·영상(대표 화면)도 추천 후보에 넣는다(events/homepage-media.json, 2026-12-25).
+  const extra = existsSync(root + 'homepage-media.json') ? JSON.parse(readFileSync(root + 'homepage-media.json', 'utf8')).photos || [] : [];
+  for (const m of extra) {
+    if (!/^\/mission\/assets\/[\w-]+\.(webp|jpe?g|png)$/.test(m.src || '') || !/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) throw new Error('bad homepage media ' + JSON.stringify(m));
+    photos.push({ src: m.src, date: m.date, org: m.org === 'church' ? 'church' : 'mission', title: m.title || '', caption: m.caption || '', event: 'homepage', kind: m.kind === 'video' ? 'video' : 'photo' });
+  }
   photos.sort((a, b) => b.date.localeCompare(a.date) || a.src.localeCompare(b.src));
   return { schema: 'ekodi.church.group-photos.v1', photos };
 }

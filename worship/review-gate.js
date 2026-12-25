@@ -128,9 +128,9 @@
     window.EkodiReview = { date, key };
     // Group-photo recommendations first, then the editor that shows them.
     const photos = document.createElement('script');
-    photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122501';
+    photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122501';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122502';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }

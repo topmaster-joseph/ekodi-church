@@ -2,6 +2,42 @@
   "schema": "ekodi.church.group-photos.v1",
   "photos": [
     {
+      "src": "/mission/assets/christmas-2026-prep-23.jpg",
+      "date": "2026-12-22",
+      "org": "mission",
+      "title": "성탄 꽃 카드 만들기·초대장 나눔",
+      "caption": "2026년 12월 22일, 성탄 꽃 카드와 초대장을 나누며",
+      "event": "homepage",
+      "kind": "photo"
+    },
+    {
+      "src": "/mission/assets/christmas-2026-prep-20.jpg",
+      "date": "2026-12-15",
+      "org": "mission",
+      "title": "청계면 가게에 성탄 카드 비치",
+      "caption": "2026년 12월 15일, 청계면 가게에 성탄 카드를 나누며",
+      "event": "homepage",
+      "kind": "photo"
+    },
+    {
+      "src": "/mission/assets/christmas-2026-prep-09.jpg",
+      "date": "2026-12-12",
+      "org": "mission",
+      "title": "성탄 초대장·리스 카드 준비모임",
+      "caption": "2026년 12월 12일, 성탄 초대장·리스 카드 준비모임",
+      "event": "homepage",
+      "kind": "photo"
+    },
+    {
+      "src": "/mission/assets/christmas-2026-prep-meeting-poster.jpg",
+      "date": "2026-12-12",
+      "org": "mission",
+      "title": "성탄 초대장·리스 카드 준비모임",
+      "caption": "2026년 12월 12일, 성탄 초대장·리스 카드 준비모임",
+      "event": "homepage",
+      "kind": "video"
+    },
+    {
       "src": "/ekodichurch/events/2026-12-05-kpmc-christmas-caroling/01.webp",
       "date": "2026-12-05",
       "org": "church",
