@@ -7,7 +7,7 @@
   <meta name="google" content="notranslate">
   <title>에코디교회 마이페이지</title>
   <link rel="canonical" href="https://ekodi.kr/ekodichurch/my/">
-  <link rel="stylesheet" href="./styles.css?v=2026122501">
+  <link rel="stylesheet" href="./styles.css?v=2026122502">
   <link rel="stylesheet" href="/ekodichurch/church-footer.css">
   <link rel="stylesheet" href="/ekodichurch/church-site-shell.css">
   <script src="/ekodichurch/church-qtin-period.js"></script>
@@ -40,8 +40,9 @@
     </section>
     <nav class="member-tabs" id="memberTabs" aria-label="마이페이지 서비스 메뉴">
       <div class="member-tabs-inner" role="tablist" aria-label="나의 교회 활동">
-        <!-- 첫 화면은 공지사항(2026-12-23 소유자 지시). -->
-        <button type="button" id="tab-notices" role="tab" data-member-tab="notices" aria-controls="panel-notices" aria-selected="true" tabindex="0"><small>NOTICE</small><strong>공지사항</strong></button>
+        <!-- 2026-12-25 소유자 지시: 로그인한 마이페이지 첫 화면은 첫 번째 탭 「내정보」(계정·교인정보·활동이력). 공지사항은 두 번째. -->
+        <button type="button" id="tab-myinfo" role="tab" data-member-tab="myinfo" aria-controls="panel-myinfo" aria-selected="true" tabindex="0"><small>MY INFO</small><strong>내정보</strong></button>
+        <button type="button" id="tab-notices" role="tab" data-member-tab="notices" aria-controls="panel-notices" aria-selected="false" tabindex="-1"><small>NOTICE</small><strong>공지사항</strong></button>
         <!-- 공동의회 자료는 마이페이지 안 탭에서 바로 본다(2026-12-23 소유자 지시). -->
         <button type="button" id="tab-assembly" role="tab" data-member-tab="assembly" aria-controls="panel-assembly" aria-selected="false" tabindex="-1"><small>ASSEMBLY</small><strong>공동의회</strong></button>
         <!-- 예배·방송은 마이페이지 안 패널 대신 「예배 안내」 페이지로 바로 이동한다(2026-12-20 16:45 소유자 지시). -->
@@ -124,7 +125,14 @@
       </div>
       <div id="siteAdminHub" data-ekodi-site-admin-hub="ekodi-church" hidden></div>
     </section>
-    <section class="member-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" tabindex="0">
+    <section class="member-panel member-panel-myinfo" id="panel-myinfo" role="tabpanel" aria-labelledby="tab-myinfo" tabindex="0">
+      <div class="member-panel-heading"><h2>내정보</h2><p>로그인한 본인의 계정·교인정보와 활동이력입니다. 다른 교인의 자료는 보이지 않습니다.</p></div>
+      <dl class="myinfo-list" id="myinfoAccount" aria-live="polite"><div><dt>계정</dt><dd>로그인 정보를 확인하고 있습니다.</dd></div></dl>
+      <h3 class="myinfo-h">활동이력</h3>
+      <div id="myinfoActivity" class="myinfo-activity" aria-live="polite"><p class="inline-loading">활동이력을 불러오고 있습니다.</p></div>
+      <p class="inline-full-link"><button type="button" class="myinfo-more" data-open-member-tab="records">헌금/출결 전체 보기 →</button></p>
+    </section>
+    <section class="member-panel" id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" tabindex="0" hidden>
       <div class="member-panel-heading"><h2>공지사항</h2><p>교회에서 전하는 공식 알림입니다.</p></div>
       <div id="inlineNotices" class="my-notices" aria-live="polite"><p class="my-notice-empty">공지사항을 불러오는 중입니다.</p></div>
       <p class="inline-full-link"><a href="/ekodichurch/notices/">공지사항 전체 보기 →</a></p>
@@ -209,6 +217,7 @@
   <script src="./session.js?v=20261208" defer></script>
   <script src="./app.js?v=2026122302" defer></script>
   <script src="./tabbed-home.js?v=2026122301" defer></script>
+  <script src="./myinfo-tab.js?v=2026122501" defer></script>
   <script src="./membership.js?v=2026122302" defer></script>
   <script src="./presence-admin-link.js?v=2026122418" defer></script>
   <script src="./prep-tab.js?v=2026122301" defer></script>
@@ -221,7 +230,7 @@
   <script src="./member-link.js?v=2026122302" defer></script>
   <script src="./admin-roster.js?v=2026122005" defer></script>
   <script src="./admin-adopt.js?v=2026122501" defer></script>
-  <script src="./worship-hub.js?v=2026122501" defer></script>
+  <script src="./worship-hub.js?v=2026122502" defer></script>
   <script src="./studio-tab.js?v=2026122402" defer></script>
   <script src="./admin-tab.js?v=20261220" defer></script>
   <script src="/shell/site-admin-hub.js?v=20261214-1" defer></script>

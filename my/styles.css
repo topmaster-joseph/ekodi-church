@@ -412,3 +412,28 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 
 /* 교회 묶음 탭이 세부 메뉴를 직접 보이므로 공통 분류·세부 줄은 겹쳐 두지 않는다(2026-12-24) */
 [data-church-flat] .ekodi-admin-hub__items,[data-church-flat] .ekodi-admin-hub__groups [data-hub-group]{display:none!important}
+/* 2026-12-25: 「내정보」 탭 — 계정·교인정보와 활동이력 */
+.myinfo-list{display:grid;gap:0;margin:0 0 18px;border-top:1px solid #dae2d7}
+.myinfo-list>div{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:10px 2px;border-bottom:1px solid #dae2d7}
+.myinfo-list dt{font-size:13px;font-weight:700;color:#566a5e}
+.myinfo-list dd{margin:0;font-size:15px;color:#173b2d;word-break:break-all}
+.myinfo-h{margin:6px 0 8px;font-size:16px;color:#173b2d}
+.myinfo-timeline{list-style:none;margin:0;padding:0;border-top:1px solid #dae2d7}
+.myinfo-timeline li{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #edf1eb;font-size:14px}
+.myinfo-timeline time{color:#566a5e;font-variant-numeric:tabular-nums}
+.myinfo-timeline span{font-weight:700;color:#1f4d3a}
+.myinfo-note{margin:8px 0 0;font-size:12.5px;color:#566a5e}
+.myinfo-more{border:0;background:none;padding:0;color:#1b4433;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+/* 2026-12-25: 예배자료 한 줄 목록 — 누르면 자세히 */
+.worship-hub-card{display:block!important;padding:0!important}
+.worship-hub-card h3{margin:0!important}
+.worship-hub-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 4px;border:0;background:none;font:inherit;text-align:left;color:#173b2d;cursor:pointer}
+.worship-hub-toggle::after{content:'›';margin-left:auto;font-size:20px;color:#566a5e;transition:transform .15s}
+.worship-hub-toggle[aria-expanded="true"]::after{transform:rotate(90deg)}
+.worship-hub-time{flex:0 0 auto;min-width:46px;font-size:14px;font-weight:700;color:#1f4d3a;font-variant-numeric:tabular-nums}
+.worship-hub-title{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.worship-hub-toggle .worship-hub-sub{display:none}
+.worship-hub-body{padding:2px 4px 14px 62px}
+.worship-hub-body[hidden]{display:none}
+@media (max-width:720px){.worship-hub-body{padding-left:4px}}
+.worship-hub-card[hidden]{display:none!important}

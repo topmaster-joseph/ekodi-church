@@ -34,6 +34,26 @@
       panel.append(card);
     }
   }
+  // 한 줄 목록(2026-12-25 소유자 지시): 각 행사는 「시간 · 이름 ›」 한 줄로 접혀 있고, 누르면 보기·송출·수정이 펼쳐진다.
+  for (const card of panel.querySelectorAll('.worship-hub-card')) {
+    const h = card.querySelector('h3');
+    if (!h || h.querySelector('.worship-hub-toggle')) continue;
+    const id = 'wh-' + Math.random().toString(36).slice(2, 8);
+    const body = document.createElement('div');
+    body.className = 'worship-hub-body'; body.id = id; body.hidden = true;
+    [...card.children].filter(n => n !== h).forEach(n => body.append(n));
+    card.append(body);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'worship-hub-toggle';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+    const time = document.createElement('span'); time.className = 'worship-hub-time'; time.textContent = card.dataset.time || '';
+    const title = document.createElement('span'); title.className = 'worship-hub-title';
+    title.append(...[...h.childNodes].filter(n => !(n.nodeType === 1 && n.tagName === 'SMALL')));
+    const sub = h.querySelector('small'); if (sub) { sub.className = 'worship-hub-sub'; }
+    btn.append(time, title); if (sub) btn.append(sub);
+    h.replaceChildren(btn);
+    btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', String(open)); body.hidden = !open; card.classList.toggle('is-open', open); });
+  }
   arrange();
   const GOOGLE = /^https:\/\/docs\.google\.com\/(document|presentation)\/d\/[\w-]+\/edit$/;
   const json = url => fetch(url, { cache: 'no-store', credentials: 'omit' }).then(r => (r.ok ? r.json() : null));
