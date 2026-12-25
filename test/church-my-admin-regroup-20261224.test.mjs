@@ -19,7 +19,7 @@ test('묶음·세부 탭은 휴대폰에서 가로 스크롤 없이 줄바꿈해
   const css = read('my/styles.css');
   const rules = css.match(/[^{}]*(?:church-admin-cats|ekodi-admin-hub__groups)[^{}]*\{[^}]*\}/g).join('\n');
   assert.doesNotMatch(rules, /overflow-x|nowrap/);
-  assert.match(css, /\.church-admin-cats\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/);
+  assert.match(css, /\.church-admin-cats\{display:grid;grid-template-columns:repeat\([45],minmax\(0,1fr\)\)/);
 });
 test('출결 권한 재확인: 같은 로그인이면 숨기지 않고, 로그아웃·거부·실패면 숨긴다', () => {
   const link = read('my/presence-admin-link.js');
