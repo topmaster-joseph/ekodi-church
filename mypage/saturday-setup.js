@@ -1,0 +1,86 @@
+// 에코디선교회 토요모임 자동셋팅·검토 (MISSION-SATURDAY-AUTOSETUP-001, 2026-12-26 소유자 지시)
+// - 자동셋팅: 비공개 초안의 빈 칸만 채웁니다. 본문·제목은 승인된 공통본문만 쓰고, 사람이 쓴 내용은 덮어쓰지 않습니다.
+// - 검토: 항목마다 완료 / 확인필요 / 없음. 「확인」을 누른 뒤 내용이 바뀌면 다시 확인필요가 됩니다.
+// - 공개는 하지 않습니다. 공개는 준비실의 '검토 완료 · 공개'로만 합니다.
+// 화면·저장은 app.js가 맡고, 이 파일은 계산만 합니다(검토 기록은 기존 bulletin 칸의 _setup).
+(function(root){
+'use strict';
+const KEYS=[['scripture','본문'],['title','말씀 제목'],['preacher','말씀나눔'],['service_time','모임 시간'],['songs','찬양'],['sermon','나눔원고'],['prayer','마침기도'],['notice','안내']];
+const SLOTS=['여는찬양','결단찬양'];
+const text=v=>String(v??'').trim();
+const NEEDS=/확인\s*필요/;
+// 자동으로 만든 안내문만 새로 씁니다. 사람이 고친 안내문은 이 문구가 없어 그대로 남습니다.
+const AUTO_NOTICE=/순서지 초안입니다/;
+const hasSermon=s=>Array.isArray(s?.sections)&&s.sections.some(x=>text(x?.title)||(x?.paras||[]).some(text));
+const valueText=(row,key)=>key==='sermon'?(hasSermon(row?.sermon)?JSON.stringify(row.sermon.sections.map(x=>[text(x?.title),(x?.paras||[]).map(text)])):''):text(row?.[key]);
+function fingerprint(value){let h=5381;const s=String(value);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length.toString(36)+'-'+h.toString(36)}
+function dayLabel(date){const [,m,d]=String(date).split('-').map(Number);return m+'월 '+d+'일(토)'}
+function timeLabel(value){const v=text(value);const m=v.match(/^(\d{1,2}):(\d{2})/);if(!m)return v.replace(/^토요일\s*/,'')||'오전 11시';const h=Number(m[1]);return (h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m[2]==='00'?'':' '+Number(m[2])+'분')}
+function noticeFor(date,row){
+  const verse=row.scripture?`이번 주 공통본문: ${row.scripture}${row.title?' 「'+row.title+'」':''}.`:'이번 주 공통본문: 확인필요.';
+  return `${dayLabel(date)} ${timeLabel(row.service_time)} 에코디선교회 토요모임. ${verse} 본문 읽기 → 핵심 문장 → 하브루타 나눔 → 이번 주 한 가지 실천으로 함께합니다.`;
+}
+function sermonFor(date,row){
+  const [y,m,d]=String(date).split('-').map(Number);
+  return {sub:`${y}년 ${m}월 ${d}일(토) · 에코디선교회 토요모임 · 하브루타 나눔원고 초안`,
+    meta:['공통본문: '+row.scripture,'말씀 제목: '+(row.title||'확인필요'),'말씀나눔: '+(row.preacher||'확인필요')],
+    sections:[
+      {title:'본문 요약(원문 인용 아님)',paras:['확인필요: '+row.scripture+'의 흐름을 두세 문장으로 적어 주세요.']},
+      {title:'핵심 문장',paras:['확인필요: 오늘 함께 붙들 한 문장을 적어 주세요.']},
+      {title:'하브루타 질문',paras:['본문에서 가장 마음에 머무는 단어나 장면은 무엇인가요? 짝과 한 가지씩 나눠 봅시다.','이 본문은 하나님이 어떤 분이심을 보여 주나요? 본문 어디에서 그것을 볼 수 있나요?',`${row.title?'「'+row.title+'」라는 제목이':'오늘 말씀이'} 지금 나의 삶과 관계에 던지는 질문은 무엇인가요?`,'이번 주에 말씀대로 해 볼 수 있는 가장 작은 한 걸음은 무엇인가요?']},
+      {title:'이번 주 한 가지 실천',paras:['나눔에서 정한 한 걸음을 짝에게 말하고, 다음 모임에서 어떻게 되었는지 서로 묻습니다.']}
+    ]};
+}
+function prayerFor(row){return `하나님 아버지, 오늘 ${row.title?'「'+row.title+'」 ':''}말씀을 함께 읽고 나누게 하시니 감사합니다. 들은 말씀을 마음에만 두지 않고 이번 주 삶으로 살아내게 하소서. 예수 그리스도의 이름으로 기도합니다. 아멘.`}
+// 빈 칸만 채운 변경분. 바뀔 것이 없으면 null.
+function plan(row,{date,common={},preacher='',praiseText=''}={}){
+  if(!row||row.is_published===true)return null;
+  const next={...row},patch={};
+  const put=(key,value)=>{if(value&&!valueText(next,key)){next[key]=value;patch[key]=value}};
+  const free=!text(row.scripture)||text(row.scripture)===common.passage;
+  put('scripture',common.passage);
+  if(free)put('title',common.title); // 본문을 따로 정한 모임에는 공통본문 제목을 붙이지 않습니다.
+  put('preacher',preacher);
+  put('service_time','토요일 오전 11시');
+  put('songs',text(praiseText));
+  if(text(next.scripture)){put('sermon',sermonFor(date,next));put('prayer',prayerFor(next))}
+  if(!text(row.notice)||AUTO_NOTICE.test(row.notice)||(/이번 주 공통본문: 확인필요\./.test(row.notice)&&text(next.scripture))){
+    const notice=noticeFor(date,next);if(notice!==text(row.notice))patch.notice=next.notice=notice;
+  }
+  return Object.keys(patch).length?patch:null;
+}
+function setupOf(row){const s=row?.bulletin?._setup;return s&&typeof s==='object'?s:{}}
+function withSetup(row,change){const b=row?.bulletin&&typeof row.bulletin==='object'?row.bulletin:{};return {...b,_setup:{...setupOf(row),...change}}}
+// 화면을 열 때 한 번만 저절로 채웁니다. 나중에 공통본문이 승인되면 한 번 더 채웁니다.
+function shouldAuto(row,common={}){return Boolean(row)&&row.is_published!==true&&(!setupOf(row).at||(!text(row.scripture)&&Boolean(common.passage)))}
+function review(row,common={}){
+  const seen=setupOf(row).reviewed||{};
+  return KEYS.map(([key,label])=>{
+    const value=valueText(row,key);
+    const item=(state,note='')=>({key,label,state,note,value:key==='sermon'?(value?row.sermon.sections.length+'개 단락':''):value});
+    if(!value)return item('none');
+    if(NEEDS.test(value))return item('check','「확인필요」 문구가 남아 있습니다');
+    if(seen[key]===fingerprint(value))return item('done');
+    if(key==='songs'){const lack=SLOTS.filter(s=>!new RegExp('^\\s*'+s+'\\s*[:：]\\s*\\S','m').test(value));if(lack.length)return item('check',lack.join('·')+' 곡이 없습니다')}
+    if(key==='notice'&&/초안입니다/.test(value))return item('check','초안 문구가 남아 있습니다');
+    if(row.is_published===true)return item('done');
+    if(key==='scripture')return common.passage===value?item('done','승인 공통본문'):item('check',common.passage?'공통본문('+common.passage+')과 다릅니다':'승인된 공통본문이 없습니다');
+    if(key==='title')return common.title&&common.title===value&&common.passage===text(row.scripture)?item('done','승인 공통본문 제목'):item('check','제목을 확인해 주세요');
+    if(key==='preacher'||key==='service_time')return item('done');
+    return item('check','내용을 읽고 확인해 주세요');
+  });
+}
+function markReviewed(row,key){const value=valueText(row,key);if(!value||NEEDS.test(value))return null;return withSetup(row,{reviewed:{...(setupOf(row).reviewed||{}),[key]:fingerprint(value)}})}
+// 나눔원고 편집: '# 제목' 줄 아래에 한 줄에 한 문단.
+function sermonToText(sermon){return (sermon?.sections||[]).map(x=>['# '+text(x?.title),...(x?.paras||[]).map(text).filter(Boolean)].join('\n')).join('\n\n')}
+function textToSermon(value,base){
+  const sections=[];
+  for(const raw of String(value||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+    const h=line.match(/^#+\s*(.*)$/);if(h){sections.push({title:h[1].trim(),paras:[]});continue}
+    if(!sections.length)sections.push({title:'나눔',paras:[]});sections[sections.length-1].paras.push(line)}
+  return sections.length?{...(base&&typeof base==='object'?base:{}),sections}:null;
+}
+const api={KEYS,plan,review,shouldAuto,withSetup,markReviewed,sermonToText,textToSermon,fingerprint,noticeFor};
+root.EkodiSaturdaySetup=api;
+if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
