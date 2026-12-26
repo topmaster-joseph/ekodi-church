@@ -32,11 +32,26 @@
   const host = () => $('sheetHost');
 
   // Same A4-landscape sheets as the bulletin page, scaled to the panel width.
+  // 휴대폰(2026-12-26 소유자 지시): 기본은 한 줄로 이어지는 「크게 보기」, 버튼으로 「인쇄 모양」을 확인한다.
+  // 같은 화면 요소를 모양만 바꿔 보이므로 고친 글자와 저장 내용은 두 보기에서 같다.
+  const phone = window.matchMedia('(max-width: 700px)');
+  let printView = false;
+  function applyView() {
+    const box = host();
+    if (!box) return;
+    box.classList.toggle('sheet-large', phone.matches && !printView);
+    const button = $('sheetView');
+    if (button) { button.hidden = !phone.matches; button.textContent = printView ? '크게 보기' : '인쇄 모양 보기'; }
+  }
+
   function fit() {
     const box = host();
     if (!box) return;
+    applyView();
+    // 접힌 탭 안에서는 폭이 0이다. 이때 인쇄 폭(1123px)으로 그리면 휴대폰 화면 전체가 넓어진다.
+    if (!box.clientWidth) return;
     box.querySelectorAll('.bp-frame').forEach(frame => {
-      const scale = Math.min(1, (frame.parentElement.clientWidth || 1123) / 1123);
+      const scale = Math.min(1, (box.clientWidth || 1123) / 1123);
       frame.style.setProperty('--bp-scale', String(scale));
       frame.style.width = Math.floor(1123 * scale) + 'px';
       frame.style.height = Math.floor(794 * scale) + 'px';
@@ -83,7 +98,7 @@
     // The bulletin page's own overlay (saved edits, songs, photo) on these sheets.
     await new Promise(resolve => {
       const s = document.createElement('script');
-      s.src = '/ekodichurch/worship/bulletin-data.js?v=20261212orig';
+      s.src = '/ekodichurch/worship/bulletin-data.js?v=20261226foot';
       s.dataset.date = date;
       s.dataset.manual = '1';
       s.onload = resolve; s.onerror = resolve;
@@ -202,6 +217,8 @@
     $('sheetReload').addEventListener('click', () => { if (!dirty || confirm('저장하지 않은 수정이 있습니다. 다시 불러올까요?')) open().catch(e => say(e.message)); });
     $('originalDate')?.addEventListener('change', () => { if (!$('panelSheet').hidden && (!dirty || confirm('저장하지 않은 수정이 있습니다. 다른 날짜로 바꿀까요?'))) open().catch(e => say(e.message)); });
     window.addEventListener('resize', fit);
+    $('sheetView')?.addEventListener('click', () => { printView = !printView; fit(); window.EkodiBulletinData?.fitColumns?.(); });
+    if (window.ResizeObserver) { let width = 0; new ResizeObserver(() => { const w = host().clientWidth; if (w !== width) { width = w; fit(); } }).observe(host()); }
     window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
     return true;
   }
