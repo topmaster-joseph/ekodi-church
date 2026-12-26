@@ -55,3 +55,4 @@ button:disabled{opacity:.5;cursor:default}
 .dates span{font-weight:400;color:#4d5a4d;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dates em{font-style:normal;font-size:13px;color:#6c746c;white-space:nowrap}
 .entry{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:10px;background:#2f4936;color:#fff;font-weight:700;text-decoration:none}
+[hidden]{display:none!important}
