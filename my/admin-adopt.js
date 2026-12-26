@@ -18,7 +18,7 @@
   // 2026-12-20 18:51 소유자 지시: 「교회 등록 관리」 버튼 삭제, 「교인명부·예배위원」 → 「예배위원」.
   const tabs = [pair('tab-prep', 'panel-prep'), pair('tab-broadcast', 'panel-studio'), pair('tab-chapel', 'panel-chapel'), pair('tab-presence', 'panel-presence'),
     pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
-  let hubBar = null, hubFrame = null;
+  let hubBar = null, hubFrame = null, praiseOnly = false;
   let catBar = null, catFrame = null, currentCat = '';
   function select(btn) {
     tabs.forEach(([b, p]) => {
@@ -90,6 +90,10 @@
     // 공통 사이트관리가 「분류 → 세부 탭」 두 단으로 바뀐 뒤(2026-12-23)에도 교회 묶음 탭이 세부 메뉴를 직접 연다(2026-12-24):
     // 세부 메뉴마다 버튼을 하나씩 두고, 공통 분류 버튼·세부 줄은 숨긴다(같은 메뉴가 두 줄로 겹치지 않게).
     const items = host.__ekodiHubItems;
+    // 찬양 담당자처럼 「찬양설정」만 허용된 계정에는 방송설정 버튼도 두지 않고, 그 화면을 바로 연다(2026-12-27 소유자 지시).
+    praiseOnly = Array.isArray(items) && items.length > 0 && items.every(i => i.key === 'praise');
+    const broadcast = document.getElementById('tab-broadcast');
+    if (broadcast && praiseOnly) broadcast.hidden = true;
     if (Array.isArray(items) && items.length && !bar.dataset.churchItems) {
       bar.dataset.churchItems = '1';
       host.dataset.churchFlat = '1';
@@ -124,7 +128,7 @@
   // 2026-12-24 18:21 소유자 지시: 「기타」에 몰려 있던 메뉴를 성격별로 다시 분류(지급·수령→재정, 메일→소통, 문서·업무→행정, 사이트 설정→설정).
   // 「기타」는 이 표에 아직 없는 새 메뉴가 생겼을 때만 나타난다.
   const CATS = [
-    ['예배', ['예배자료', '주보설정', '방송설정', '채널 관리', '예배위원']],
+    ['예배', ['예배자료', '주보설정', '찬양설정', '방송설정', '채널 관리', '예배위원']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교세통계', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['일정', '사역 · 팀', '사역보고', '공동의회 수정']],
@@ -178,7 +182,7 @@
     if (catFrame !== hubFrame) {
       catFrame = hubFrame;
       // 처음에는 「교회 현황」처럼 숨긴 화면이 열려 있지 않게, 고른 화면이 있을 때만 아래 화면을 보인다.
-      const wanted = new URLSearchParams(location.search).get('admin');
+      const wanted = praiseOnly ? 'praise' : new URLSearchParams(location.search).get('admin');
       const pre = wanted && [...bar.querySelectorAll('[data-hub-item]')].find(b => !b.hidden && b.dataset.hubItem.endsWith(':' + wanted));
       if (!pre && hubFrame && !tabs.some(([b]) => b.getAttribute('aria-selected') === 'true')) {
         hubFrame.hidden = true;

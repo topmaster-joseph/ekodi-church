@@ -538,7 +538,7 @@ applySiteMode();
 // 날짜를 고르면 그 모임의 순서(praise/order.js)대로 찬양 곡·이미지·PPT를 한 화면에서 봅니다.
 // 이번·다음 모임 초안은 공통본문으로 자동 생성되고(비공개), 공개는 여전히 '검토 완료 · 공개'로만 합니다.
 // 찬양 링크(토큰)는 이 사이트 운영관리자만 데이터베이스 함수로 발급·교체·중지합니다.
-const PRAISE_PAGE=SITE==='mission'?'https://ekodi.kr/ekodimission/praise/':'https://ekodi.kr/ekodichurch/praise/';
+const PRAISE_PAGE=SITE==='mission'?'https://ekodi.kr/mission/praise':'https://ekodi.kr/church/praise';
 const WO=window.EkodiWorshipOrder;
 let sheetCtx={};
 function kstToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}

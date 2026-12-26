@@ -18,17 +18,20 @@ test('a later edit wins, nothing filled on either side is dropped',()=>{
   assert.deepEqual(P.mergeItems(sent,'경배찬양: Z\n파송찬송: D',T,before).map(i=>i.title),['A','B','D']);
   assert.equal(P.mergeItems(sent,'경배찬양: A\n입례찬송: B',T,later),sent);
 });
-test('saving marks the Google original for sunday only and keeps the bulletin',()=>{
-  const p=P.patchFor('sunday',{bulletin:{week:[1],_sync:{}}},'경배찬양: A','T');
-  assert.deepEqual(p,{songs:'경배찬양: A',updated_at:'T',bulletin:{week:[1],_pendingOriginal:{at:'T',from:'web-praise'}}});
-  assert.equal('bulletin' in P.patchFor('saturday',{bulletin:{a:1}},'여는찬양: A','T'),false);
-  assert.equal('bulletin' in P.patchFor('sunday',{bulletin:{a:1}},'','T'),false);
+test('the page names the signed-in account in plain words',()=>{
+  assert.equal(P.accountName('identity+kakao.0123456789abcdef0123456789abcdef@ekodi.kr'),'카카오 로그인');
+  assert.equal(P.accountName('team@example.org'),'team@example.org');
+  assert.equal(P.accountName('identity+x.0@ekodi.kr'),'');
 });
 test('checklist opens the fixed praise address, never a dated one, and publishing stays untouched',()=>{
-  assert.match(read('my/worship-review.js'),/key === 'songs'\) return link\('입력', '\/ekodichurch\/praise\/', true\)/);
+  assert.match(read('my/worship-review.js'),/key === 'songs'\) return link\('입력', '\/church\/praise', true\)/);
   const pick=read('praise/pick.js');
-  assert.match(pick,/access\?\.role !== 'tenant_admin'/);
-  assert.doesNotMatch(pick,/is_published: true/);
+  // 권한 판단과 저장은 데이터베이스 함수가 하고, 권한이 없으면 다른 계정 로그인 버튼을 준다.
+  assert.match(pick,/if \(!access\?\.allowed\)/);
+  assert.match(pick,/login\(true\)/);
+  assert.match(pick,/select_account=1/);
+  assert.match(pick,/worship_praise_apply/);
+  assert.doesNotMatch(pick,/church_worship_materials|is_published: true/);
   const html=read('praise/index.html');
   assert.ok(html.indexOf('my/session.js')<html.indexOf('praise/pick.js')&&html.indexOf('praise/pick.js')<html.indexOf('praise/app.js'));
 });
