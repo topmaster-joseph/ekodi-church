@@ -228,7 +228,8 @@ function meetingWeeks(){
   // KST 기준 '이번주' = 다가오는 모임일(당일 포함). 교회=주일, 선교회=토요일.
   const now=new Date(Date.now()+9*3600e3),target=SITE_SERVICE==='saturday'?6:0;
   const base=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+((target-now.getUTCDay()+7)%7));
-  return [-7,0,7].map(o=>new Date(base+o*864e5).toISOString().slice(0,10));
+  // 지난 모임은 목록에 두지 않는다. 다가올 2개만(2026-12-27 소유자 지시). 지난 자료 자체는 그대로 보관된다.
+  return [0,7].map(o=>new Date(base+o*864e5).toISOString().slice(0,10));
 }
 let reviewTab='';
 async function loadReviews(){
@@ -236,13 +237,13 @@ async function loadReviews(){
   if(!card||!accessReady||!sb.ready)return;
   card.hidden=false;
   try{
-    // 목록: 오늘 기준 지난·이번·다음 모임 세 일자만 탭으로 보여 줍니다(2026-12-08).
+    // 목록: 오늘을 포함해 다가올 모임 두 일자만 탭으로 보여 줍니다(2026-12-27).
     const weekly=SITE!=='church'?{services:[]}:await fetch('/ekodichurch/worship/weekly.json',{cache:'no-store'}).then(r=>r.ok?r.json():{services:[]}).catch(()=>({services:[]}));
     const pages=Object.fromEntries((weekly.services||[]).filter(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.page).map(v=>[v.date,v.page]));
     const dates=meetingWeeks();
     const items=dates.map(date=>({date,page:pages[date]||''}));
     // 초안 명령 없이: 이번·다음 모임 초안이 없으면 공통본문으로 자동 생성합니다(비공개).
-    await autoDrafts(dates.slice(1));
+    await autoDrafts(dates);
     const data=items.length?await rest(TABLE+'?select=service_date,title,scripture,preacher,songs,prayer,notice,service_time,is_published'+(SITE==='mission'?',sermon':'')+(SITE==='mission'?',bulletin,updated_at':'')+'&service_type=eq.'+SITE_SERVICE+'&service_date=in.('+items.map(v=>v.date).join(',')+')'):[];
     const rows=Object.fromEntries((data||[]).map(r=>[r.service_date,r]));
     if(SITE==='mission')await missionAutoSetup(rows,dates);
@@ -251,10 +252,10 @@ async function loadReviews(){
     const google=u=>/^https:\/\/(docs|drive)\.google\.com\//.test(u||'')?u:'';
     // 날짜 바로 옆 설교·주보·PPT: Google 원본 편집(교회만). 연결 전이면 '원본 연결' 하나만.
     const originals=d=>{if(SITE!=='church')return '';const o=src[d]||{};const links=[['sermon','설교'],['bulletin','주보'],['slides','PPT']].map(([kind,t])=>{const u=originalGoogleUrl(o[ORIGINAL_TYPES[kind].column],kind);return u?`<a class="source" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(originalName(d,kind))}">${t} ↗</a>`:''}).join('');return `<span class="review-sources">${links}<button type="button" class="source-edit" data-sources="${esc(d)}" title="Google 원본 링크 등록·변경">${links?'원본 변경':'원본 연결'}</button></span>`};
-    // 일자 탭 3개(지난·이번·다음 모임)만 나열하고, 누른 일자의 내용만 보여 줍니다. 처음엔 이번 모임.
-    if(!items.some(v=>v.date===reviewTab))reviewTab=items[1]?.date||items[0]?.date||'';
+    // 일자 탭 2개(이번·다음 모임)만 나열하고, 누른 일자의 내용만 보여 줍니다. 처음엔 이번 모임.
+    if(!items.some(v=>v.date===reviewTab))reviewTab=items[0]?.date||'';
     // 예배준비실(교회)은 다가올 주일 하나만 보여 준다(소유자 2026-12-20): 원본 링크 + 그 아래 같은 화면의 웹문서(바로 수정).
-    const shown=SITE==='church'?items.filter(v=>v.date===items[1]?.date||(!items[1]&&v.date===items[0]?.date)):items;
+    const shown=SITE==='church'?items.slice(0,1):items;
     if(SITE==='church')reviewTab=shown[0]?.date||reviewTab;
     const active=reviewTab;
     const tabs=shown.length<2?'':`<div class="review-tabs" role="tablist">${shown.map(v=>`<button type="button" role="tab" data-review-tab="${esc(v.date)}" aria-selected="${v.date===active}" class="${v.date===active?'active':''}">${esc(Number(v.date.slice(5,7)))}/${esc(Number(v.date.slice(8,10)))}</button>`).join('')}</div>`;

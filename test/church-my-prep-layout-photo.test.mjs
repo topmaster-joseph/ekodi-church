@@ -25,7 +25,7 @@ test('bulletin photo defaults to the previous week, with a preview', () => {
 
 test('예배준비실 shows only the upcoming Sunday, with originals and the same web document below for editing (2026-12-20)', () => {
   const app = read('mypage/app.js');
-  assert.match(app, /const shown=SITE==='church'\?items\.filter\(/);
+  assert.match(app, /const shown=SITE==='church'\?items\.slice\(0,1\)/);
   assert.match(app, /list\.innerHTML=tabs\+shown\.map\(/);
   assert.match(app, /class="review-web-frame" src="\$\{esc\(v\.page\|\|\('\/ekodichurch\/worship\/'\+v\.date\+'\/'\)\)\}"/);
   assert.match(read('mypage/styles.css'), /\.review-web-frame\{/);

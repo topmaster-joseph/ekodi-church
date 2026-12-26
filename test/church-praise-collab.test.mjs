@@ -66,7 +66,7 @@ test('prep console: choosing a date shows its order sheet and the praise link, d
   assert.match(prepHtml,/id="aiCommandCard" hidden/);
   assert.doesNotMatch(prepHtml,/panelPraise/);
   assert.ok(prepHtml.indexOf('praise/order.js')<prepHtml.indexOf('mypage/app.js'));
-  assert.match(prep,/await autoDrafts\(dates\.slice\(1\)\);/);
+  assert.match(prep,/await autoDrafts\(dates\);/);
   assert.match(prep,/resolution=ignore-duplicates,return=minimal/);
   assert.match(prep,/is_published:false,created_by/);
   assert.match(prep,/data-praise-link="\$\{esc\(v\.date\)\}">찬양 링크<\/button>/);
