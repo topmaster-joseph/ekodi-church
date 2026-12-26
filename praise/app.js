@@ -186,11 +186,11 @@ async function init(){
   if(!meeting?.ok){$('state').innerHTML='<h1>사용할 수 없는 링크입니다</h1><p>'+esc(friendly('invalid_or_expired'))+'</p>';return}
   const mission=meeting.site==='mission';
   const org=mission?'에코디선교회':'에코디교회',kind=mission?'토요모임':'주일모임';
-  $('siteName').textContent=org;
+  if($('siteName'))$('siteName').textContent=org;
   document.title=`찬양 순서 입력 · ${org} ${kind}`;
   $('meetingTitle').textContent=`${kDate(meeting.service_date)} ${kind} 찬양`;
   $('meetingMeta').textContent=[meeting.title&&('말씀 「'+meeting.title+'」'),meeting.scripture,meeting.published&&!PICK?.direct?'이미 공개된 자료입니다(저장은 되지만 목사님 확인 후 반영)':''].filter(Boolean).join(' · ');
-  $('contributor').value=meeting.contributor_name||'';
+  $('contributor').value=PICK?.name||meeting.contributor_name||'';
   $('slidesUrl').value=meeting.slides_url||'';renderSlidesLink(meeting.slides_url);
   const order=await ORDER.worshipOrder(meeting.service_type,meeting.service_date);
   orderRows=order.rows;slots=orderRows.filter(r=>r.song).map(r=>r.name);
@@ -201,8 +201,8 @@ async function init(){
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
   $('state').hidden=true;$('praiseForm').hidden=false;
   $('changeDate').hidden=!PICK?.direct;
-  // 고정 주소에서는 바로 반영되므로 '확인 뒤 공개' 안내를, 관리자에게는 이름 칸도 숨긴다.
-  if(PICK?.direct)document.querySelectorAll(PICK.admin?'.intro .hint,.intro label':'.intro .hint').forEach(n=>{n.hidden=true});
+  // 고정 주소에서는 바로 반영되므로 '확인 뒤 공개' 안내를, 관리자와 이름이 등록된 담당자에게는 이름 칸도 숨긴다.
+  if(PICK?.direct)document.querySelectorAll(PICK.admin||PICK.name?'.intro .hint,.intro label':'.intro .hint').forEach(n=>{n.hidden=true});
   show(PICK?.direct?'@order':slots[0]||'@slides');
 }
 void init();

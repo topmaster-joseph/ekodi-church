@@ -73,7 +73,7 @@ test('prep console: choosing a date shows its order sheet and the praise link, d
   assert.match(prep,/<div class="date-sheet" data-sheet="\$\{esc\(v\.date\)\}"><\/div>/);
   assert.match(prep,/rpc\/worship_praise_issue_link/);
   assert.match(prep,/rpc\/worship_praise_revoke_link/);
-  assert.match(prep,/SITE==='mission'\?'https:\/\/ekodi\.kr\/ekodimission\/praise\/':'https:\/\/ekodi\.kr\/ekodichurch\/praise\/'/);
+  assert.match(prep,/SITE==='mission'\?'https:\/\/ekodi\.kr\/mission\/praise':'https:\/\/ekodi\.kr\/church\/praise'/);
   // 반영은 공개 전 행만 바꿉니다.
   assert.match(prep,/&is_published=eq\.false',\{method:'PATCH',body:\{songs:text/);
 });

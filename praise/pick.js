@@ -1,5 +1,5 @@
 // 찬양곡 입력 고정 주소 (EKODI-PRAISE-FIXED-ENTRY-003, 2026-12-27 소유자 지시)
-// 주소는 늘 /ekodichurch/praise/ (선교회는 /ekodimission/praise/) 하나이고, 들어와서 모임 날짜를 고른다.
+// 주소는 늘 하나이고(교회 /church/praise, 선교회 /mission/praise), 들어와서 모임 날짜를 고른다.
 // - 운영관리자와 등록된 찬양 담당자(EKODI-PRAISE-CONTRIBUTOR-004)가 로그인해 날짜를 고른다. 날짜별 링크(#t=토큰)는 전처럼 로그인 없이 쓴다.
 // - 권한이 없는 계정으로 들어오면 어느 계정인지 알려 주고 바로 다른 계정으로 로그인할 수 있게 한다.
 // - 저장하면 공개된 자료에도 바로 반영하고, 주일은 Google 주보 원본에도 써 넣도록 표시한다(주보 편집과 같은 방식).
@@ -42,15 +42,17 @@
   const KEY = 'sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
   const MISSION = /^\/(?:ekodimission|mission)\//i.test(location.pathname);
   const SERVICE = MISSION ? 'saturday' : 'sunday', SITE = MISSION ? 'mission' : 'church';
-  const PATH = MISSION ? '/ekodimission/praise/' : '/ekodichurch/praise/';
+  const PATH = MISSION ? '/mission/praise' : '/church/praise';
   const ORG = MISSION ? '에코디선교회' : '에코디교회', KIND = MISSION ? '토요모임' : '주일모임';
+  const EMBED = new URLSearchParams(location.search).get('embed') === 'my';
+  if (EMBED) document.documentElement.classList.add('is-embed');
   const box = document.getElementById('state');
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
-  const say = (title, body, ...more) => { box.replaceChildren(el('h1', { textContent: title }), el('p', { textContent: body }), ...more); return ''; };
+  const say = (title, body, ...more) => { box.replaceChildren(el('h1', { textContent: title }), el('p', { textContent: body }), ...more.filter(Boolean)); return ''; };
   const day = d => { const [, m, n] = d.split('-').map(Number); return m + '/' + n + (SERVICE === 'sunday' ? '(일)' : '(토)'); };
   const picked = () => { const d = new URLSearchParams(location.hash.slice(1)).get('d') || ''; return dates(SERVICE).includes(d) ? d : ''; };
   // other: 이미 로그인되어 있어도 로그인 방식 선택부터 다시 한다.
-  const login = other => el('a', { className: 'entry', textContent: other ? '다른 계정으로 로그인' : '로그인', href: 'https://ekodi.kr/auth/?site=' + SITE + (other ? (MISSION ? '&switch=1' : '&select_account=1') : '') + '&return_to=' + encodeURIComponent('https://ekodi.kr' + PATH) });
+  const login = other => el('a', { className: 'entry', textContent: other ? '다른 계정으로 로그인' : '로그인', target: EMBED ? '_top' : '', href: 'https://ekodi.kr/auth/?site=' + SITE + (other ? (MISSION ? '&switch=1' : '&select_account=1') : '') + '&return_to=' + encodeURIComponent('https://ekodi.kr' + PATH) });
   const signedAs = () => { try { const v = JSON.parse(localStorage.getItem('sb-renzehysxirjilvdxacv-auth-token') || 'null'); return accountName((v?.currentSession || v?.session || v)?.user?.email); } catch { return ''; } };
 
   async function rpc(name, args) {
@@ -63,7 +65,29 @@
     return data;
   }
   let date = '', row = null;
-  function choose(rows) {
+  // 운영관리자: 이 사이트의 찬양 담당자만 등록·해제한다(교회와 선교회 명단은 따로).
+  function team(people) {
+    const flash = el('p', { className: 'hint' }); flash.setAttribute('role', 'status');
+    const list = el('ul', { className: 'team' });
+    const draw = items => list.replaceChildren(...(items.length ? items.map(p => el('li', {}, el('span', {}, el('b', { textContent: p.name || '이름 없음' }), el('small', { textContent: p.email })),
+      el('button', { type: 'button', className: 'ghost', textContent: '해제', onclick: () => { if (root.confirm((p.name || p.email) + ' 님의 ' + ORG + ' 찬양 담당 권한을 해제할까요?')) void save(p.email, '', false); } }))) : [el('li', { textContent: '등록된 찬양 담당자가 없습니다.' })]));
+    const name = el('input', { maxLength: 40, placeholder: '이름', autocomplete: 'off' }), email = el('input', { type: 'email', maxLength: 200, placeholder: '로그인 이메일', required: true, autocomplete: 'off' });
+    name.setAttribute('aria-label', '찬양 담당자 이름'); email.setAttribute('aria-label', '찬양 담당자 로그인 이메일');
+    const add = el('button', { type: 'submit', textContent: '등록' });
+    async function save(address, who, on) {
+      add.disabled = true;
+      try {
+        await rpc('worship_praise_set_contributor', { p_service_type: SERVICE, p_email: address, p_name: who, p_active: on });
+        const next = await rpc('worship_praise_dates', { p_service_type: SERVICE });
+        draw(next?.contributors || []); flash.textContent = on ? '등록했습니다.' : '해제했습니다.';
+        if (on) { name.value = ''; email.value = ''; }
+      } catch (error) { flash.textContent = '저장하지 못했습니다. ' + error.message; } finally { add.disabled = false; }
+    }
+    const form = el('form', { className: 'team-form', onsubmit: e => { e.preventDefault(); void save(email.value.trim(), name.value.trim(), true); } }, name, email, add);
+    draw(people);
+    return el('section', { className: 'team-box' }, el('h2', { textContent: ORG + ' 찬양 담당자' }), el('p', { className: 'hint', textContent: '여기 등록된 계정은 ' + ORG + ' ' + KIND + ' 찬양곡만 입력할 수 있습니다.' }), list, form, flash);
+  }
+  function choose(rows, people) {
     const list = dates(SERVICE);
     const at = Object.fromEntries(rows.map(r => [r.service_date, r]));
     const buttons = list.map((d, i) => {
@@ -73,15 +97,15 @@
       b.dataset.date = d;
       return b;
     });
-    return say(KIND + ' 찬양곡 입력', '모임 날짜를 선택해 주세요.', el('div', { className: 'dates' }, ...buttons));
+    return say(KIND + ' 찬양곡 입력', '모임 날짜를 선택해 주세요.', el('div', { className: 'dates' }, ...buttons), people ? team(people) : null);
   }
 
   // 고정 주소로 들어왔을 때: 로그인·권한 확인 → 날짜 선택 → 그 날짜의 입력 토큰. 화면을 대신 그렸으면 ''.
   async function open() {
-    document.getElementById('siteName').textContent = ORG;
-    document.title = '찬양곡 입력 · ' + ORG + ' ' + KIND;
+    const brand = document.getElementById('siteName'); if (brand) brand.textContent = ORG;
+    document.title = '찬양설정 · ' + ORG + ' ' + KIND;
     // 로그인에서 돌아올 때 붙는 일회용 값은 쓰지 않고 지운다(같은 사이트에 저장된 로그인을 쓴다).
-    if (/ekodi_token=/.test(location.hash)) history.replaceState(null, '', location.pathname);
+    if (/ekodi_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     try {
       const signed = typeof root.ekodiChurchToken === 'function' ? await root.ekodiChurchToken() : '';
       if (!signed) return say('로그인이 필요합니다', KIND + ' 찬양곡은 등록된 찬양 담당자나 운영관리자 계정으로 입력합니다.', login());
@@ -92,12 +116,13 @@
           el('p', { className: 'hint', textContent: '아직 등록되지 않았다면 사용하는 로그인 이메일을 목사님께 알려 주세요.' }));
       }
       date = picked();
-      if (!date) return choose(access.rows || []);
+      if (!date) return choose(access.rows || [], access.admin === true ? access.contributors || [] : null);
       row = (access.rows || []).find(r => r.service_date === date) || null;
       const link = await rpc('worship_praise_issue_link', { p_service_type: SERVICE, p_service_date: date, p_rotate: false });
       if (!link?.token) throw new Error('입력 화면을 열지 못했습니다.');
       api.direct = true;
       api.admin = access.admin === true;
+      api.name = text(access.name);
       return link.token;
     } catch (error) {
       return say('잠시 연결할 수 없습니다', error.message, error.login ? login() : el('button', { type: 'button', textContent: '다시 시도', onclick: () => location.reload() }));
@@ -107,7 +132,7 @@
   // 입력 저장(worship_praise_submit) 뒤, 공개 여부와 관계없이 찬양 칸에 반영한다. 주일은 Google 주보 원본에도 쓰도록 함수가 표시한다.
   const apply = songs => rpc('worship_praise_apply', { p_service_type: SERVICE, p_service_date: date, p_songs: songs });
 
-  Object.assign(api, { open, apply, direct: false, admin: false, items: m => mergeItems(m.submitted_at ? m.items : [], m.songs, m.submitted_at, row?.updated_at) });
+  Object.assign(api, { open, apply, direct: false, admin: false, name: '', items: m => mergeItems(m.submitted_at ? m.items : [], m.songs, m.submitted_at, row?.updated_at) });
   root.EkodiPraisePick = api;
   // 날짜 선택·뒤로 가기 모두 같은 주소의 # 뒤만 바뀐다.
   root.addEventListener('hashchange', () => { if (!/(^#|&)t=/.test(location.hash)) location.reload(); });
