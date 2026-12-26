@@ -7,7 +7,7 @@
   <meta name="description" content="찬양 담당자 전용 입력 화면 · 예배 순서에 맞춰 찬양 곡명과 곡별 이미지, 진행순서 구글 슬라이드를 보냅니다.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261215">
+  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261227">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
@@ -22,6 +22,7 @@
       <section class="card intro">
         <h1 id="meetingTitle">찬양 순서 입력</h1>
         <p id="meetingMeta" class="meta"></p>
+        <button type="button" id="changeDate" class="ghost" hidden>다른 날짜 선택</button>
         <p class="hint">예배 순서대로 탭이 나뉘어 있습니다. 찬양 자리 탭을 눌러 곡명을 적고, 필요하면 곡마다 가사·악보 이미지를 올려 주세요. 진행순서를 구글 슬라이드로 만드셨다면 맨 앞 탭에 링크를 넣어 주세요. 저장하면 목사님이 준비실에서 확인한 뒤 공개합니다.</p>
         <label>입력하는 분 이름<input id="contributor" maxlength="40" autocomplete="name" placeholder="예: 찬양팀 홍길동"></label>
       </section>
@@ -73,6 +74,8 @@
     </template>
   </main>
   <script src="/ekodichurch/praise/order.js?v=20261215"></script>
-  <script src="/ekodichurch/praise/app.js?v=20261215"></script>
+  <script src="/ekodichurch/my/session.js?v=20261208"></script>
+  <script src="/ekodichurch/praise/pick.js?v=20261227"></script>
+  <script src="/ekodichurch/praise/app.js?v=20261227"></script>
 </body>
 </html>

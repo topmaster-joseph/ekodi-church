@@ -47,3 +47,11 @@ button:disabled{opacity:.5;cursor:default}
 .empty{color:#a0563f;font-size:13px;font-weight:600}
 @media (max-width:620px){.actions{padding-right:58px}.tabs{top:48px}}
 .chip i{font-style:normal;font-size:11px;color:#2f6b3d;background:#e4efe7;border-radius:99px;padding:0 5px;margin-left:3px}
+
+/* EKODI-PRAISE-FIXED-ENTRY-003: 날짜 선택 */
+.dates{display:grid;gap:8px;margin-top:14px}
+.dates button{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;text-align:left;border-color:#cfcabd;color:#1f261f;min-height:54px}
+.dates button:first-child{border-color:#2f4936;background:#eef4ef}
+.dates span{font-weight:400;color:#4d5a4d;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dates em{font-style:normal;font-size:13px;color:#6c746c;white-space:nowrap}
+.entry{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:10px;background:#2f4936;color:#fff;font-weight:700;text-decoration:none}

@@ -193,6 +193,8 @@
     const google = url => (GOOGLE.test(url || '') ? link('원본', url) : null);
     if (key === 'slides') return google(data.src.slides_url);
     if (key === 'sermon') return google(data.src.sermon_url);
+    // 찬양곡은 주보가 아니라 순서대로 입력하는 전용 화면(늘 같은 주소, 들어가서 날짜 선택)에서 넣는다.
+    if (key === 'songs') return link('입력', '/ekodichurch/praise/', true);
     if (key === 'word') return data.row ? link('수정', '/ekodichurch/mypage/') : null;
     if (key === 'committee' || key === 'announce') {
       if (first && data.path) { const b = el('button', { type: 'button', textContent: '편집' }); b.dataset.hubOpen = 'tab-prep'; return b; }
@@ -276,5 +278,7 @@
   document.addEventListener('ekodi:church-admin-tab', open);
   // 주보를 열어 고치고 돌아오면 바로 다시 점검한다.
   document.addEventListener('click', e => { if (e.target.closest?.('[data-viewer-close]')) open(); });
+  // 찬양 입력 등 다른 화면에서 뒤로 돌아왔을 때도 새로 점검한다.
+  root.addEventListener('pageshow', e => { if (e.persisted) open(); });
   open();
 })(typeof window !== 'undefined' ? window : globalThis);
