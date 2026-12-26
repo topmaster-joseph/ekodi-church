@@ -8,16 +8,20 @@
   const API = SUPABASE_URL + '/rest/v1/church_worship_materials';
   const SESSION = 'sb-renzehysxirjilvdxacv-auth-token';
   const $ = id => document.getElementById(id);
-  const date = new URLSearchParams(location.search).get('date') || '';
+  // 하나의 고정 주소(2026-12-27 소유자 지시): ?type=&date=가 없으면 다가오는 모임 중 가장 가까운 것을 고르고, 위 목록에서 바꾼다.
+  const qs = new URLSearchParams(location.search);
   const say = t => { $('sgStatus').textContent = t; };
   const DECK_OK = u => /^https:\/\/docs\.google\.com\/presentation\/d\/[\w-]+(\/[\w#=&?.-]*)?$/.test(String(u || '').trim());
   const ALIAS = k => (/찬송$/.test(k) ? k.replace(/찬송$/, '찬양') : k.replace(/찬양$/, '찬송'));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { say('주소에 날짜가 없습니다. 공유받은 링크를 다시 열어 주세요.'); return; }
-  const [y, m, d] = date.split('-').map(Number);
-  $('sgTitle').textContent = `${m}월 ${d}일 주일모임 찬양곡`;
-  $('sgView').href = `/ekodichurch/worship/${date}/`;
-  $('sgLoginLink').href = 'https://ekodi.kr/auth/?site=church&direct=1&return_to=' + encodeURIComponent(location.href);
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const TYPES = { sunday: { name: '주일모임', org: '에코디교회', time: '일요일 오전 11시', slots: ['경배찬양', '말씀찬송', '결단찬송'] },
+                  saturday: { name: '토요모임', org: '에코디선교회', time: '토요일 오전 11시', slots: ['여는찬양', '결단찬양'] } };
+  let type = TYPES[qs.get('type')] ? qs.get('type') : 'sunday';
+  let date = ISO.test(qs.get('date') || '') ? qs.get('date') : '';
+  const kst = n => new Date(Date.now() + 9 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+  const label = (t, d) => { const [, m, dd] = d.split('-').map(Number); const w = '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]; return `${m}/${dd}(${w}) ${TYPES[t].org} ${TYPES[t].name}`; };
   let slots = [], fixed = {}, row = null;
+  $('sgLoginLink').href = 'https://ekodi.kr/auth/?site=church&direct=1&return_to=' + encodeURIComponent(location.href);
 
   function session() { try { const raw = JSON.parse(localStorage.getItem(SESSION) || 'null'); return raw && (raw.currentSession || raw.session || raw); } catch { return null; } }
   async function token(force) {
@@ -46,6 +50,8 @@
     return out;
   }
   async function loadOrder() {
+    slots = []; fixed = {};
+    if (type !== 'sunday') { slots = TYPES[type].slots.slice(); return; }
     const html = await fetch(`/ekodichurch/worship/${date}/`, { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''));
     const doc = new DOMParser().parseFromString(html, 'text/html');
     [...doc.querySelectorAll('.bp-order table tr')].forEach(tr => {
@@ -54,12 +60,13 @@
       const c = tr.querySelector('.bp-detail'); const v = c ? c.textContent.replace(/\s+/g, ' ').trim() : '';
       slots.push(k); fixed[k] = v && !/확인필요/.test(v) ? v : '';
     });
-    if (!slots.length) slots = ['경배찬양', '말씀찬송', '결단찬송'];
+    if (!slots.length) slots = TYPES.sunday.slots.slice();
   }
   function draw() {
     const saved = parseSongs(row && row.songs);
     const links = (row && row.bulletin && row.bulletin.songLinks) || {};
     $('sgSlots').innerHTML = '';
+    Object.keys(saved).forEach(k => { if (!slots.includes(k) && !slots.includes(ALIAS(k))) slots.push(k); });
     slots.forEach(s => {
       const box = document.createElement('div'); box.className = 'sg-slot';
       box.innerHTML = `<b></b><div class="sg-row"><input type="text" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)" data-song><input type="url" class="sg-link" placeholder="곡 PPT 링크(선택)" data-link></div>`;
@@ -101,25 +108,56 @@
     const bulletin = { ...((row && row.bulletin) || {}), songDeck: deck, songLinks };
     $('sgSave').disabled = true; say('저장하는 중…');
     try {
-      if (!row) throw Object.assign(new Error(), { code: 'norow' });
-      const r = await call(API + '?service_type=eq.sunday&service_date=eq.' + date, { method: 'PATCH', headers: { 'content-type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ songs, bulletin, updated_at: new Date().toISOString() }) });
-      const rows = r.ok ? await r.json().catch(() => []) : [];
+      const body = { songs, bulletin, updated_at: new Date().toISOString() };
+      let r = await call(API + '?service_type=eq.' + type + '&service_date=eq.' + date, { method: 'PATCH', headers: { 'content-type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(body) });
+      let rows = r.ok ? await r.json().catch(() => []) : [];
+      if (r.ok && !rows.length) {  // 아직 그 날 자료가 없으면 공개 전 상태로 새로 만든다(관리자 권한은 서버 규칙이 판정).
+        r = await call(API, { method: 'POST', headers: { 'content-type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ service_type: type, service_date: date, service_name: TYPES[type].name, service_time: TYPES[type].time, is_published: false, ...body }) });
+        rows = r.ok ? await r.json().catch(() => []) : [];
+      }
       if (!r.ok || !rows.length) throw Object.assign(new Error(), { code: r.status });
       row = rows[0];
-      say('저장했습니다. 주보 예배순서에 곡명이 반영되었습니다.');
+      say('저장했습니다. ' + label(type, date) + ' 순서지에 곡명이 반영되었습니다.');
     } catch (e) {
-      say(e.code === 'norow' ? '이 주 주보 자료가 아직 준비되지 않았습니다. 교회 관리자에게 알려 주세요.'
-        : '저장 권한이 없습니다. 교회 관리자 계정으로 로그인했는지 확인해 주세요. (' + (e.code || '오류') + ')');
+      say('저장 권한이 없습니다. ' + TYPES[type].org + ' 관리자 계정으로 로그인했는지 확인해 주세요. (' + (e.code || '오류') + ')');
     } finally { $('sgSave').disabled = false; }
   });
-  (async () => {
-    if (!session()) $('sgLogin').hidden = false;
-    try { await loadOrder(); } catch {}
+  async function open(t, d) {
+    type = t; date = d;
+    history.replaceState(null, '', location.pathname + '?type=' + t + '&date=' + d);
+    $('sgTitle').textContent = label(t, d) + ' 찬양곡';
+    $('sgView').hidden = t !== 'sunday';
+    $('sgView').href = `/ekodichurch/worship/${d}/`;
+    $('sgLoginLink').href = 'https://ekodi.kr/auth/?site=church&direct=1&return_to=' + encodeURIComponent(location.href);
+    $('sgPick').value = t + '|' + d;
+    say('불러오는 중…'); row = null;
+    try { await loadOrder(); } catch { slots = TYPES[t].slots.slice(); }
     try {
-      const r = await call(API + '?select=songs,bulletin&service_type=eq.sunday&service_date=eq.' + date + '&limit=1');
+      const r = await call(API + '?select=songs,bulletin&service_type=eq.' + t + '&service_date=eq.' + d + '&limit=1');
       if (r.ok) row = (await r.json())[0] || null;
     } catch {}
     draw();
-    say(row ? '' : (session() ? '저장된 찬양곡이 없거나 볼 권한이 없습니다.' : ''));
+    say('');
+  }
+  async function choices() {
+    const today = kst(0), set = new Map();
+    const add = (t, d) => { if (TYPES[t] && ISO.test(d) && d >= today) set.set(t + '|' + d, [t, d]); };
+    for (let i = 0; i < 21; i++) { const d = kst(i), w = new Date(d + 'T00:00:00Z').getUTCDay(); if (w === 0) add('sunday', d); if (w === 6) add('saturday', d); }
+    try {
+      const r = await call(API + '?select=service_type,service_date&service_date=gte.' + today + '&order=service_date&limit=20');
+      if (r.ok) (await r.json()).forEach(x => add(x.service_type, x.service_date));
+    } catch {}
+    if (date) set.set(type + '|' + date, [type, date]);
+    const list = [...set.values()].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
+    $('sgPick').innerHTML = '';
+    list.forEach(([t, d]) => { const o = document.createElement('option'); o.value = t + '|' + d; o.textContent = label(t, d); $('sgPick').append(o); });
+    return list;
+  }
+  $('sgPick').addEventListener('change', () => { const [t, d] = $('sgPick').value.split('|'); open(t, d); });
+  (async () => {
+    if (!session()) $('sgLogin').hidden = false;
+    const list = await choices();
+    const first = date ? [type, date] : list[0];
+    if (first) await open(first[0], first[1]);
   })();
 })();

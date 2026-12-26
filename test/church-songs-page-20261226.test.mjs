@@ -13,10 +13,16 @@ test('찬양곡 설정 전용 화면: 곡별/한꺼번에 입력, 주보 없음'
   assert.doesNotMatch(js, /storage\/v1\/object/); // 악보 파일 업로드 없음
 });
 test('공유 버튼은 전용 화면 주소를 보낸다', () => {
-  assert.match(editor, /\/ekodichurch\/worship\/songs\/\?date=/);
+  assert.match(editor, /'\/ekodichurch\/worship\/songs\/'/);
   assert.doesNotMatch(editor, /pathname \+ '\?edit=songs'/);
   assert.match(editor, /songLinks\) \|\| \{\}/);
 });
 test('곡명 없는 찬양 슬라이드에 곡명 자막', () => {
   assert.match(data, /songCap/); assert.match(data, /slide-song-cap/);
+});
+test('2026-12-27: 하나의 고정 주소에서 다가오는 모임·날짜 선택', () => {
+  assert.match(page, /id="sgPick"/);
+  assert.match(js, /saturday: \{ name: '토요모임'/);
+  assert.match(js, /service_date=gte\./);
+  assert.match(js, /history\.replaceState/);
 });
