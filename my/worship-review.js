@@ -23,6 +23,27 @@
     return [0, 7].map(n => new Date(base + n * 864e5).toISOString().slice(0, 10));
   }
 
+  // 당일 시작 1시간 전 자동 공개(CHURCH-WORSHIP-AUTO-PUBLISH-001). 실제 공개는 데이터베이스 예약이 한다. 여기서는 시각만 안내한다.
+  function autoOpenMinutes(value) {
+    const t = String(value || ''), m = t.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);
+    let at = 660;
+    if (m && Number(m[1]) < 24 && Number(m[2] || 0) < 60) {
+      let h = Number(m[1]);
+      if (/오후/.test(t) && h < 12) h += 12;
+      if (/오전/.test(t) && h === 12) h = 0;
+      at = h * 60 + Number(m[2] || 0);
+    }
+    return Math.max(0, at - 60);
+  }
+  function autoOpen(value) {
+    const at = autoOpenMinutes(value);
+    const h = Math.floor(at / 60);
+    return (h < 12 ? '오전 ' : '오후 ') + ((h + 11) % 12 + 1) + ':' + String(at % 60).padStart(2, '0');
+  }
+
+  // 그 시각이 지났으면(관리자가 비공개로 돌린 경우 등) 다시 자동으로 열리지 않으므로 안내하지 않는다.
+  const autoPending = (date, value, now = Date.now()) => now < Date.parse(date + 'T00:00:00+09:00') + autoOpenMinutes(value) * 60e3;
+
   // 준비된 주보 화면(HTML)의 기본값. 저장·동기화된 값이 없는 칸은 화면에 이 내용이 그대로 보인다.
   function pageDefaults(doc) {
     const box = name => doc.querySelector('[data-b="' + name + '"]');
@@ -123,7 +144,7 @@
     return items;
   }
 
-  const api = { sundays, pageDefaults, songsBySlot, review };
+  const api = { sundays, pageDefaults, songsBySlot, review, autoOpen, autoPending };
   root.EkodiSundayReview = api;
   if (typeof document === 'undefined') return;
 
@@ -154,7 +175,7 @@
     const path = '/ekodichurch/worship/' + date + '/';
     const query = 'service_type=eq.sunday&service_date=eq.' + date;
     const [rows, sources, weekly, common] = await Promise.all([
-      rest('church_worship_materials?select=service_date,scripture,title,songs,sermon,bulletin,is_published,updated_at&' + query),
+      rest('church_worship_materials?select=service_date,service_time,scripture,title,songs,sermon,bulletin,is_published,updated_at&' + query),
       rest('church_worship_sources?select=bulletin_url,sermon_url,slides_url&' + query),
       site('/ekodichurch/worship/weekly.json', 'json'),
       site('/api/public/scripture/common?date=' + date, 'json')
@@ -204,9 +225,10 @@
     }));
     const wait = data.path ? '' : el('p', { className: 'worship-review-note', textContent: first ? '이번 주 자료 화면이 아직 없습니다. 월요일 자동 준비 결과를 확인해 주세요.' : '주보·PPT·원고는 그 주 월요일 새벽 자동 준비에서 만들어집니다.' });
     const publish = el('button', { type: 'button', className: pub ? '' : 'primary', textContent: pub ? '비공개로' : '최종 검토 완료 · 공개', disabled: !pub && (!data.row || !data.path), onclick: () => { void setPublic(!pub, dates); } });
+    const auto = pub || !data.row || !autoPending(data.date, data.row.service_time) ? '' : el('p', { className: 'worship-review-note', textContent: '공개하지 않아도 ' + dayOf(data.date) + '(일) ' + autoOpen(data.row.service_time) + '에 자동으로 공개됩니다. 미리 공개하려면 아래 버튼을 누르세요.' });
     const status = el('p', { className: 'worship-review-note', textContent: message });
     status.setAttribute('role', 'status');
-    box.replaceChildren(head(dates), el('div', { className: 'worship-review-sum' }, el('span', { textContent: (left.length ? '확인할 항목 ' + left.length + '개' : '모든 항목 완료') + ' · ' + (pub ? '공개됨' : '비공개') }), reload), rows, wait, el('div', { className: 'worship-review-foot' }, publish), status);
+    box.replaceChildren(head(dates), el('div', { className: 'worship-review-sum' }, el('span', { textContent: (left.length ? '확인할 항목 ' + left.length + '개' : '모든 항목 완료') + ' · ' + (pub ? '공개됨' : '비공개') }), reload), rows, wait, auto, el('div', { className: 'worship-review-foot' }, publish), status);
     badge(data, dates);
   }
 

@@ -61,3 +61,13 @@ test('화면 연결: 주일모임 카드 안, 공개 상태만 저장하고 충�
   assert.match(js, /'&updated_at=eq\.' \+ encodeURIComponent/);
   assert.doesNotMatch(js, /innerHTML/);
 });
+test('당일 시작 1시간 전 자동 공개 시각을 안내한다 (CHURCH-WORSHIP-AUTO-PUBLISH-001)', () => {
+  assert.equal(R.autoOpen('일요일 오전 11시'), '오전 10:00');
+  assert.equal(R.autoOpen('11:00'), '오전 10:00');
+  assert.equal(R.autoOpen('오후 3시 30분'), '오후 2:30');
+  assert.equal(R.autoOpen(''), '오전 10:00');
+  const at = iso => R.autoPending('2026-12-27', '일요일 오전 11시', Date.parse(iso));
+  assert.equal(at('2026-12-27T09:59:00+09:00'), true);
+  assert.equal(at('2026-12-27T10:00:00+09:00'), false);
+  assert.match(read('worship/review-gate.js'), /당일 1시간 전 자동 공개/);
+});

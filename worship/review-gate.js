@@ -95,7 +95,7 @@
     bar.className = 'ekodi-review-bar';
     bar.setAttribute('role', 'status');
     const label = document.createElement('span');
-    label.textContent = date + ' 예배자료 · 검토 모드 (아직 일반 공개 전)';
+    label.textContent = date + ' 예배자료 · 검토 모드 (당일 1시간 전 자동 공개)';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = '최종 검토 완료 · 공개하기';
