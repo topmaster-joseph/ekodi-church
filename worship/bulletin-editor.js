@@ -213,7 +213,8 @@
     const url = DECK_OK(v) ? v : weekDeck;
     const o = $('deckopen');
     if (DECK_OK(v)) { o.href = v; o.removeAttribute('aria-disabled'); } else { o.removeAttribute('href'); o.setAttribute('aria-disabled', 'true'); }
-    panel.querySelectorAll('[data-song-ppt]').forEach(a => { if (url) { a.href = url; a.removeAttribute('aria-disabled'); } });
+    const own = (current && current.bulletin && current.bulletin.songLinks) || {};  // 찬양곡 설정 화면에서 넣은 곡별 PPT 링크 우선
+    panel.querySelectorAll('[data-song-ppt]').forEach(a => { const u = DECK_OK(own[a.dataset.songPpt]) ? own[a.dataset.songPpt] : url; if (u) { a.href = u; a.removeAttribute('aria-disabled'); } });
   }
   function fillSongs() {
     const parsed = data.parseSongs(current.songs);
@@ -307,9 +308,10 @@
   panel.querySelectorAll('[data-song]').forEach(input => input.addEventListener('input', () => { refresh(); songLinks(); }));
   $('deck').addEventListener('input', deckLinks);
   $('deckshare').addEventListener('click', async () => {
-    const url = location.origin + location.pathname + '?edit=songs';  // 받은 사람은 찬양곡 부분만 본다
-    const text = date + ' 주일모임 찬양곡 PPT 링크를 이 화면 「찬양곡 전체 PPT」 칸에 넣고 [저장]해 주세요.';
-    try { if (navigator.share) { await navigator.share({ title: '찬양곡 PPT 링크 입력', text, url }); return; } } catch { return; }
+    // 2026-12-26 소유자 지시: 받은 사람은 주보 없이 찬양곡 설정 전용 화면(곡별·한꺼번에 등록)만 본다.
+    const url = location.origin + '/ekodichurch/worship/songs/?date=' + date;
+    const text = date + ' 주일모임 찬양곡을 이 화면에서 곡별로 또는 한꺼번에 넣고 [저장]해 주세요.';
+    try { if (navigator.share) { await navigator.share({ title: '찬양곡 설정', text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
   });
   $('photocap').addEventListener('input', refresh);
