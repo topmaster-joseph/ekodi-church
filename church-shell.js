@@ -113,7 +113,10 @@
     const homeNav = doc.querySelector('header.site-header #main-nav');
     const nav = document.querySelector('header.site-header #main-nav');
     if (homeNav && nav) {
+      // 언어 선택은 이 페이지가 붙인 것이다. 메뉴를 바꾸는 같은 순간에 되돌려 놓아 잠깐도 사라지지 않게 한다.
+      const language = nav.querySelector('[data-ekodi-language-control]');
       nav.innerHTML = homeNav.innerHTML;
+      if (language && !nav.querySelector('[data-ekodi-language-control]')) nav.append(language);
       absolutize(nav);
       const here = location.pathname.replace(/index\.html$/, '');
       nav.querySelectorAll('a').forEach(a => {
