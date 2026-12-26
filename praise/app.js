@@ -201,8 +201,8 @@ async function init(){
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
   $('state').hidden=true;$('praiseForm').hidden=false;
   $('changeDate').hidden=!PICK?.direct;
-  // 관리자가 직접 넣을 때는 담당자용 안내·이름 칸이 필요 없다.
-  if(PICK?.direct)document.querySelectorAll('.intro .hint,.intro label').forEach(n=>{n.hidden=true});
+  // 고정 주소에서는 바로 반영되므로 '확인 뒤 공개' 안내를, 관리자에게는 이름 칸도 숨긴다.
+  if(PICK?.direct)document.querySelectorAll(PICK.admin?'.intro .hint,.intro label':'.intro .hint').forEach(n=>{n.hidden=true});
   show(PICK?.direct?'@order':slots[0]||'@slides');
 }
 void init();
