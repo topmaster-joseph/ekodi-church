@@ -20,7 +20,9 @@ function readToken(){
   if(fromQuery&&!fromHash)history.replaceState(null,'',location.pathname+'#t='+token);
   return /^[a-f0-9]{40}$/.test(token)?token:'';
 }
-const token=readToken();
+let token=readToken();
+const PICK=window.EkodiPraisePick; // 고정 주소(토큰 없이 로그인 후 날짜 선택) — pick.js
+let dirty=false;
 let meeting=null,orderRows=[],slots=[],active='';
 // 자리별 곡: {title,note,image_path,file,preview}
 const bySlot=new Map();
@@ -141,6 +143,9 @@ $('songs').addEventListener('change',e=>{
   updateCount();
 });
 $('slidesUrl').addEventListener('input',renderTabs);
+$('praiseForm').addEventListener('input',()=>{dirty=true});
+$('songs').addEventListener('click',e=>{if(e.target.closest('.remove,.up,.down,.clear-image'))dirty=true});
+$('changeDate').addEventListener('click',()=>{if(!dirty||confirm('저장하지 않은 내용이 있습니다. 다른 날짜로 갈까요?'))location.hash=''});
 
 // ── 저장 ───────────────────────────────────────────
 $('praiseForm').addEventListener('submit',async e=>{
@@ -162,8 +167,11 @@ $('praiseForm').addEventListener('submit',async e=>{
     if(!active.startsWith('@'))renderSlot();
     setState('저장하는 중…');
     const res=await rpc('worship_praise_submit',{p_token:token,p_items:items,p_slides_url:slides,p_contributor:$('contributor').value.trim()});
-    setState(res.songs_applied?`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보'} 초안의 찬양 칸에 반영되었습니다. 링크 기한 안에는 언제든 고칠 수 있습니다.`:`저장했습니다 (${res.items}곡). 이미 공개된 자료이거나 초안이 아직 없어, 목사님이 확인 후 반영합니다.`,true);
-    renderSlidesLink(slides);renderTabs();
+    if(PICK?.direct){
+      const done=await PICK.apply(res.songs||'');
+      setState(`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보와 PPT 화면'}에 반영되었습니다.${done.published?'':' 아직 비공개 자료입니다.'}`,true);
+    }else setState(res.songs_applied?`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보'} 초안의 찬양 칸에 반영되었습니다. 링크 기한 안에는 언제든 고칠 수 있습니다.`:`저장했습니다 (${res.items}곡). 이미 공개된 자료이거나 초안이 아직 없어, 목사님이 확인 후 반영합니다.`,true);
+    dirty=false;renderSlidesLink(slides);renderTabs();
   }catch(err){setState('저장하지 못했습니다: '+err.message)}
   finally{btn.disabled=false}
 });
@@ -172,6 +180,7 @@ function renderSlidesLink(url){const p=$('slidesOpen');const ok=/^https:\/\/(doc
 function kDate(d){const t=new Date(d+'T00:00:00');return `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일(${'일월화수목금토'[t.getDay()]})`}
 
 async function init(){
+  if(!token&&PICK){token=await PICK.open();if(!token)return}
   if(!token){$('state').innerHTML='<h1>링크를 확인할 수 없습니다</h1><p>목사님께 받은 찬양 입력 링크 전체를 다시 열어 주세요.</p>';return}
   try{meeting=await rpc('worship_praise_get',{p_token:token})}catch(err){$('state').innerHTML='<h1>잠시 연결할 수 없습니다</h1><p>'+esc(err.message)+'</p>';return}
   if(!meeting?.ok){$('state').innerHTML='<h1>사용할 수 없는 링크입니다</h1><p>'+esc(friendly('invalid_or_expired'))+'</p>';return}
@@ -180,18 +189,21 @@ async function init(){
   $('siteName').textContent=org;
   document.title=`찬양 순서 입력 · ${org} ${kind}`;
   $('meetingTitle').textContent=`${kDate(meeting.service_date)} ${kind} 찬양`;
-  $('meetingMeta').textContent=[meeting.title&&('말씀 「'+meeting.title+'」'),meeting.scripture,meeting.published?'이미 공개된 자료입니다(저장은 되지만 목사님 확인 후 반영)':''].filter(Boolean).join(' · ');
+  $('meetingMeta').textContent=[meeting.title&&('말씀 「'+meeting.title+'」'),meeting.scripture,meeting.published&&!PICK?.direct?'이미 공개된 자료입니다(저장은 되지만 목사님 확인 후 반영)':''].filter(Boolean).join(' · ');
   $('contributor').value=meeting.contributor_name||'';
   $('slidesUrl').value=meeting.slides_url||'';renderSlidesLink(meeting.slides_url);
   const order=await ORDER.worshipOrder(meeting.service_type,meeting.service_date);
   orderRows=order.rows;slots=orderRows.filter(r=>r.song).map(r=>r.name);
   // 이미 받은 찬양이 있으면 그것을, 없으면 순서지 초안의 찬양 칸(고정 찬송 등)을 그대로 불러옵니다.
-  const items=Array.isArray(meeting.items)&&meeting.items.length?meeting.items:ORDER.parseSongs(meeting.songs);
+  const items=PICK?.direct?PICK.items(meeting):Array.isArray(meeting.items)&&meeting.items.length?meeting.items:ORDER.parseSongs(meeting.songs);
   for(const it of items){const sec=slots.includes(it.section)?it.section:(it.section||'기타');slotList(sec).push({title:it.title||'',note:it.note||'',image_path:it.image_path||null})}
   for(const k of bySlot.keys())if(!slots.includes(k))slots.push(k);
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
   $('state').hidden=true;$('praiseForm').hidden=false;
-  show(slots[0]||'@slides');
+  $('changeDate').hidden=!PICK?.direct;
+  // 관리자가 직접 넣을 때는 담당자용 안내·이름 칸이 필요 없다.
+  if(PICK?.direct)document.querySelectorAll('.intro .hint,.intro label').forEach(n=>{n.hidden=true});
+  show(PICK?.direct?'@order':slots[0]||'@slides');
 }
 void init();
 })();
