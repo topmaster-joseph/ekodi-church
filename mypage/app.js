@@ -699,6 +699,7 @@ function missionSetupHtml(date,row){
     return `<span class="setup-act"><button type="button" data-setup-edit="${i.key}">${i.state==='none'?'입력':'고치기'}</button>${confirmable?`<button type="button" class="setup-ok" data-setup-ok="${i.key}">확인</button>`:''}</span>`};
   return `<section class="setup" data-setup="${esc(date)}" aria-label="자동셋팅 검토"><div class="setup-head"><b>자동셋팅 검토</b><span>${done}/${items.length} 완료</span>${row.is_published||past?'':'<button type="button" data-setup-run>빈 칸 자동셋팅</button>'}</div>
     ${common.error?'<p class="setup-note">공통본문을 확인하지 못했습니다. 잠시 후 다시 열어 주세요.</p>':''}
+    ${(n=>n?`<p class="setup-note">${esc(n)}</p>`:'')(SS.autoOpenNote(row,date))}
     <ul class="setup-list">${items.map(i=>`<li data-state="${i.state}"><span class="setup-state">${SETUP_STATE[i.state]}</span><span class="setup-main"><b>${esc(i.label)}</b><span class="setup-value">${esc(i.value)}</span>${i.note?`<small>${esc(i.note)}</small>`:''}</span>${act(i)}</li>`).join('')}</ul>
     <div class="setup-sermon" hidden><label>나눔원고<textarea rows="14" aria-label="나눔원고 편집"></textarea></label><small># 으로 시작하는 줄은 단락 제목, 나머지는 한 줄이 한 문단입니다. 제목에 「질문」이 있는 단락은 PPT 나눔 질문이 됩니다.</small><div class="setup-act"><button type="button" data-setup-sermon-save>나눔원고 저장</button><button type="button" data-setup-sermon-close>닫기</button></div></div>
     <p class="setup-note" role="status" aria-live="polite">${esc(setupMessage[date]||'')}</p></section>`;
