@@ -24,9 +24,18 @@
   $('sgLoginLink').href = 'https://ekodi.kr/auth/?site=church&direct=1&return_to=' + encodeURIComponent(location.href);
 
   function session() { try { const raw = JSON.parse(localStorage.getItem(SESSION) || 'null'); return raw && (raw.currentSession || raw.session || raw); } catch { return null; } }
+  // 로그인 토큰: 주보 검토 화면(review-gate)과 같은 순서 — 목사 세션 → EKODI 공용 토큰 → Supabase 저장 세션.
+  function sharedToken() {
+    const now = Date.now() / 1000 + 30;
+    try { const p = JSON.parse(sessionStorage.getItem('ekodi-church-pastor-session') || 'null'); if (p && p.accessToken && Number(p.expiresAt) > now) return p.accessToken; } catch {}
+    try { const t = sessionStorage.getItem('ekodi-auth-token'); if (t && jwt(t).exp > now) return t; } catch {}
+    return '';
+  }
+  function jwt(t) { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) || {}; } catch { return {}; } }
   async function token(force) {
     const cur = session();
-    if (!cur || !cur.access_token) return '';
+    if (!force) { const sh = sharedToken(); if (sh) return sh; }
+    if (!cur || !cur.access_token) return sharedToken();
     if (!force && Number(cur.expires_at || 0) > Date.now() / 1000 + 60) return cur.access_token;
     if (!cur.refresh_token) return '';
     const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ refresh_token: cur.refresh_token }) });
@@ -36,6 +45,14 @@
     const next = { ...cur, ...dd, expires_at: Number(dd.expires_at) || Math.floor(Date.now() / 1000) + Number(dd.expires_in || 3600) };
     localStorage.setItem(SESSION, JSON.stringify(raw.currentSession ? { ...raw, currentSession: next } : raw.session ? { ...raw, session: next } : { ...raw, ...next }));
     return next.access_token;
+  }
+  async function who() {
+    const t = await token(false);
+    const email = t ? jwt(t).email : '';
+    $('sgLogin').hidden = false;
+    $('sgLoginMsg').textContent = email ? `로그인: ${email}` : '찬양곡을 저장하려면 로그인해 주세요. (에코디교회·에코디선교회 관리자 또는 사이트 관리자)';
+    $('sgLoginLink').textContent = email ? '다른 계정으로 로그인' : '로그인하기';
+    return email;
   }
   async function call(url, init = {}) {
     let t = await token(false);
@@ -95,7 +112,7 @@
     say('칸에 나누어 넣었습니다. 확인한 뒤 [저장]을 눌러 주세요.');
   });
   $('sgSave').addEventListener('click', async () => {
-    if (!session()) { $('sgLogin').hidden = false; say('로그인 후 저장할 수 있습니다.'); return; }
+    if (!(await who())) { say('로그인 후 저장할 수 있습니다. 위 [로그인하기]를 눌러 주세요.'); return; }
     const deck = $('sgDeck').value.trim();
     if (deck && !DECK_OK(deck)) { say('찬양곡 PPT는 Google 프레젠테이션 링크만 넣을 수 있습니다.'); return; }
     const entries = [...document.querySelectorAll('.sg-slot')].map(b => [b.dataset.slot, b.querySelector('[data-song]').value.trim(), b.querySelector('[data-link]').value.trim()]);
@@ -115,11 +132,12 @@
         r = await call(API, { method: 'POST', headers: { 'content-type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ service_type: type, service_date: date, service_name: TYPES[type].name, service_time: TYPES[type].time, is_published: false, ...body }) });
         rows = r.ok ? await r.json().catch(() => []) : [];
       }
-      if (!r.ok || !rows.length) throw Object.assign(new Error(), { code: r.status });
+      if (!r.ok || !rows.length) throw Object.assign(new Error(), { code: r.ok ? '권한 없음' : r.status });
       row = rows[0];
       say('저장했습니다. ' + label(type, date) + ' 순서지에 곡명이 반영되었습니다.');
     } catch (e) {
-      say('저장 권한이 없습니다. ' + TYPES[type].org + ' 관리자 계정으로 로그인했는지 확인해 주세요. (' + (e.code || '오류') + ')');
+      const email = await who();
+      say('저장되지 않았습니다. ' + (email ? email + ' 계정은 ' + TYPES[type].org + ' 관리자·사이트 관리자로 등록되어 있지 않거나 로그인이 만료되었습니다. [다른 계정으로 로그인]을 눌러 다시 로그인해 주세요.' : '로그인이 필요합니다. 위 [로그인하기]를 눌러 주세요.') + ' (' + (e.code || '오류') + ')');
     } finally { $('sgSave').disabled = false; }
   });
   async function open(t, d) {
@@ -155,7 +173,7 @@
   }
   $('sgPick').addEventListener('change', () => { const [t, d] = $('sgPick').value.split('|'); open(t, d); });
   (async () => {
-    if (!session()) $('sgLogin').hidden = false;
+    await who();
     const list = await choices();
     const first = date ? [type, date] : list[0];
     if (first) await open(first[0], first[1]);

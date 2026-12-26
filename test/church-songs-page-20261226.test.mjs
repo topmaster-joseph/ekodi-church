@@ -26,3 +26,7 @@ test('2026-12-27: 하나의 고정 주소에서 다가오는 모임·날짜 선�
   assert.match(js, /service_date=gte\./);
   assert.match(js, /history\.replaceState/);
 });
+test('2026-12-27: 로그인 상태 항상 표시, 공용 토큰 사용, 권한 없음 안내', () => {
+  assert.match(js, /ekodi-auth-token/); assert.match(js, /ekodi-church-pastor-session/);
+  assert.match(js, /다른 계정으로 로그인/); assert.match(page, /id="sgLoginMsg"/);
+});
