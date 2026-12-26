@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>찬양곡 설정 · 에코디교회</title>
+<link rel="stylesheet" href="./songs.css?v=2026122601">
+<script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
+</head>
+<body>
+<header class="sg-head"><a class="sg-brand" href="/ekodichurch/"><span aria-hidden="true">E</span>에코디교회</a><strong id="sgTitle">찬양곡 설정</strong></header>
+<main class="sg-main">
+  <p class="sg-lead" id="sgLead">주일모임 예배순서의 찬양을 넣으면 주보 예배순서에 곡명이 바로 들어갑니다.</p>
+  <section id="sgLogin" class="sg-card" hidden>
+    <p>찬양곡을 저장하려면 에코디교회 계정으로 로그인해 주세요.</p>
+    <a class="sg-btn sg-primary" id="sgLoginLink" href="/ekodichurch/my/">로그인하기</a>
+  </section>
+  <section class="sg-card">
+    <div class="sg-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="each">곡별로 입력</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="all">한꺼번에 입력</button>
+    </div>
+    <div data-pane="each" id="sgSlots"><p class="sg-note">예배순서를 불러오는 중…</p></div>
+    <div data-pane="all" hidden>
+      <label class="sg-field">순서대로 한 줄에 한 순서씩 (예: <code>경배찬양: 곡1, 곡2</code> 또는 곡명만)
+        <textarea id="sgBulk" rows="8" placeholder="경배찬양: 주님의 마음을 가진 자&#10;말씀찬송: 주는 완전합니다&#10;결단찬송: 천부여 의지 없어서"></textarea></label>
+      <button type="button" class="sg-btn" id="sgApply">칸에 나누어 넣기</button>
+    </div>
+  </section>
+  <section class="sg-card">
+    <h2>찬양곡 전체 PPT (선택)</h2>
+    <label class="sg-field">찬양팀 Google PPT 링크<input type="url" id="sgDeck" placeholder="https://docs.google.com/presentation/d/…/edit"></label>
+    <p class="sg-note">곡별 PPT 링크를 따로 넣지 않은 곡은 이 PPT로 열립니다. 악보 파일은 저작권 때문에 웹에 올리지 않고 Google PPT 안에만 둡니다.</p>
+  </section>
+  <div class="sg-actions"><button type="button" class="sg-btn sg-primary" id="sgSave">저장</button><a class="sg-btn" id="sgView" href="#">주보에서 보기</a></div>
+  <p class="sg-status" id="sgStatus" role="status" aria-live="polite"></p>
+</main>
+<script src="./songs.js?v=2026122601" defer></script>
+</body>
+</html>
