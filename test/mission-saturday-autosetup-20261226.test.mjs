@@ -54,3 +54,12 @@ test('화면 연결: 선교회만, 비공개만 자동 저장, 충돌 확인, �
   assert.match(app,/async function publishWebsite\(\)\{if\(SITE==='mission'\)/);
   assert.doesNotMatch(read('mypage/saturday-setup.js'),/fetch\(|is_published:/);
 });
+
+test('당일 시작 1시간 전 자동 공개 시각을 안내한다 (MISSION-SATURDAY-AUTO-PUBLISH-001)',()=>{
+  const S=ctx.window.EkodiSaturdaySetup,note=(time,now,pub=false)=>S.autoOpenNote({service_time:time,is_published:pub},'2027-01-02',Date.parse(now));
+  assert.match(note('11:00','2026-12-26T22:00:00+09:00'),/1\/2\(토\) 오전 10:00에 자동으로 공개/);
+  assert.match(note('토요일 오후 3시','2026-12-26T22:00:00+09:00'),/오후 2:00/);
+  assert.equal(note('11:00','2027-01-02T10:00:00+09:00'),'');
+  assert.equal(note('11:00','2026-12-26T22:00:00+09:00',true),'');
+  assert.match(read('mypage/app.js'),/SS\.autoOpenNote\(row,date\)/);
+});

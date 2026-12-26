@@ -1,7 +1,7 @@
 // 에코디선교회 토요모임 자동셋팅·검토 (MISSION-SATURDAY-AUTOSETUP-001, 2026-12-26 소유자 지시)
 // - 자동셋팅: 비공개 초안의 빈 칸만 채웁니다. 본문·제목은 승인된 공통본문만 쓰고, 사람이 쓴 내용은 덮어쓰지 않습니다.
 // - 검토: 항목마다 완료 / 확인필요 / 없음. 「확인」을 누른 뒤 내용이 바뀌면 다시 확인필요가 됩니다.
-// - 공개는 하지 않습니다. 공개는 준비실의 '검토 완료 · 공개'로만 합니다.
+// - 이 화면은 공개하지 않습니다. 준비실의 '검토 완료 · 공개'로 미리 열거나, 당일 시작 1시간 전에 데이터베이스 예약이 엽니다(MISSION-SATURDAY-AUTO-PUBLISH-001).
 // 화면·저장은 app.js가 맡고, 이 파일은 계산만 합니다(검토 기록은 기존 bulletin 칸의 _setup).
 (function(root){
 'use strict';
@@ -71,6 +71,20 @@ function review(row,common={}){
   });
 }
 function markReviewed(row,key){const value=valueText(row,key);if(!value||NEEDS.test(value))return null;return withSetup(row,{reviewed:{...(setupOf(row).reviewed||{}),[key]:fingerprint(value)}})}
+// 당일 시작 1시간 전 자동 공개 시각(한국시간 분). 데이터베이스의 church_worship_start_minutes와 같은 규칙입니다.
+function autoOpenMinutes(value){
+  const t=text(value),m=t.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);let at=660;
+  if(m&&Number(m[1])<24&&Number(m[2]||0)<60){let h=Number(m[1]);if(/오후/.test(t)&&h<12)h+=12;if(/오전/.test(t)&&h===12)h=0;at=h*60+Number(m[2]||0)}
+  return Math.max(0,at-60);
+}
+// 그 시각이 지났거나 이미 공개되었으면 빈 문자열.
+function autoOpenNote(row,date,now=Date.now()){
+  if(!row||row.is_published===true)return '';
+  const at=autoOpenMinutes(row.service_time);
+  if(now>=Date.parse(date+'T00:00:00+09:00')+at*60000)return '';
+  const [,m,d]=String(date).split('-').map(Number),h=Math.floor(at/60);
+  return `공개하지 않아도 ${m}/${d}(토) ${h<12?'오전':'오후'} ${(h+11)%12+1}:${String(at%60).padStart(2,'0')}에 자동으로 공개됩니다. 그 전에 언제든 미리 공개할 수 있습니다.`;
+}
 // 나눔원고 편집: '# 제목' 줄 아래에 한 줄에 한 문단.
 function sermonToText(sermon){return (sermon?.sections||[]).map(x=>['# '+text(x?.title),...(x?.paras||[]).map(text).filter(Boolean)].join('\n')).join('\n\n')}
 function textToSermon(value,base){
@@ -80,7 +94,7 @@ function textToSermon(value,base){
     if(!sections.length)sections.push({title:'나눔',paras:[]});sections[sections.length-1].paras.push(line)}
   return sections.length?{...(base&&typeof base==='object'?base:{}),sections}:null;
 }
-const api={KEYS,plan,review,shouldAuto,withSetup,markReviewed,sermonToText,textToSermon,fingerprint,noticeFor};
+const api={KEYS,plan,review,shouldAuto,withSetup,markReviewed,sermonToText,textToSermon,fingerprint,noticeFor,autoOpenNote};
 root.EkodiSaturdaySetup=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
