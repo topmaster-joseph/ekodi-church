@@ -18,3 +18,4 @@ input,textarea{width:100%;padding:11px 12px;border:1px solid #c9d5cc;border-radi
 .sg-actions{display:flex;gap:8px}.sg-actions .sg-btn{flex:1}
 .sg-note{margin:6px 0 0;font-size:13px;color:#5d6e65}.sg-status{min-height:1.5em;font-weight:800}
 [hidden]{display:none!important}
+select{width:100%;padding:11px 12px;border:1px solid #c9d5cc;border-radius:10px;font:inherit;background:#fff}

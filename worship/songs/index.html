@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>찬양곡 설정 · 에코디교회</title>
-<link rel="stylesheet" href="./songs.css?v=2026122601">
+<link rel="stylesheet" href="./songs.css?v=2026122701">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
 <header class="sg-head"><a class="sg-brand" href="/ekodichurch/"><span aria-hidden="true">E</span>에코디교회</a><strong id="sgTitle">찬양곡 설정</strong></header>
 <main class="sg-main">
-  <p class="sg-lead" id="sgLead">주일모임 예배순서의 찬양을 넣으면 주보 예배순서에 곡명이 바로 들어갑니다.</p>
+  <p class="sg-lead" id="sgLead">모임을 고르고 찬양을 넣으면 그 모임 순서지(주보)에 곡명이 바로 들어갑니다.</p>
+  <section class="sg-card">
+    <label class="sg-field">모임·날짜 선택<select id="sgPick"><option>불러오는 중…</option></select></label>
+    <p class="sg-note">이 주소 하나로 다가오는 주일모임·토요모임을 골라 입력합니다. 링크를 매번 바꿀 필요가 없습니다.</p>
+  </section>
   <section id="sgLogin" class="sg-card" hidden>
-    <p>찬양곡을 저장하려면 에코디교회 계정으로 로그인해 주세요.</p>
+    <p id="sgLoginMsg">로그인 상태를 확인하고 있습니다.</p>
     <a class="sg-btn sg-primary" id="sgLoginLink" href="/ekodichurch/my/">로그인하기</a>
   </section>
   <section class="sg-card">
@@ -36,6 +40,6 @@
   <div class="sg-actions"><button type="button" class="sg-btn sg-primary" id="sgSave">저장</button><a class="sg-btn" id="sgView" href="#">주보에서 보기</a></div>
   <p class="sg-status" id="sgStatus" role="status" aria-live="polite"></p>
 </main>
-<script src="./songs.js?v=2026122601" defer></script>
+<script src="./songs.js?v=2026122702" defer></script>
 </body>
 </html>

@@ -309,8 +309,8 @@
   $('deck').addEventListener('input', deckLinks);
   $('deckshare').addEventListener('click', async () => {
     // 2026-12-26 소유자 지시: 받은 사람은 주보 없이 찬양곡 설정 전용 화면(곡별·한꺼번에 등록)만 본다.
-    const url = location.origin + '/ekodichurch/worship/songs/?date=' + date;
-    const text = date + ' 주일모임 찬양곡을 이 화면에서 곡별로 또는 한꺼번에 넣고 [저장]해 주세요.';
+    const url = location.origin + '/ekodichurch/worship/songs/';  // 하나의 고정 주소 — 받은 사람이 모임·날짜를 고른다(2026-12-27)
+    const text = '다가오는 주일모임·토요모임 찬양곡을 이 화면에서 모임을 고른 뒤 곡별로 또는 한꺼번에 넣고 [저장]해 주세요.';
     try { if (navigator.share) { await navigator.share({ title: '찬양곡 설정', text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
   });
