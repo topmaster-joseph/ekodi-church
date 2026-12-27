@@ -264,7 +264,16 @@
 (() => {
   if (new URLSearchParams(location.search).get('view') !== 'operator' || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/presenter.js?v=2026122802';
+  s.src = '/ekodichurch/worship/presenter.js?v=2026122804';
+  s.defer = true;
+  document.head.appendChild(s);
+})();
+
+// 발표 화면 위 카메라 영상(2026-12-27 소유자 지시): 진행화면에서 켜면 스크린·9:16 창에도 같은 자리에 나온다.
+(() => {
+  if (!/^(operator|stage|vertical)$/.test(new URLSearchParams(location.search).get('view') || '') || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
+  const s = document.createElement('script');
+  s.src = '/ekodichurch/worship/camera-overlay.js?v=2026122802';
   s.defer = true;
   document.head.appendChild(s);
 })();
