@@ -169,6 +169,7 @@
   panel.innerHTML = '<header><strong>주보 바로 편집 · 공개 전</strong><button type="button" data-be="close">닫기</button></header>'
     + '<div class="be-body">'
     + '<div><h4>주보 사진 · 최근 한 달 단체사진 추천</h4><div data-be="suggest"></div><label>사진 설명<input type="text" data-be="photocap" maxlength="120" placeholder="예: 2026년 12월 05일, 에코디교회에서"></label><p class="be-note">추천 사진을 누르면 주보 1면 사진 자리에 바로 들어가고 저장됩니다(Google 주보 원본에도 1~2분 안에 반영). 얼굴이 나온 단체사진은 당사자 동의를 확인한 뒤 골라 주세요.</p></div>'
+    + '<div class="be-prayer"><h4>대표기도</h4><label>맡은이<input type="text" data-be="prayer" maxlength="30" placeholder="예배위원 배정에서 자동"></label><p class="be-note">사이트관리 예배위원 순서대로 자동으로 들어갑니다. 여기서 바꾸고 [저장]하면 예배위원 배정도 함께 바뀝니다.</p></div>'
     + '<div><h4>공통본문</h4><label>말씀봉독 본문<input type="text" data-be="scripture" maxlength="80" placeholder="예: 요한일서 5:1–5"></label><p class="be-note">주보 예배순서에만 표시됩니다(슬라이드 아래쪽에는 표시하지 않음). Google 주보 원본에서 자동으로 채워지고, 여기서 고칠 수 있습니다.</p></div>'
     + '<div><h4>찬양곡 설정</h4>' + SLOTS.map(s => `<label>${s}<span class="be-song-row"><input type="text" data-song="${s}" maxlength="200" placeholder="곡명 (여러 곡은 쉼표)"><a class="be-song-link" data-song-image="${s}" target="_blank" rel="noopener" aria-disabled="true">이미지</a><a class="be-song-link" data-song-ppt target="_blank" rel="noopener" aria-disabled="true">PPT</a></span></label>`).join('') + '<p class="be-note">곡명만 주보 예배순서에 표시됩니다. 악보는 저작권 때문에 웹에 올리지 않고 Google PPT에만 넣습니다.</p></div>'
     + '<div class="be-deck"><h4>찬양곡 전체 PPT</h4><label>Google PPT 링크<span class="be-song-row"><input type="url" data-be="deck" placeholder="https://docs.google.com/presentation/d/…/edit"><a class="be-song-link" data-be="deckopen" target="_blank" rel="noopener" aria-disabled="true">열기</a><button type="button" class="be-song-link" data-be="deckshare">공유</button></span></label><p class="be-note">찬양팀이 만든 찬양곡 PPT 링크를 넣고 [저장]하면 곡별 [PPT] 버튼이 이 PPT를 엽니다. [공유]로 이 편집 화면 주소를 찬양팀에 보내 링크를 직접 넣게 할 수 있습니다(교회 관리자 로그인 필요).</p></div>'
@@ -223,6 +224,58 @@
     fillScripture();
     $('deck').value = (current.bulletin && typeof current.bulletin.songDeck === 'string') ? current.bulletin.songDeck : '';
     deckLinks();
+  }
+  // 예배위원 연동(2026-12-27 소유자 지시): 사이트관리 예배위원 배정(church-pastor-api)을 읽어 주보 예배위원표와 예배순서 대표기도 맡은이를 채운다.
+  const PASTOR_API = 'https://renzehysxirjilvdxacv.supabase.co/functions/v1/church-pastor-api';
+  let committeeRows = [];
+  const iso = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  async function loadCommittee() {
+    try {
+      const t = await freshKey(); if (!t) return;
+      const r = await fetch(PASTOR_API + '?table=church_worship_committee&from=' + iso(date, -35) + '&to=' + iso(date, 35), { cache: 'no-store', headers: { authorization: 'Bearer ' + t } });
+      const out = r.ok ? await r.json().catch(() => []) : [];
+      committeeRows = Array.isArray(out) ? out : [];
+    } catch { committeeRows = []; }
+  }
+  const committeeName = (day, role) => { const hit = committeeRows.find(a => a.service_date === day && a.role === role && a.person_name); return hit ? hit.person_name : ''; };
+  function prayerCell() {
+    const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => String((r.children[0] && r.children[0].textContent) || '').replace(/[*\s]/g, '') === '대표기도');
+    return tr ? tr.children[tr.children.length - 1] : null;
+  }
+  function showPrayer(name) { const c = prayerCell(); if (c && name) c.textContent = name; }
+  // 주보 예배위원표(첫 줄 = 날짜 MM/DD, 첫 칸 = 역할)의 칸을 배정 이름으로 바꾼다. 바뀐 칸이 있으면 true.
+  function applyCommittee() {
+    const box = block('committee'); if (!box || !committeeRows.length) return false;
+    const trs = [...box.querySelectorAll('tr')]; if (trs.length < 2) return false;
+    const heads = [...trs[0].children].map(c => c.textContent.trim());
+    const year = Number(date.slice(0, 4)), month = Number(date.slice(5, 7));
+    const dayOf = h => { const m = h.match(/^(\d{1,2})\/(\d{1,2})$/); if (!m) return ''; let y = year; if (Number(m[1]) > month + 6) y--; if (Number(m[1]) + 6 < month) y++; return y + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); };
+    let changed = false;
+    trs.slice(1).forEach(tr => {
+      const role = String((tr.children[0] && tr.children[0].textContent) || '').trim();
+      heads.forEach((h, i) => { if (!i) return; const name = committeeName(dayOf(h), role); const cell = tr.children[i]; if (name && cell && cell.textContent.trim() !== name) { cell.textContent = name; changed = true; } });
+    });
+    return changed;
+  }
+  async function syncCommittee() {
+    await loadCommittee();
+    const fromRoster = committeeName(date, '대표기도');
+    const saved = (current.bulletin && typeof current.bulletin.prayer === 'string') ? current.bulletin.prayer : '';
+    const name = fromRoster || saved;
+    $('prayer').value = name; showPrayer(name);
+    const tableChanged = applyCommittee();
+    if (!current.exists || (!tableChanged && name === saved)) return;
+    try {  // 배정이 바뀐 것만 주보 자료에 바로 반영(다른 편집 중인 글은 건드리지 않음)
+      const bulletin = { ...current.bulletin, committee: fromPage().committee, prayer: name };
+      await save({ bulletin }); current.bulletin = bulletin;
+      say('예배위원 배정을 주보에 반영했습니다.');
+    } catch { /* 권한 없으면 화면에만 표시 */ }
+  }
+  async function savePrayerToRoster(name) {
+    if (!name || name === committeeName(date, '대표기도')) return;
+    const t = await freshKey(); if (!t) return;
+    const r = await fetch(PASTOR_API + '?table=church_worship_committee', { method: 'POST', cache: 'no-store', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ service_date: date, role: '대표기도', person_name: name, member_id: null, sort_order: 2 }) });
+    if (r.ok) committeeRows = committeeRows.filter(a => !(a.service_date === date && a.role === '대표기도')).concat([{ service_date: date, role: '대표기도', person_name: name }]);
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
@@ -314,6 +367,7 @@
     try { if (navigator.share) { await navigator.share({ title: '찬양곡 설정', text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
   });
+  $('prayer').addEventListener('input', () => showPrayer($('prayer').value.trim()));
   $('photocap').addEventListener('input', refresh);
   $('thumbs').addEventListener('click', event => {
     const i = event.target && event.target.dataset ? event.target.dataset.remove : undefined;
@@ -351,6 +405,8 @@
       bulletin.songDeck = deck;
       const reading = $('scripture').value.trim();
       if (reading) bulletin.order = { ...(current.bulletin && current.bulletin.order), [READING]: reading };
+      bulletin.prayer = $('prayer').value.trim();
+      try { await savePrayerToRoster(bulletin.prayer); applyCommittee(); bulletin.committee = fromPage().committee; } catch { /* 예배위원 배정 저장 실패는 주보 저장을 막지 않음 */ }
       delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
@@ -366,6 +422,6 @@
   });
 
   mountSuggest();
-  loadRow().then(() => { fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); setEditing(true); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
+  loadRow().then(() => { void syncCommittee(); fillSongs(); drawThumbs(); $('photocap').value = (current.bulletin && current.bulletin.photoCaption) || ''; draftCaption(); setEditing(true); say(current.exists ? '저장된 내용을 불러왔습니다.' : '아직 저장된 내용이 없습니다. 고친 뒤 [저장]을 누르세요.'); })
     .catch(error => say(error.message || '불러오기에 실패했습니다.'));
 })();

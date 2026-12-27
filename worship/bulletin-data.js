@@ -261,6 +261,11 @@
     renderSongs(songs);
     renderImages(b && b.images);
     renderOrder(b && b.order);
+    // 대표기도 맡은이(예배위원 배정에서 온 이름, 2026-12-27): 예배순서 대표기도 줄의 마지막 칸.
+    if (b && typeof b.prayer === 'string' && b.prayer.trim()) {
+      const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => slot(r.children[0] && r.children[0].textContent) === '대표기도');
+      if (tr) tr.children[tr.children.length - 1].textContent = b.prayer.trim();
+    }
     renderSlides(songs, b && b.order);
     songCaption();
     if (b) {
