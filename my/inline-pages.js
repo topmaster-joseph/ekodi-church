@@ -6,8 +6,8 @@
 (() => {
   'use strict';
   const PAGES = [
-    { panel: 'panel-records', slot: 'inlineGiving', url: '/ekodichurch/my/giving/', v: '20261206' },
-    { panel: 'panel-records', slot: 'inlineAttendance', url: '/ekodichurch/my/attendance/', v: '20261206' }
+    { panel: 'panel-records', slot: 'inlineGiving', url: '/ekodichurch/my/giving/', v: '20261227' },
+    { panel: 'panel-records', slot: 'inlineAttendance', url: '/ekodichurch/my/attendance/', v: '20261227' }
   ];
 
   function scope(rules, prefix) {
