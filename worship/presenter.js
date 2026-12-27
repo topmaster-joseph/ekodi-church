@@ -114,7 +114,7 @@
     + '.pz-root .pz-strong{background:#ffc54d;font-weight:800}.pz-root .pz-dim{background:#6c7564;color:#1b2a24}'
     + '.pz-talk,.pz-show{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}.pz-talk{grid-area:talk}.pz-show{grid-area:show}'
     + '.pz-bar{display:flex;gap:10px;align-items:center;min-width:0}'
-    + '.pz-root button,.pz-root .pz-bar a{min-width:0;line-height:1.25;word-break:keep-all}.pz-bar>*{flex:1}.pz-nav>button{flex:0 0 120px;font-size:22px;font-weight:800}'
+    + '.pz-root button,.pz-root .pz-bar a{min-width:0;text-align:center;line-height:1.25;word-break:keep-all}.pz-bar>*{flex:1}.pz-nav>button{flex:0 0 120px;font-size:22px;font-weight:800}'
     + '.pz-count{flex:0 0 auto!important;font-size:18px;color:#fff}'
     + '.pz-nav select{flex:1 1 0;width:0;min-width:0;max-width:100%;text-overflow:ellipsis;min-height:52px;border:0;border-radius:8px;background:#ffe4a6;font:inherit;font-size:17px;padding:0 12px}'
     + '.pz-script{min-height:46vh;max-height:62vh;overflow:auto;background:#fff8ea;color:#1d1d1d;border-radius:10px;padding:22px 26px;line-height:1.75}'
@@ -126,6 +126,13 @@
     + '.pz-studio iframe{display:block;width:100%;height:70vh;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
     + '.pz-status{min-height:1.2em;margin:0;color:#ffe4a6}'
     + 'body.pz-embed .topbar,body.pz-embed .mode-nav,body.pz-embed .wsh-header,body.pz-embed .wsh-footer,body.pz-embed footer{display:none!important}'
-    + '@media(max-width:1000px){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "show"}.pz-script{min-height:18vh;max-height:34vh}.pz-nav>button{flex-basis:80px}.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}}';
+    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "show"}.pz-script{min-height:18vh;max-height:34vh}.pz-nav>button{flex-basis:80px}.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}.pz-studio iframe{height:96vh}}'
+    // 휴대폰: 넘기기는 한 줄(이전 · 번호 · 다음), 순서 고르기는 그 아래, 버튼은 두 칸씩 — 글자가 꺾이지 않게(2026-12-27 소유자 지시).
+    + '@media(max-width:560px){body.pz main{padding:10px 8px!important}.pz-root{gap:12px}'
+    + '.pz-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}.pz-root .pz-links a{font-size:14px;white-space:nowrap;padding:4px 2px}'
+    + '.pz-bar{gap:8px}.pz-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pz-nav>button{font-size:20px}.pz-nav select{grid-column:1/-1;width:100%;min-height:46px;font-size:16px}'
+    + '.pz-show>.pz-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pz-script{padding:14px 16px;line-height:1.6;max-height:40vh}.pz-now{font-size:20px}}'
+    // 「데스크톱 사이트」 폭으로 연 세로 휴대폰: 글자와 버튼을 키운다.
+    + '@media(min-width:900px) and (pointer:coarse) and (orientation:portrait){.pz-top,.pz-talk,.pz-show>:not(.pz-studio):not(.pz-preview){zoom:1.6}}';
   document.head.appendChild(css);
 })();

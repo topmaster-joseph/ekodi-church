@@ -9,7 +9,7 @@ test('2026-12-27: 주일모임 진행화면은 성탄축하예배 진행 화면 
   assert.match(p, /grid-template-areas:"top top" "talk show"/);
   assert.match(p, /click\('open-stage'\)/);
   assert.match(p, /\/live\/church\/\?mode=studio&activity=sunday&embed=church-mypage/);
-  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /presenter\.js\?v=2026122801/);
+  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /presenter\.js\?v=2026122802/);
   const a = readFileSync('my/admin-adopt.js', 'utf8');
   assert.match(a, /view=operator&embed=mypage/);
   assert.match(a, /church-presenter-inline/);
