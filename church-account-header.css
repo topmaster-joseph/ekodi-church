@@ -64,21 +64,31 @@
 /* HEADER-NAME-MYPAGE-001 (2026-12-23): 사용자명이 마이페이지 링크다. 유일한 입구이므로 휴대폰에서도 항상 보인다. */
 .site-header .church-account .church-account-name.church-account-my{display:block!important;max-width:150px}
 @media(max-width:560px){.site-header .church-account .church-account-name.church-account-my{max-width:96px}}
-/* 휴대폰: 첫 줄 = 교회 이름 + 메뉴, 둘째 줄 = 언어·사용자명·로그아웃. 한 줄에 넣으면 메뉴 버튼이 화면 밖으로 잘린다. */
-@media(max-width:560px){
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])){flex-wrap:wrap!important;row-gap:6px!important;height:auto!important;padding-top:10px!important;padding-bottom:10px!important}
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .menu-button{margin-left:auto}
-  .site-header.church-header-simple .church-account:has(.church-account-signed:not([hidden])){order:5;flex:1 0 100%;justify-content:flex-end;margin-left:0}
-  .site-header .church-account .church-account-name.church-account-my{max-width:150px}
+/* CHURCH-MENU-ROW-001 (2026-12-27 소유자 지시): 휴대폰·태블릿에서도 선교회처럼 주요 메뉴를 머리글 둘째 줄에 바로 보인다.
+   첫 줄 = 교회 이름 · 언어 · 이름 · 로그아웃. 접힌 메뉴 버튼은 쓰지 않는다. 좁은 화면에서는 메뉴 줄만 옆으로 넘긴다. */
+@media(max-width:1023px){
+  html header.site-header.site-header{flex-wrap:wrap!important;height:auto!important;min-height:0!important;padding:8px 14px 0!important;gap:4px 8px!important;overflow:visible!important}
+  html header.site-header.site-header .menu-button{display:none!important}
+  html header.site-header.site-header .brand{order:1;flex:0 1 auto!important;min-width:0}
+  html header.site-header.site-header .church-account{order:2!important;flex:0 1 auto!important;min-width:0;margin-left:auto!important}
+  html header.site-header.site-header #main-nav#main-nav{
+    order:9;position:static!important;display:flex!important;flex-flow:row nowrap!important;flex:1 0 100%!important;width:100%!important;min-width:0;max-width:100%;max-height:none!important;
+    justify-content:flex-start;align-items:center;gap:0 clamp(9px,2.7vw,22px)!important;margin:0;padding:0!important;box-sizing:border-box;
+    overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;background:transparent!important;border:0!important;box-shadow:none!important
+  }
+  html header.site-header.site-header #main-nav#main-nav::-webkit-scrollbar{display:none}
+  html header.site-header.site-header #main-nav#main-nav>a{
+    display:inline-flex;align-items:center;flex:0 0 auto;width:auto;min-height:44px!important;padding:0!important;border:0;border-radius:0;background:transparent;
+    font-size:14px!important;white-space:nowrap!important
+  }
+  html header.site-header.site-header #main-nav#main-nav>a[aria-current="page"]{text-decoration:underline!important;text-underline-offset:7px}
+  html header.site-header.site-header #main-nav#main-nav>a.shell-my{display:none!important}
 }
-/* 2026-12-24: 휴대폰에서 로그인 머리글을 한 줄로 줄여 본문을 먼저 보인다. 로고 기호 대신 교회 이름을 남기고, 아주 좁은 화면은 두 줄을 유지한다. */
-@media(min-width:350px) and (max-width:560px){
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])){flex-wrap:nowrap!important;gap:6px!important;min-height:58px!important;padding:6px 12px!important}
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) :is(.brand-mark,.brand small){display:none!important}
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .brand strong{font-size:17px!important}
-  .site-header.church-header-simple:has(.church-account-signed:not([hidden])) .menu-button{order:6;margin-left:0}
-  .site-header.church-header-simple .church-account:has(.church-account-signed:not([hidden])){order:5;flex:1 1 auto;min-width:0;gap:5px;margin-left:auto}
-  .site-header.church-header-simple .church-account-signed:not([hidden]){gap:5px;flex:0 1 auto}
-  .site-header.church-header-simple .church-account .church-account-name.church-account-my{max-width:92px;padding:7px 9px}
-  .site-header.church-header-simple .church-account-logout{padding:7px 4px;border-color:transparent}
+@media(max-width:560px){
+  html header.site-header.site-header .brand :is(.brand-mark,small){display:none!important}
+  html header.site-header.site-header .brand strong{font-size:18px!important;white-space:nowrap}
+  html header.site-header.site-header #main-nav#main-nav>a{font-size:clamp(12.5px,3.6vw,14px)!important}
+  html header.site-header.site-header .church-account-signed:not([hidden]){min-width:0;flex:0 1 auto;gap:4px}
+  html header.site-header.site-header .church-account .church-account-name.church-account-my{min-width:0;flex:0 1 auto;max-width:112px;padding:7px 10px}
+  html header.site-header.site-header .church-account-logout{flex:0 0 auto;padding:7px 4px;border-color:transparent}
 }
