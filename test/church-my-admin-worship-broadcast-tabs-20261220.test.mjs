@@ -55,6 +55,6 @@ test('2026-12-20: every 사이트관리 church screen is a tab button in one row
 
 test('2026-12-24: channel settings live in one place — 채널관리 beside 방송설정, no separate 채널설정 tab', () => {
   assert.doesNotMatch(read('my/index.html'), /tab-channel|panel-channel|채널설정/);
-  assert.match(read('my/admin-adopt.js'), /'방송설정', '채널 관리', '예배위원'/);
+  assert.match(read('my/admin-adopt.js'), /'방송설정', '채널 관리', '검색·홍보', '예배위원'/);
   assert.match(read('my/admin-adopt.js'), /'채널 관리': '채널관리'/);
 });

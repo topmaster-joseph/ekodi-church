@@ -2,7 +2,7 @@
 // The studio stays a single source at /live/church/ (EKODI Live module); it is framed same-origin
 // with embed=church-mypage, which the platform allows only for a same-origin iframe navigation.
 // Host permission is still checked by the studio itself; nothing here widens it.
-// 송출 채널은 사이트관리 「채널관리」의 「방송 송출」 탭에서 연다(2026-12-24, 예전 「채널설정」 탭 통합).
+// 송출 채널은 이 화면의 「송출」 탭에서만 연다(2026-12-27 소유자 지시: 채널관리와 겹치지 않게).
 'use strict';
 [['tab-broadcast', 'panel-studio', '']].forEach(([tabId, slotId, studioTab]) => {
   const tab = document.getElementById(tabId);
