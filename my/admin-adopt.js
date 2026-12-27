@@ -116,9 +116,26 @@
       const go = document.createElement('button');
       go.type = 'button'; go.className = 'ekodi-admin-hub__group'; go.dataset.churchPresenter = '1'; go.textContent = '진행화면';
       // 2026-12-27 소유자 지시: 새 창 대신 마이페이지 디자인을 유지한 채 메뉴 아래에 3단 진행화면(원고 · PPT · 방송화면)을 연다.
-      go.addEventListener('click', () => {
+      // 다가오는 주일 자료가 아직 없으면 가장 최근 주일 화면을 연다(2026-12-28 소유자 지시).
+      const findSunday = async () => {
         const d = new Date(Date.now() + 9 * 3600e3); d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7)); // 이번 주일(오늘이 주일이면 오늘)
-        const src = '/ekodichurch/worship/' + d.toISOString().slice(0, 10) + '/?view=operator&embed=mypage';
+        const first = d.toISOString().slice(0, 10);
+        for (let i = 0; i < 8; i += 1) {
+          const day = d.toISOString().slice(0, 10);
+          try { if ((await fetch('/ekodichurch/worship/' + day + '/', { method: 'HEAD', cache: 'no-store', credentials: 'omit' })).ok) return { day, next: day === first }; } catch { return { day: first, next: true }; }
+          d.setUTCDate(d.getUTCDate() - 7);
+        }
+        return { day: first, next: true };
+      };
+      let turn = 0;
+      go.addEventListener('click', async () => {
+        const mine = ++turn;
+        bar.querySelectorAll('.ekodi-admin-hub__group').forEach(b => b.setAttribute('aria-selected', String(b === go)));
+        const opened = document.querySelector('#church-presenter-inline iframe');
+        let busy = false; // 방송 설정이 열려 있으면 화면을 바꾸지 않는다(방송이 끊기지 않게).
+        try { busy = Boolean(opened && opened.contentDocument.querySelector('.pz-studio iframe')); } catch { /* 아직 읽는 중 */ }
+        const found = busy ? null : await findSunday();
+        if (mine !== turn) return; // 그 사이 다른 메뉴를 눌렀다
         let box = document.getElementById('church-presenter-inline');
         if (!box) {
           box = document.createElement('section');
@@ -133,14 +150,17 @@
         }
         if (hubFrame) hubFrame.hidden = true;
         box.hidden = false;
-        box.querySelector('strong').textContent = d.toISOString().slice(5, 10).replace('-', '/') + ' 주일모임 진행화면';
-        box.querySelector('a').href = src.replace('&embed=mypage', '');
-        const f = box.querySelector('iframe'); if (f.getAttribute('src') !== src) f.src = src;
+        if (found) {
+          const src = '/ekodichurch/worship/' + found.day + '/?view=operator&embed=mypage';
+          box.querySelector('strong').textContent = found.day.slice(5).replace('-', '/') + ' 주일모임 진행화면' + (found.next ? '' : ' (다음 주일 자료 준비 전)');
+          box.querySelector('a').href = src.replace('&embed=mypage', '');
+          const f = box.querySelector('iframe'); if (f.getAttribute('src') !== src) f.src = src;
+        }
         bar.querySelectorAll('.ekodi-admin-hub__group').forEach(b => b.setAttribute('aria-selected', String(b === go)));
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       // 다른 메뉴를 누르면 진행화면을 접는다.
-      bar.addEventListener('click', e => { const t = e.target.closest('.ekodi-admin-hub__group'); if (t && t !== go) { const box = document.getElementById('church-presenter-inline'); if (box) box.hidden = true; } });
+      bar.addEventListener('click', e => { const t = e.target.closest('.ekodi-admin-hub__group'); if (t && t !== go) { turn += 1; const box = document.getElementById('church-presenter-inline'); if (box) box.hidden = true; } });
       bar.append(go);
     }
     categorize(host, bar);
