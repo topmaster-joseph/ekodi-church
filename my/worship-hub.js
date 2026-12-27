@@ -14,25 +14,34 @@
   for (const card of panel.querySelectorAll('[data-weekday]')) {
     if (!card.dataset.date) card.dataset.date = addDays(today, (Number(card.dataset.weekday) - dayOf(today) + 7) % 7);
   }
+  // 날짜 탭(2026-12-27 소유자 지시): 다음 일자를 「오늘」 옆에 나란히 두고, 고른 날짜의 모임만 아래에 보인다.
+  const days = document.createElement('div');
+  days.className = 'worship-hub-days';
+  days.setAttribute('role', 'group');
+  days.setAttribute('aria-label', '날짜 선택');
+  panel.prepend(days);
+  let picked = '', chosen = false;
+  function pick(date) {
+    picked = date;
+    for (const b of days.children) b.setAttribute('aria-pressed', String(b.dataset.day === date));
+    for (const card of panel.querySelectorAll('.worship-hub-card')) card.classList.toggle('is-other-day', card.dataset.date !== date);
+  }
   function arrange() {
     const cards = [...panel.querySelectorAll('.worship-hub-card')]
       .sort((a, b) => (a.dataset.date + a.dataset.time).localeCompare(b.dataset.date + b.dataset.time));
-    panel.querySelectorAll('.worship-hub-day').forEach(n => n.remove());
-    let last = '';
-    for (const card of cards) {
-      const d = card.dataset.date;
-      if (!card.hidden && d !== last) {
-        last = d;
-        const [, m, day] = d.split('-').map(Number);
-        const head = document.createElement('div');
-        head.className = 'worship-hub-day';
-        head.setAttribute('role', 'heading');
-        head.setAttribute('aria-level', '3');
-        head.textContent = m + '월 ' + day + '일(' + WEEK[dayOf(d)] + ')' + (d === today ? ' · 오늘' : d === addDays(today, 1) ? ' · 내일' : '');
-        panel.append(head);
-      }
-      panel.append(card);
-    }
+    panel.append(...cards);
+    const dates = [...new Set(cards.filter(c => !c.hidden).map(c => c.dataset.date))];
+    days.replaceChildren(...dates.map(d => {
+      const [, m, day] = d.split('-').map(Number);
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'worship-hub-day';
+      head.dataset.day = d;
+      head.textContent = m + '월 ' + day + '일(' + WEEK[dayOf(d)] + ')' + (d === today ? ' · 오늘' : d === addDays(today, 1) ? ' · 내일' : '');
+      head.addEventListener('click', () => { chosen = true; pick(d); });
+      return head;
+    }));
+    pick(chosen && dates.includes(picked) ? picked : dates[0] || '');
   }
   // 한 줄 목록(2026-12-25 소유자 지시): 각 행사는 「시간 · 이름 ›」 한 줄로 접혀 있고, 누르면 보기·송출·수정이 펼쳐진다.
   for (const card of panel.querySelectorAll('.worship-hub-card')) {

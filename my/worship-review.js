@@ -230,13 +230,17 @@
     const auto = pub || !data.row || !autoPending(data.date, data.row.service_time) ? '' : el('p', { className: 'worship-review-note', textContent: '공개하지 않아도 ' + dayOf(data.date) + '(일) ' + autoOpen(data.row.service_time) + '에 자동으로 공개됩니다. 미리 공개하려면 아래 버튼을 누르세요.' });
     const status = el('p', { className: 'worship-review-note', textContent: message });
     status.setAttribute('role', 'status');
-    box.replaceChildren(head(dates), el('div', { className: 'worship-review-sum' }, el('span', { textContent: (left.length ? '확인할 항목 ' + left.length + '개' : '모든 항목 완료') + ' · ' + (pub ? '공개됨' : '비공개') }), reload), rows, wait, auto, el('div', { className: 'worship-review-foot' }, publish), status);
+    const top = head(dates);
+    top.append(reload);
+    // 이번 주 상태는 바깥 한 줄의 표시(badge)와 같은 말이라 되풀이하지 않는다(2026-12-27 소유자 지시). 다음 주만 여기에 적는다.
+    const sum = first ? '' : el('p', { className: 'worship-review-note', textContent: (left.length ? '확인 ' + left.length : '점검 완료') + ' · ' + (pub ? '공개됨' : '비공개') });
+    box.replaceChildren(top, sum, rows, wait, auto, el('div', { className: 'worship-review-foot' }, publish), status);
     badge(data, dates);
   }
 
   function head(dates) {
     return el('div', { className: 'worship-review-head' }, el('strong', { textContent: '자동셋팅 검토' }), ...dates.map((d, i) => {
-      const b = el('button', { type: 'button', textContent: (i ? '다음 주 ' : '이번 주 ') + dayOf(d), onclick: () => { void show(d); } });
+      const b = el('button', { type: 'button', textContent: i ? '다음 주 ' + dayOf(d) : '이번 주', onclick: () => { void show(d); } });
       b.setAttribute('aria-pressed', String(d === current));
       return b;
     }));
