@@ -91,7 +91,7 @@
   function choices(rows) {
     const at = Object.fromEntries(rows.map(r => [r.service_date, r]));
     return dates(SERVICE).map((d, i) => {
-      const n = ORDER.parseSongs(at[d]?.songs).filter(s => s.title && !/확인\s*필요/.test(s.title)).length;
+      const n = ORDER.withFixed(ORDER.parseSongs(at[d]?.songs), SERVICE).filter(s => s.title).length;
       return { date: d, label: day(d) + (i === 0 ? ' 이번 주' : i === 1 ? ' 다음 주' : '') + ' · ' + (n ? n + '곡' : '아직 없음') };
     });
   }
