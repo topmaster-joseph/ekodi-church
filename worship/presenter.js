@@ -1,6 +1,7 @@
 // 주일모임 진행화면(2026-12-27 소유자 지시: 성탄축하예배 진행 화면 구조로 개편).
-// ?view=operator 에서만. 위: 제목·상태 + 바로가기 / 왼쪽: 넘기기 + 지금 화면 원고 + 글자 크기·주보 바로 편집
-// / 오른쪽: 라이브방송·스크린·9:16·링크 보내기 + 지금/다음 제목 + 발표 화면 + 화면 가리기·전체화면·인쇄.
+// ?view=operator 에서만. 위 한 줄: 제목 + 방송·화면 버튼(라이브방송·스크린·9:16·링크 보내기) + 바로가기(원고·주보·출석)
+// / 왼쪽: 지금 화면 원고 + 글자 크기·주보 바로 편집 / 오른쪽: 지금/다음 제목 + 발표 화면 + 화면 가리기·전체화면·인쇄
+// / 맨 아래(늘 보이게 고정): 이전 · 번호 · 순서 고르기 · 다음 + 안내 문구(2026-12-27 소유자 지시).
 // 슬라이드 이동은 주간 화면의 #slide-picker·#previous·#next 를 그대로 눌러 발표 창(BroadcastChannel) 연동을 유지한다.
 // embed=mypage(마이페이지 사이트관리 › 진행화면 안)에서는 페이지 머리·바닥과 「마이페이지」 버튼을 숨긴다.
 (() => {
@@ -28,18 +29,18 @@
     root.className = 'pz-root';
     root.innerHTML = ''
       + '<header class="pz-top"><h1><strong>주일모임 진행</strong> <span>' + (mm ? Number(mm) + '.' + dd + ' 11:00' : '') + '</span></h1>'
-      + '<nav class="pz-links"><a href="./sermon/" target="_blank" rel="noopener">말씀나눔 원고</a><a href="./?view=bulletin" target="_blank" rel="noopener">주보</a>'
+      + '<div class="pz-tools" role="group" aria-label="방송과 화면"><button type="button" data-pz="live" class="pz-strong">라이브방송 열기</button><button type="button" data-pz="stage">스크린 열기</button><button type="button" data-pz="vertical">9:16 열기</button><button type="button" data-pz="share">링크 보내기</button></div>'
+      + '<nav class="pz-links" aria-label="바로가기"><a href="./sermon/" target="_blank" rel="noopener">말씀나눔 원고</a><a href="./?view=bulletin" target="_blank" rel="noopener">주보</a>'
       + '<a href="/ekodichurch/my/?tab=site" target="_top">출석 확인</a>' + (MYPAGE ? '' : '<a href="/ekodichurch/my/">마이페이지</a>') + '</nav></header>'
-      + '<section class="pz-talk" aria-label="원고와 넘기기"><div class="pz-bar pz-nav"><button type="button" data-pz="prev" class="pz-dim">이전</button><span class="pz-count"></span><button type="button" data-pz="next">다음</button></div>'
-      + '<div class="pz-script" aria-live="polite"></div>'
+      + '<section class="pz-talk" aria-label="원고"><div class="pz-script" aria-live="polite"></div>'
       + '<div class="pz-bar"><button type="button" data-pz="smaller" aria-label="글자 작게">가 −</button><button type="button" data-pz="bigger" aria-label="글자 크게">가 +</button><a class="pz-strong" href="./?view=bulletin&edit=1" target="_blank" rel="noopener">주보 바로 편집</a></div></section>'
-      + '<section class="pz-show" aria-label="성도 화면과 방송"><div class="pz-bar"><button type="button" data-pz="live" class="pz-strong">라이브방송 열기</button><button type="button" data-pz="stage">스크린 열기</button><button type="button" data-pz="vertical">9:16 열기</button><button type="button" data-pz="share">링크 보내기</button></div>'
-      + '<h2 class="pz-now"></h2><p class="pz-next"></p><div class="pz-preview"></div><div class="pz-studio" hidden></div>'
+      + '<section class="pz-show" aria-label="성도 화면과 방송"><h2 class="pz-now"></h2><p class="pz-next"></p><div class="pz-preview"></div><div class="pz-studio" hidden></div>'
       + '<div class="pz-bar"><button type="button" data-pz="blackout">화면 가리기</button><button type="button" data-pz="fullscreen">전체화면</button><a href="./sermon/" target="_blank" rel="noopener">원고 인쇄</a><a href="./?view=bulletin" target="_blank" rel="noopener">주보 인쇄</a></div>'
-      + '<p class="pz-status" role="status"></p></section>';
+      + '</section>'
+      + '<section class="pz-foot" aria-label="순서 넘기기"><div class="pz-bar pz-nav"><button type="button" data-pz="prev" class="pz-dim">이전</button><span class="pz-count"></span><button type="button" data-pz="next">다음</button></div><p class="pz-status" role="status"></p></section>';
     main.prepend(root);
     const $ = s => root.querySelector(s);
-    $('.pz-nav').append(picker);
+    $('[data-pz="next"]').before(picker);
     $('.pz-preview').append(stage);
 
     let size = 22;
@@ -106,15 +107,18 @@
     + 'body.pz{background:#0b2723!important}.pz-root{color:#f6efe0}'
     + 'body.pz main>*:not(.pz-root){display:none!important}body.pz main{max-width:none!important;padding:14px 18px!important;display:block!important}'
     + 'body.pz .topbar .identity{display:none}'
-    + '.pz-root{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "talk show";gap:14px 18px}'
+    + '.pz-root{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "talk show" "foot foot";gap:14px 18px}'
     + '.pz-top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}'
     + '.pz-top h1{margin:0;font-size:20px;color:#fff;font-weight:500}.pz-top h1 strong{font-weight:800;margin-right:10px}'
-    + '.pz-links{display:flex;flex-wrap:wrap;gap:8px}'
+    + '.pz-top h1{flex:1 1 auto}.pz-tools,.pz-links{display:flex;flex-wrap:wrap;gap:8px}.pz-links{padding-left:12px;border-left:1px solid #3d5f57}'
     + '.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:6px 16px;border:0;border-radius:8px;background:#ffe4a6;color:#1b2a24;font:inherit;font-size:17px;text-decoration:none;cursor:pointer}'
+    + '.pz-root .pz-tools button,.pz-root .pz-links a{min-height:44px;padding:4px 13px;font-size:16px;white-space:nowrap}.pz-root .pz-links a{background:#0000;border:1px solid #ffe4a6;color:#ffe4a6}'
+    // 맨 아래 넘기기 줄: 화면이 길어도 늘 보인다. 안내 줄 왼쪽은 포인트 표시(왼쪽 아래 고정)가 놓이는 자리라 비워 둔다.
+    + '.pz-foot{grid-area:foot;position:sticky;bottom:0;z-index:20;margin:0 -18px -14px;padding:10px 18px 0;background:#0b2723;border-top:1px solid #2f4f48}'
     + '.pz-root .pz-strong{background:#ffc54d;font-weight:800}.pz-root .pz-dim{background:#6c7564;color:#1b2a24}'
     + '.pz-talk,.pz-show{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}.pz-talk{grid-area:talk}.pz-show{grid-area:show}'
     + '.pz-bar{display:flex;gap:10px;align-items:center;min-width:0}'
-    + '.pz-root button,.pz-root .pz-bar a{min-width:0;text-align:center;line-height:1.25;word-break:keep-all}.pz-bar>*{flex:1}.pz-nav>button{flex:0 0 120px;font-size:22px;font-weight:800}'
+    + '.pz-root button,.pz-root .pz-bar a{min-width:0;text-align:center;line-height:1.25;word-break:keep-all}.pz-bar>*{flex:1}.pz-nav>button{flex:0 0 22%;font-size:22px;font-weight:800}'
     + '.pz-count{flex:0 0 auto!important;font-size:18px;color:#fff}'
     + '.pz-nav select{flex:1 1 0;width:0;min-width:0;max-width:100%;text-overflow:ellipsis;min-height:52px;border:0;border-radius:8px;background:#ffe4a6;font:inherit;font-size:17px;padding:0 12px}'
     + '.pz-script{min-height:46vh;max-height:62vh;overflow:auto;background:#fff8ea;color:#1d1d1d;border-radius:10px;padding:22px 26px;line-height:1.75}'
@@ -124,15 +128,15 @@
     + '.pz-preview .presentation{position:relative!important;top:auto!important;margin:0!important;min-height:0!important}'
     + 'body.pz .pz-preview #stage-controls,body.pz .pz-preview .stage-controls,body.pz .pz-preview .sermon-title-languages{display:none!important}'
     + '.pz-studio iframe{display:block;width:100%;height:70vh;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
-    + '.pz-status{min-height:1.2em;margin:0;color:#ffe4a6}'
+    + '.pz-status{min-height:44px;margin:0;padding:8px 0 8px 250px;text-align:right;line-height:1.3;color:#ffe4a6}'
     + 'body.pz-embed .topbar,body.pz-embed .mode-nav,body.pz-embed .wsh-header,body.pz-embed .wsh-footer,body.pz-embed footer{display:none!important}'
-    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "show"}.pz-script{min-height:18vh;max-height:34vh}.pz-nav>button{flex-basis:80px}.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}.pz-studio iframe{height:96vh}}'
-    // 휴대폰: 넘기기는 한 줄(이전 · 번호 · 다음), 순서 고르기는 그 아래, 버튼은 두 칸씩 — 글자가 꺾이지 않게(2026-12-27 소유자 지시).
+    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "talk" "show" "foot"}.pz-top h1{flex-basis:100%}.pz-links{padding-left:0;border-left:0}.pz-script{min-height:18vh;max-height:34vh}.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}.pz-studio iframe{height:96vh}}'
+    // 휴대폰: 넘기기는 한 줄(이전 · 번호 · 다음), 순서 고르기는 그 위, 버튼은 두 칸씩 — 글자가 꺾이지 않게(2026-12-27 소유자 지시).
     + '@media(max-width:560px){body.pz main{padding:10px 8px!important}.pz-root{gap:12px}'
-    + '.pz-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}.pz-root .pz-links a{font-size:14px;white-space:nowrap;padding:4px 2px}'
-    + '.pz-bar{gap:8px}.pz-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pz-nav>button{font-size:20px}.pz-nav select{grid-column:1/-1;width:100%;min-height:46px;font-size:16px}'
+    + '.pz-tools,.pz-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}.pz-links{grid-template-columns:repeat(3,minmax(0,1fr))}.pz-foot{margin:0 -8px -10px;padding:8px 8px 0}.pz-status{min-height:42px;padding-left:0}.pz-status:not(:empty){padding-bottom:42px}.pz-root .pz-links a{font-size:14px;white-space:nowrap;padding:4px 2px}'
+    + '.pz-bar{gap:8px}.pz-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pz-nav>button{font-size:20px}.pz-nav select{grid-column:1/-1;order:-1;width:100%;min-height:46px;font-size:16px}'
     + '.pz-show>.pz-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pz-script{padding:14px 16px;line-height:1.6;max-height:40vh}.pz-now{font-size:20px}}'
     // 「데스크톱 사이트」 폭으로 연 세로 휴대폰: 글자와 버튼을 키운다.
-    + '@media(min-width:900px) and (pointer:coarse) and (orientation:portrait){.pz-top,.pz-talk,.pz-show>:not(.pz-studio):not(.pz-preview){zoom:1.6}}';
+    + '@media(min-width:900px) and (pointer:coarse) and (orientation:portrait){.pz-top,.pz-foot,.pz-talk,.pz-show>:not(.pz-studio):not(.pz-preview){zoom:1.6}}';
   document.head.appendChild(css);
 })();
