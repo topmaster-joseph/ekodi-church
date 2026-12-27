@@ -8,7 +8,7 @@ const data = readFileSync('worship/bulletin-data.js', 'utf8');
 test('찬양곡 설정 전용 화면: 곡별/한꺼번에 입력, 주보 없음', () => {
   assert.match(page, /곡별로 입력/); assert.match(page, /한꺼번에 입력/);
   assert.match(page, /noindex/); assert.doesNotMatch(page, /bp-sheet/);
-  assert.match(js, /칸에 나누어 넣었습니다/); assert.match(js, /songLinks/);
+  assert.match(js, /칸에 넣었습니다/); assert.match(js, /songLinks/);
   assert.match(js, /docs\\\.google\\\.com\\\/presentation/);
   assert.doesNotMatch(js, /storage\/v1\/object/); // 악보 파일 업로드 없음
 });

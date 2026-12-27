@@ -50,7 +50,7 @@
     const t = await token(false);
     const email = t ? jwt(t).email : '';
     $('sgLogin').hidden = false;
-    $('sgLoginMsg').textContent = email ? `로그인: ${email}` : '찬양곡을 저장하려면 로그인해 주세요. (에코디교회·에코디선교회 관리자 또는 사이트 관리자)';
+    $('sgLoginMsg').textContent = email ? `로그인: ${email}` : '저장하려면 로그인하세요.';
     $('sgLoginLink').textContent = email ? '다른 계정으로 로그인' : '로그인하기';
     return email;
   }
@@ -109,10 +109,10 @@
       if (box) box.querySelector('[data-song]').value = (mm ? mm[2] : line).trim();
     });
     document.querySelector('[data-tab="each"]').click();
-    say('칸에 나누어 넣었습니다. 확인한 뒤 [저장]을 눌러 주세요.');
+    say('칸에 넣었습니다. [저장]을 누르세요.');
   });
   $('sgSave').addEventListener('click', async () => {
-    if (!(await who())) { say('로그인 후 저장할 수 있습니다. 위 [로그인하기]를 눌러 주세요.'); return; }
+    if (!(await who())) { say('로그인하세요.'); return; }
     const deck = $('sgDeck').value.trim();
     if (deck && !DECK_OK(deck)) { say('찬양곡 PPT는 Google 프레젠테이션 링크만 넣을 수 있습니다.'); return; }
     const entries = [...document.querySelectorAll('.sg-slot')].map(b => [b.dataset.slot, b.querySelector('[data-song]').value.trim(), b.querySelector('[data-link]').value.trim()]);
@@ -134,16 +134,16 @@
       }
       if (!r.ok || !rows.length) throw Object.assign(new Error(), { code: r.ok ? '권한 없음' : r.status });
       row = rows[0];
-      say('저장했습니다. ' + label(type, date) + ' 순서지에 곡명이 반영되었습니다.');
+      say('저장했습니다.');
     } catch (e) {
       const email = await who();
-      say('저장되지 않았습니다. ' + (email ? email + ' 계정은 ' + TYPES[type].org + ' 관리자·사이트 관리자로 등록되어 있지 않거나 로그인이 만료되었습니다. [다른 계정으로 로그인]을 눌러 다시 로그인해 주세요.' : '로그인이 필요합니다. 위 [로그인하기]를 눌러 주세요.') + ' (' + (e.code || '오류') + ')');
+      say(email ? '저장 권한이 없습니다. 다른 계정으로 로그인하세요.' : '로그인하세요.');
     } finally { $('sgSave').disabled = false; }
   });
   async function open(t, d) {
     type = t; date = d;
     history.replaceState(null, '', location.pathname + '?type=' + t + '&date=' + d);
-    $('sgTitle').textContent = label(t, d) + ' 찬양곡';
+    $('sgTitle').textContent = label(t, d).replace(/ 에코디(교회|선교회)/, '');
     $('sgView').hidden = t !== 'sunday';
     $('sgView').href = `/ekodichurch/worship/${d}/`;
     $('sgLoginLink').href = 'https://ekodi.kr/auth/?site=church&direct=1&return_to=' + encodeURIComponent(location.href);

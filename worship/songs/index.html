@@ -11,10 +11,8 @@
 <body>
 <header class="sg-head"><a class="sg-brand" href="/ekodichurch/"><span aria-hidden="true">E</span>에코디교회</a><strong id="sgTitle">찬양곡 설정</strong></header>
 <main class="sg-main">
-  <p class="sg-lead" id="sgLead">모임을 고르고 찬양을 넣으면 그 모임 순서지(주보)에 곡명이 바로 들어갑니다.</p>
   <section class="sg-card">
-    <label class="sg-field">모임·날짜 선택<select id="sgPick"><option>불러오는 중…</option></select></label>
-    <p class="sg-note">이 주소 하나로 다가오는 주일모임·토요모임을 골라 입력합니다. 링크를 매번 바꿀 필요가 없습니다.</p>
+    <label class="sg-field">모임 선택<select id="sgPick"><option>불러오는 중…</option></select></label>
   </section>
   <section id="sgLogin" class="sg-card" hidden>
     <p id="sgLoginMsg">로그인 상태를 확인하고 있습니다.</p>
@@ -27,7 +25,7 @@
     </div>
     <div data-pane="each" id="sgSlots"><p class="sg-note">예배순서를 불러오는 중…</p></div>
     <div data-pane="all" hidden>
-      <label class="sg-field">순서대로 한 줄에 한 순서씩 (예: <code>경배찬양: 곡1, 곡2</code> 또는 곡명만)
+      <label class="sg-field">한 줄에 한 순서 (예: 경배찬양: 곡1, 곡2)
         <textarea id="sgBulk" rows="8" placeholder="경배찬양: 주님의 마음을 가진 자&#10;말씀찬송: 주는 완전합니다&#10;결단찬송: 천부여 의지 없어서"></textarea></label>
       <button type="button" class="sg-btn" id="sgApply">칸에 나누어 넣기</button>
     </div>
@@ -35,11 +33,11 @@
   <section class="sg-card">
     <h2>찬양곡 전체 PPT (선택)</h2>
     <label class="sg-field">찬양팀 Google PPT 링크<input type="url" id="sgDeck" placeholder="https://docs.google.com/presentation/d/…/edit"></label>
-    <p class="sg-note">곡별 PPT 링크를 따로 넣지 않은 곡은 이 PPT로 열립니다. 악보 파일은 저작권 때문에 웹에 올리지 않고 Google PPT 안에만 둡니다.</p>
+    <p class="sg-note">곡별 링크가 없으면 이 PPT가 열립니다.</p>
   </section>
   <div class="sg-actions"><button type="button" class="sg-btn sg-primary" id="sgSave">저장</button><a class="sg-btn" id="sgView" href="#">주보에서 보기</a></div>
   <p class="sg-status" id="sgStatus" role="status" aria-live="polite"></p>
 </main>
-<script src="./songs.js?v=2026122702" defer></script>
+<script src="./songs.js?v=2026122703" defer></script>
 </body>
 </html>
