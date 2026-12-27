@@ -14,8 +14,9 @@ test('2026-12-27: 주일모임 진행화면은 성탄축하예배 진행 화면 
   assert.match(p, /button:where\(:not\(\.slide-link\)\)/); // 언어 이동 영역에 버튼 색을 입히지 않는다
   assert.ok(p.includes(`$('.pz-nav [data-pz="next"]').before(picker)`)); // 선택박스는 맨 아래 줄
   assert.match(p, /click\('open-stage'\)/);
-  assert.match(p, /\/live\/church\/\?mode=studio&activity=sunday&embed=church-mypage/);
-  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /presenter\.js\?v=2026122804/);
+  assert.match(p, /EkodiBroadcastDock\.toggle\(\)/);
+  assert.match(readFileSync('worship/broadcast-dock.js', 'utf8'), /\/live\/church\/\?mode=studio&activity=sunday&embed=church-mypage/);
+  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /presenter\.js\?v=2026122805/);
   const a = readFileSync('my/admin-adopt.js', 'utf8');
   assert.match(a, /view=operator&embed=mypage/);
   assert.match(a, /church-presenter-inline/);
