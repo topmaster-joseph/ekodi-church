@@ -168,7 +168,31 @@
     await loadLedger();
     const days = sundays(6);
     assigned = await api('table=church_worship_committee&from=' + days[0] + '&to=' + days[days.length - 1]);
+    await fillDefaults(days);
     renderCommittee(days);
+  }
+  // 2026-12-27 소유자 지시: 빈 칸 기본값 — 예배안내·식사준비 박은희, 예배인도·말씀선포 정찬균,
+  // 대표기도는 2027년 1월 첫 주일(1/3)부터 정결 → 정진 → 정성 순서로 돌아간다. 이미 고른 칸은 바꾸지 않는다.
+  const DEFAULTS = { 예배안내: '박은희', 식사준비: '박은희', 예배인도: '정찬균', 말씀선포: '정찬균' };
+  const PRAYER = { start: '2027-01-03', order: ['정결', '정진', '정성'] };
+  function defaultFor(day, role) {
+    if (DEFAULTS[role]) return DEFAULTS[role];
+    if (role === '대표기도' && day >= PRAYER.start) {
+      const weeks = Math.round((Date.parse(day) - Date.parse(PRAYER.start)) / (7 * 864e5));
+      return PRAYER.order[weeks % PRAYER.order.length];
+    }
+    return '';
+  }
+  async function fillDefaults(days) {
+    let n = 0;
+    for (const day of days) for (const role of ROLES) {
+      if (assigned.some(a => a.service_date === day && a.role === role && a.person_name)) continue;
+      const name = defaultFor(day, role); if (!name) continue;
+      const m = linkedMember(name);
+      const payload = { service_date: day, role, person_name: name, member_id: m ? m.id : null, sort_order: ROLES.indexOf(role) };
+      try { await api('table=church_worship_committee', 'POST', payload); assigned = assigned.filter(a => !(a.service_date === day && a.role === role)).concat([payload]); n++; } catch { /* 권한 없으면 건너뜀 */ }
+    }
+    if (n) setTimeout(() => { comFlash.textContent = '기본 담당자 ' + n + '칸을 채웠습니다.'; }, 0);
   }
   function renderCommitteeOptions() { if (comGrid.dataset.days) renderCommittee(JSON.parse(comGrid.dataset.days)); }
   function renderCommittee(days) {
