@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
-test('five primary links (큐티인 신청 moved into 마이페이지 2026-12-19) are canonical, ordered and consistent across Church pages',()=>{
- const names=['공지사항','매일묵상','예배·방송','주요일정','함께하기'];
+test('six primary links (큐티인 신청 moved into 마이페이지 2026-12-19) are canonical, ordered and consistent across Church pages',()=>{
+ const names=['연혁','공지사항','매일묵상','예배·방송','주요일정','함께하기'];
  const paths=['index.html','devotion/index.html','notices/index.html','schedule/index.html'];
  for(const path of paths){
    const page=read(path);
    const nav=page.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0]||'';
    assert.ok(nav,path+' has a header');
-   assert.equal((nav.match(/<a\b/g)||[]).length,5,path+' exposes five first-level links (큐티인 신청 moved into 마이페이지 2026-12-19)');
+   assert.equal((nav.match(/<a\b/g)||[]).length,6,path+' exposes six first-level links (큐티인 신청 moved into 마이페이지 2026-12-19)');
    let last=-1;
    for(const name of names){
      const pos=nav.indexOf('>'+name+'</a>');

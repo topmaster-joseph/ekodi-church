@@ -19,6 +19,7 @@ if (headerBrandLink) headerBrandLink.setAttribute('aria-label', '에코디교회
 // Public church header: keep only the most useful next actions and the church-local member home.
 if (nav) {
   const items = [
+    { href: '/ekodichurch/history', label: '연혁' },
     { href: '/ekodichurch/notices/', label: '공지사항' },
     { href: '/ekodichurch/devotion/', label: '매일묵상', className: 'nav-devotion' },
     { href: '/ekodichurch/#worship', label: '예배·방송' },
