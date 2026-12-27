@@ -9,6 +9,15 @@ const DEFAULT_ORDER={
   sunday:[['경배찬양','다같이'],['예배부름','인도자'],['입례찬송','다같이'],['공동고백','다같이'],['회개찬송','다같이'],['대표기도','맡은이'],['말씀봉독','다같이'],['말씀찬송','다같이'],['말씀선포','설교자'],['말씀기도','다같이'],['결단찬송','다같이'],['교회소식','인도자'],['파송찬송','다같이'],['주기도문','다같이']],
   saturday:[['여는찬양','다같이'],['말씀 읽기','다같이'],['하브루타 나눔','다같이'],['결단찬양','다같이'],['마침기도','인도자']]
 };
+// 주일모임에서 매주 같은 곡(2026-12-27 소유자 지시). 비어 있는 자리에만 넣고, 그 주에 적은 곡은 바꾸지 않는다.
+// 저장되는 자료는 데이터베이스가 같은 곡으로 채운다(ekodi-platform: church_worship_fixed_songs). 곡을 바꾸면 두 곳을 함께 고친다.
+const FIXED_SONGS={sunday:{'입례찬송':'예수 우리 왕이여','회개찬송':'나 주님의 기쁨되기 원하네','결단찬송':'나의 갈 길 다 가도록'}};
+function withFixed(items,serviceType){
+  const out=(items||[]).filter(i=>!/확인\s*필요/.test(i.title||''));
+  for(const [section,title] of Object.entries(FIXED_SONGS[serviceType]||{}))
+    if(!out.some(i=>[section,section.replace(/찬송$/,'찬양')].includes(i.section)&&(String(i.title||'').trim()||i.image_path)))out.push({section,title});
+  return out;
+}
 const isSong=name=>/찬양|찬송/.test(name);
 // '예배부름 *' → '예배부름', '말씀봉독 — 요한일서 2:12–17' → name '말씀봉독', detail '요한일서 2:12–17'
 function normalize(rows){
@@ -49,7 +58,7 @@ function songsText(items,orderRows){
   const keys=[...slots.filter(s=>groups.has(s)),...[...groups.keys()].filter(k=>k&&!slots.includes(k)),...(groups.has('')?['']:[])];
   return keys.flatMap(k=>k?[k+': '+groups.get(k).join(', ')]:groups.get(k)).join('\n');
 }
-const api={DEFAULT_ORDER,normalize,worshipOrder,parseSongs,songsText,isSong};
+const api={DEFAULT_ORDER,FIXED_SONGS,withFixed,normalize,worshipOrder,parseSongs,songsText,isSong};
 root.EkodiWorshipOrder=api;
 if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

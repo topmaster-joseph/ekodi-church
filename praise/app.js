@@ -215,7 +215,7 @@ async function init(){
   const order=await ORDER.worshipOrder(meeting.service_type,meeting.service_date);
   orderRows=order.rows;slots=orderRows.filter(r=>r.song).map(r=>r.name);
   // 이미 받은 찬양이 있으면 그것을, 없으면 순서지 초안의 찬양 칸(고정 찬송 등)을 그대로 불러옵니다.
-  const items=PICK?.direct?PICK.items(meeting):Array.isArray(meeting.items)&&meeting.items.length?meeting.items:ORDER.parseSongs(meeting.songs);
+  const items=ORDER.withFixed(PICK?.direct?PICK.items(meeting):Array.isArray(meeting.items)&&meeting.items.length?meeting.items:ORDER.parseSongs(meeting.songs),meeting.service_type);
   for(const it of items){const sec=slots.includes(it.section)?it.section:(it.section||'기타');slotList(sec).push({title:it.title||'',note:it.note||'',image_path:it.image_path||null})}
   for(const k of bySlot.keys())if(!slots.includes(k))slots.push(k);
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
