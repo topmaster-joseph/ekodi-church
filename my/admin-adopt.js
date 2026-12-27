@@ -111,6 +111,16 @@
     // 「교회 현황」 공통 버튼은 교회 사이트관리에서 뺀다(2026-12-20 18:51 소유자 지시).
     for (const b of bar.querySelectorAll('[data-hub-item]')) if (b.textContent.trim() === '교회 현황') b.hidden = true;
     if (!bar.contains(tabs[0][0])) bar.prepend(...tabs.map(([b]) => b));
+    // 2026-12-27 소유자 지시: 「예배」 세부 메뉴에 이번 주일모임 진행화면(진행자 3단 화면) 바로가기.
+    if (!praiseOnly && !bar.querySelector('[data-church-presenter]')) {
+      const go = document.createElement('button');
+      go.type = 'button'; go.className = 'ekodi-admin-hub__group'; go.dataset.churchPresenter = '1'; go.textContent = '진행화면';
+      go.addEventListener('click', () => {
+        const d = new Date(Date.now() + 9 * 3600e3); d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7)); // 이번 주일(오늘이 주일이면 오늘)
+        window.open('/ekodichurch/worship/' + d.toISOString().slice(0, 10) + '/?view=operator', '_blank', 'noopener');
+      });
+      bar.append(go);
+    }
     categorize(host, bar);
     const after = bar.nextSibling;
     for (const [, p] of tabs) if (p.parentElement !== host) host.insertBefore(p, after);
@@ -128,7 +138,7 @@
   // 2026-12-24 18:21 소유자 지시: 「기타」에 몰려 있던 메뉴를 성격별로 다시 분류(지급·수령→재정, 메일→소통, 문서·업무→행정, 사이트 설정→설정).
   // 「기타」는 이 표에 아직 없는 새 메뉴가 생겼을 때만 나타난다.
   const CATS = [
-    ['예배', ['예배자료', '주보설정', '찬양설정', '방송설정', '채널 관리', '예배위원']],
+    ['예배', ['예배자료', '주보설정', '찬양설정', '방송설정', '채널 관리', '예배위원', '진행화면']],
     ['출결', ['현장 출결', '개인별 출결']],
     ['교인', ['교인명부', '교세통계', '교적 · 가정', '돌봄 · 후속']],
     ['사역', ['일정', '사역 · 팀', '사역보고', '공동의회 수정']],
