@@ -25,7 +25,7 @@
         "잠시 후 예배가 시작됩니다",
         "기대하는 마음으로 미리 준비해 주세요"
       ],
-      "image": "./slides/01.webp",
+      "image": "./slides/p01.webp",
       "sourcePage": 1,
       "cover": true
     },
@@ -35,8 +35,38 @@
       "lines": [
         "예수 피를 힘입어, 믿음으로 서리라"
       ],
-      "image": "./slides/02.webp?v=1227",
+      "image": "./slides/p02.webp",
       "sourcePage": 2
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "예수 피를 힘입어, 믿음으로 서리라"
+      ],
+      "image": "./slides/p03.webp",
+      "sourcePage": 3,
+      "score": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "예수 피를 힘입어, 믿음으로 서리라"
+      ],
+      "image": "./slides/p04.webp",
+      "sourcePage": 4,
+      "score": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "예수 피를 힘입어, 믿음으로 서리라"
+      ],
+      "image": "./slides/p05.webp",
+      "sourcePage": 5,
+      "score": true
     },
     {
       "title": "Call to Worship *",
@@ -45,8 +75,8 @@
         "세상을 이기신 주님을 믿는 우리를",
         "하나님이 예배에 초대하십니다"
       ],
-      "image": "./slides/03.webp",
-      "sourcePage": 9
+      "image": "./slides/p06.webp",
+      "sourcePage": 6
     },
     {
       "title": "Processional Hymn *",
@@ -54,8 +84,28 @@
       "lines": [
         "예수 우리 왕이여"
       ],
-      "image": "./slides/04.webp",
-      "sourcePage": 10
+      "image": "./slides/p07.webp",
+      "sourcePage": 7
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여"
+      ],
+      "image": "./slides/p08.webp",
+      "sourcePage": 8,
+      "score": true
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여"
+      ],
+      "image": "./slides/p09.webp",
+      "sourcePage": 9,
+      "score": true
     },
     {
       "title": "Community Confession *",
@@ -64,8 +114,8 @@
         "우리를 자녀로 낳으신 아버지 하나님 앞에서",
         "공동체가 함께 고백합니다"
       ],
-      "image": "./slides/05.webp",
-      "sourcePage": 13
+      "image": "./slides/p10.webp",
+      "sourcePage": 10
     },
     {
       "title": "공동체 고백",
@@ -82,8 +132,8 @@
         "하십니다.",
         "(행 1:8, 롬 8:28, 벧전 2:11-12, 렘 29:4-7, 빌 2:5-8, 눅 9:23)"
       ],
-      "image": "./slides/06.webp",
-      "sourcePage": 14
+      "image": "./slides/p11.webp",
+      "sourcePage": 11
     },
     {
       "title": "Hymn of Repentance",
@@ -91,15 +141,25 @@
       "lines": [
         "나 주님의 기쁨되기 원하네"
       ],
-      "image": "./slides/07.webp",
-      "sourcePage": 15
+      "image": "./slides/p12.webp",
+      "sourcePage": 12
+    },
+    {
+      "title": "Hymn of Repentance",
+      "kicker": "회개찬송",
+      "lines": [
+        "나 주님의 기쁨되기 원하네"
+      ],
+      "image": "./slides/p13.webp",
+      "sourcePage": 13,
+      "score": true
     },
     {
       "title": "Congregational Prayer",
       "kicker": "대표기도",
       "lines": [],
-      "image": "./slides/08.webp",
-      "sourcePage": 17
+      "image": "./slides/p14.webp",
+      "sourcePage": 14
     },
     {
       "title": "Scripture Reading",
@@ -107,8 +167,8 @@
       "lines": [
         "요한일서 5:1–5"
       ],
-      "image": "./slides/09.webp",
-      "sourcePage": 18
+      "image": "./slides/p15.webp",
+      "sourcePage": 15
     },
     {
       "title": "Hymn before the Sermon",
@@ -116,8 +176,18 @@
       "lines": [
         "예수로 나의 구주 삼고"
       ],
-      "image": "./slides/10.webp?v=1227",
-      "sourcePage": 19
+      "image": "./slides/p16.webp",
+      "sourcePage": 16
+    },
+    {
+      "title": "Hymn before the Sermon",
+      "kicker": "말씀찬송",
+      "lines": [
+        "예수로 나의 구주 삼고"
+      ],
+      "image": "./slides/p17.webp",
+      "sourcePage": 17,
+      "score": true
     },
     {
       "title": "세상을 이기는 믿음",
@@ -131,13 +201,13 @@
         "日本語",
         "Tiếng Việt"
       ],
-      "image": "./slides/11.webp",
-      "sourcePage": 21,
+      "image": "./slides/p18.webp",
+      "sourcePage": 18,
       "cover": true,
       "links": [
         {
           "label": "한국어",
-          "to": 10,
+          "to": 17,
           "x": 5.0,
           "y": 86.42,
           "w": 6.67,
@@ -145,7 +215,7 @@
         },
         {
           "label": "English",
-          "to": 29,
+          "to": 38,
           "x": 21.67,
           "y": 86.42,
           "w": 7.64,
@@ -153,7 +223,7 @@
         },
         {
           "label": "中文",
-          "to": 30,
+          "to": 39,
           "x": 40.28,
           "y": 86.42,
           "w": 4.86,
@@ -161,7 +231,7 @@
         },
         {
           "label": "日本語",
-          "to": 31,
+          "to": 40,
           "x": 56.67,
           "y": 86.42,
           "w": 6.53,
@@ -169,7 +239,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 32,
+          "to": 41,
           "x": 72.22,
           "y": 86.42,
           "w": 9.72,
@@ -189,8 +259,8 @@
         "성탄 후 첫째 주일, 우리는",
         "오신 주님을 믿는 믿음으로 한 해를 마무리합니다."
       ],
-      "image": "./slides/12.webp",
-      "sourcePage": 22
+      "image": "./slides/p19.webp",
+      "sourcePage": 19
     },
     {
       "title": "1 | 하나님께로부터 난 사람 (1절)",
@@ -202,8 +272,8 @@
         "그분에게서 난 형제자매도 사랑합니다.",
         "믿음은 새 가족으로 태어나는 일입니다."
       ],
-      "image": "./slides/13.webp",
-      "sourcePage": 23
+      "image": "./slides/p20.webp",
+      "sourcePage": 20
     },
     {
       "title": "2 | 무겁지 않은 계명 (2–3절)",
@@ -214,8 +284,8 @@
         "이 셋은 따로 떨어지지 않으며",
         "그분의 계명은 무거운 짐이 아닙니다."
       ],
-      "image": "./slides/14.webp",
-      "sourcePage": 24
+      "image": "./slides/p21.webp",
+      "sourcePage": 21
     },
     {
       "title": "3 | 세상을 이기는 승리 (4–5절)",
@@ -227,8 +297,8 @@
         "예수께서 하나님의 아들이심을 믿는 사람이",
         "세상을 이기는 사람입니다."
       ],
-      "image": "./slides/15.webp",
-      "sourcePage": 25
+      "image": "./slides/p22.webp",
+      "sourcePage": 22
     },
     {
       "title": "그리스도의 복음 | 세상을 이기신 아들",
@@ -240,8 +310,8 @@
         "그 아들을 믿는 우리를 자녀로 낳으셨습니다.",
         "그래서 우리의 승리는 그분 안에 있습니다."
       ],
-      "image": "./slides/16.webp",
-      "sourcePage": 26
+      "image": "./slides/p23.webp",
+      "sourcePage": 23
     },
     {
       "title": "응답 교독",
@@ -257,8 +327,8 @@
         "새해에도 서로 사랑하겠습니다",
         "다함께 말씀대로 살아내고 살려내겠습니다"
       ],
-      "image": "./slides/17.webp",
-      "sourcePage": 27
+      "image": "./slides/p24.webp",
+      "sourcePage": 24
     },
     {
       "title": "적용질문",
@@ -272,8 +342,8 @@
         "3. 한 해를 마무리하며 내가 믿음으로",
         "이겨야 할 세상의 것은 무엇입니까?"
       ],
-      "image": "./slides/18.webp",
-      "sourcePage": 28
+      "image": "./slides/p25.webp",
+      "sourcePage": 25
     },
     {
       "title": "이번 주, 한걸음 실천을 위한 다짐",
@@ -287,8 +357,8 @@
         "하나님의 사랑을 말과 행동으로 전하겠습니다.",
         "상대의 형편과 동의를 존중하겠습니다."
       ],
-      "image": "./slides/19.webp",
-      "sourcePage": 29
+      "image": "./slides/p26.webp",
+      "sourcePage": 26
     },
     {
       "title": "Prayer in Response to the Word",
@@ -296,8 +366,8 @@
       "lines": [
         "말씀기도"
       ],
-      "image": "./slides/20.webp",
-      "sourcePage": 30
+      "image": "./slides/p27.webp",
+      "sourcePage": 27
     },
     {
       "title": "Hymn of Commitment",
@@ -305,15 +375,25 @@
       "lines": [
         "나의 갈 길 다 가도록"
       ],
-      "image": "./slides/21.webp?v=1227",
-      "sourcePage": 31
+      "image": "./slides/p28.webp",
+      "sourcePage": 28
+    },
+    {
+      "title": "Hymn of Commitment",
+      "kicker": "결단찬송",
+      "lines": [
+        "나의 갈 길 다 가도록"
+      ],
+      "image": "./slides/p29.webp",
+      "sourcePage": 29,
+      "score": true
     },
     {
       "title": "Community Announce",
       "kicker": "교회소식",
       "lines": [],
-      "image": "./slides/22.webp",
-      "sourcePage": 34
+      "image": "./slides/p30.webp",
+      "sourcePage": 30
     },
     {
       "title": "Sending Hymn *",
@@ -321,8 +401,18 @@
       "lines": [
         "주 믿는 사람 일어나"
       ],
-      "image": "./slides/23.webp?v=1227",
-      "sourcePage": 35
+      "image": "./slides/p31.webp",
+      "sourcePage": 31
+    },
+    {
+      "title": "Sending Hymn *",
+      "kicker": "파송찬송",
+      "lines": [
+        "주 믿는 사람 일어나"
+      ],
+      "image": "./slides/p32.webp",
+      "sourcePage": 32,
+      "score": true
     },
     {
       "title": "주기도문",
@@ -336,12 +426,12 @@
         "Tiếng Việt",
         "언어 버튼을 누르면 해당 언어의 주기도문 전문으로 이동합니다."
       ],
-      "image": "./slides/24.webp",
-      "sourcePage": 38,
+      "image": "./slides/p33.webp",
+      "sourcePage": 33,
       "links": [
         {
           "label": "한국어",
-          "to": 24,
+          "to": 33,
           "x": 11.94,
           "y": 53.83,
           "w": 7.64,
@@ -349,7 +439,7 @@
         },
         {
           "label": "English",
-          "to": 25,
+          "to": 34,
           "x": 28.61,
           "y": 53.83,
           "w": 8.61,
@@ -357,7 +447,7 @@
         },
         {
           "label": "中文",
-          "to": 26,
+          "to": 35,
           "x": 47.36,
           "y": 53.83,
           "w": 5.42,
@@ -365,7 +455,7 @@
         },
         {
           "label": "日本語",
-          "to": 27,
+          "to": 36,
           "x": 63.33,
           "y": 53.83,
           "w": 7.64,
@@ -373,7 +463,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 28,
+          "to": 37,
           "x": 78.89,
           "y": 53.83,
           "w": 10.97,
@@ -394,8 +484,8 @@
         "악에서 구하소서.",
         "나라와 권능과 영광이 영원히 아버지의 것입니다.아멘."
       ],
-      "image": "./slides/25.webp",
-      "sourcePage": 39
+      "image": "./slides/p34.webp",
+      "sourcePage": 34
     },
     {
       "title": "주기도문 · English",
@@ -410,8 +500,8 @@
         "For thine is the kingdom, and the power, and the glory,",
         "for ever. Amen."
       ],
-      "image": "./slides/26.webp",
-      "sourcePage": 40
+      "image": "./slides/p35.webp",
+      "sourcePage": 35
     },
     {
       "title": "주기도문 · 中文",
@@ -430,8 +520,8 @@
         "(미앤 워먼 더 짜이, 루퉁 워먼 미앤 러 런 더 짜이)",
         "不叫我们遇见试探,救我们脱离凶恶。"
       ],
-      "image": "./slides/27.webp",
-      "sourcePage": 41
+      "image": "./slides/p36.webp",
+      "sourcePage": 36
     },
     {
       "title": "주기도문 · 日本語",
@@ -450,8 +540,8 @@
         "(와레라니 츠미오 오카스 모노오 와레라가 유루스고토쿠)",
         "我らの罪をも赦したまえ。"
       ],
-      "image": "./slides/28.webp",
-      "sourcePage": 42
+      "image": "./slides/p37.webp",
+      "sourcePage": 37
     },
     {
       "title": "주기도문 · Tiếng Việt",
@@ -470,8 +560,8 @@
         "(씬 타 또이 로이 쪼 쭝 꼰)",
         "như chúng con cũng tha kẻ phạm tội nghi ̣ch cùng chúng con."
       ],
-      "image": "./slides/29.webp",
-      "sourcePage": 43
+      "image": "./slides/p38.webp",
+      "sourcePage": 38
     },
     {
       "title": "설교 제목 · English",
@@ -485,12 +575,12 @@
         "日本語",
         "Tiếng Việt"
       ],
-      "image": "./slides/30.webp",
-      "sourcePage": 44,
+      "image": "./slides/p39.webp",
+      "sourcePage": 39,
       "links": [
         {
           "label": "한국어",
-          "to": 10,
+          "to": 17,
           "x": 9.17,
           "y": 85.19,
           "w": 6.53,
@@ -498,7 +588,7 @@
         },
         {
           "label": "English",
-          "to": 29,
+          "to": 38,
           "x": 27.92,
           "y": 85.19,
           "w": 7.64,
@@ -506,7 +596,7 @@
         },
         {
           "label": "中文",
-          "to": 30,
+          "to": 39,
           "x": 48.61,
           "y": 85.19,
           "w": 4.72,
@@ -514,7 +604,7 @@
         },
         {
           "label": "日本語",
-          "to": 31,
+          "to": 40,
           "x": 66.94,
           "y": 85.19,
           "w": 6.53,
@@ -522,7 +612,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 32,
+          "to": 41,
           "x": 84.58,
           "y": 85.19,
           "w": 9.72,
@@ -542,12 +632,12 @@
         "日本語",
         "Tiếng Việt"
       ],
-      "image": "./slides/31.webp",
-      "sourcePage": 45,
+      "image": "./slides/p40.webp",
+      "sourcePage": 40,
       "links": [
         {
           "label": "한국어",
-          "to": 10,
+          "to": 17,
           "x": 9.17,
           "y": 85.19,
           "w": 6.53,
@@ -555,7 +645,7 @@
         },
         {
           "label": "English",
-          "to": 29,
+          "to": 38,
           "x": 27.92,
           "y": 85.19,
           "w": 7.64,
@@ -563,7 +653,7 @@
         },
         {
           "label": "中文",
-          "to": 30,
+          "to": 39,
           "x": 48.61,
           "y": 85.19,
           "w": 4.72,
@@ -571,7 +661,7 @@
         },
         {
           "label": "日本語",
-          "to": 31,
+          "to": 40,
           "x": 66.94,
           "y": 85.19,
           "w": 6.53,
@@ -579,7 +669,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 32,
+          "to": 41,
           "x": 84.58,
           "y": 85.19,
           "w": 9.72,
@@ -599,12 +689,12 @@
         "日本語",
         "Tiếng Việt"
       ],
-      "image": "./slides/32.webp",
-      "sourcePage": 46,
+      "image": "./slides/p41.webp",
+      "sourcePage": 41,
       "links": [
         {
           "label": "한국어",
-          "to": 10,
+          "to": 17,
           "x": 9.17,
           "y": 85.19,
           "w": 6.53,
@@ -612,7 +702,7 @@
         },
         {
           "label": "English",
-          "to": 29,
+          "to": 38,
           "x": 27.92,
           "y": 85.19,
           "w": 7.64,
@@ -620,7 +710,7 @@
         },
         {
           "label": "中文",
-          "to": 30,
+          "to": 39,
           "x": 48.61,
           "y": 85.19,
           "w": 4.72,
@@ -628,7 +718,7 @@
         },
         {
           "label": "日本語",
-          "to": 31,
+          "to": 40,
           "x": 66.94,
           "y": 85.19,
           "w": 6.53,
@@ -636,7 +726,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 32,
+          "to": 41,
           "x": 84.58,
           "y": 85.19,
           "w": 9.72,
@@ -656,12 +746,12 @@
         "日本語",
         "Tiếng Việt"
       ],
-      "image": "./slides/33.webp",
-      "sourcePage": 47,
+      "image": "./slides/p42.webp",
+      "sourcePage": 42,
       "links": [
         {
           "label": "한국어",
-          "to": 10,
+          "to": 17,
           "x": 9.17,
           "y": 85.19,
           "w": 6.53,
@@ -669,7 +759,7 @@
         },
         {
           "label": "English",
-          "to": 29,
+          "to": 38,
           "x": 27.92,
           "y": 85.19,
           "w": 7.64,
@@ -677,7 +767,7 @@
         },
         {
           "label": "中文",
-          "to": 30,
+          "to": 39,
           "x": 48.61,
           "y": 85.19,
           "w": 4.72,
@@ -685,7 +775,7 @@
         },
         {
           "label": "日本語",
-          "to": 31,
+          "to": 40,
           "x": 66.94,
           "y": 85.19,
           "w": 6.53,
@@ -693,7 +783,7 @@
         },
         {
           "label": "Tiếng Việt",
-          "to": 32,
+          "to": 41,
           "x": 84.58,
           "y": 85.19,
           "w": 9.72,

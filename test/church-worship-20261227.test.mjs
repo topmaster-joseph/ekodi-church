@@ -17,20 +17,21 @@ test('December 27 draft uses the approved EKODI 2026-12 common reading (1 John 5
   assert.doesNotMatch(get('prayer/index.html'),/2026-12-20|2026\.12\.20/);
 });
 
-test('PPT is shown on the web exactly as the Google original: 33 exported page images, score pages withheld, original language links kept',()=>{
-  assert.equal(packet.slides.length,33);assert.equal((js.match(/"title":/g)||[]).length,33);
-  assert.ok(packet.slides.every((s,i)=>s.image===`./slides/${String(i+1).padStart(2,'0')}.webp`&&s.title&&Array.isArray(s.lines)));
-  for(let i=1;i<=33;i++)assert.ok(readFileSync(new URL(`../worship/2026-12-27/slides/${String(i).padStart(2,'0')}.webp`,import.meta.url)).length>5000,String(i));
+test('PPT is shown on the web exactly as the Google original: all 42 pages including score images (owner 2026-12-27), original language links kept',()=>{
+  assert.equal(packet.slides.length,42);assert.equal((js.match(/"title":/g)||[]).length,42);
+  assert.ok(packet.slides.every((s,i)=>s.image===`./slides/p${String(i+1).padStart(2,'0')}.webp`&&s.sourcePage===i+1&&s.title&&Array.isArray(s.lines)));
+  for(let i=1;i<=42;i++)assert.ok(readFileSync(new URL(`../worship/2026-12-27/slides/p${String(i).padStart(2,'0')}.webp`,import.meta.url)).length>5000,String(i));
+  assert.equal(packet.slides.filter(s=>s.score).length,9);
   assert.equal(packet.slideSource.type,'google-slides-export');assert.equal(packet.slideSource.fileId,packet.sources.slides.fileId);
-  assert.equal(packet.slideSource.exportedPages,47);assert.equal(packet.slideSource.publishedPages,33);
-  assert.deepEqual(packet.slideSource.omittedPages,[3,4,5,6,7,8,11,12,16,20,32,33,36,37]);
+  assert.equal(packet.slideSource.exportedPages,42);assert.equal(packet.slideSource.publishedPages,42);
+  assert.deepEqual(packet.slideSource.omittedPages,[]);
   assert.deepEqual(packet.slides.map(s=>s.sourcePage).filter(p=>packet.slideSource.omittedPages.includes(p)),[]);
   const byPage=p=>packet.slides.find(s=>s.sourcePage===p);
-  assert.equal(byPage(18).lines[0],registry);assert.equal(byPage(21).title,'세상을 이기는 믿음');
-  assert.equal(byPage(42).title,'주기도문 · 日本語');
-  for(const p of [21,38,44,45,46,47]){const s=byPage(p);assert.equal(s.links.length,5,String(p));for(const l of s.links){assert.ok(packet.slides[l.to]);assert.ok(l.x>=0&&l.y>=0&&l.x+l.w<=100&&l.y+l.h<=100);}}
-  assert.deepEqual(byPage(38).links.map(l=>packet.slides[l.to].sourcePage),[39,40,41,42,43]);
-  assert.deepEqual(byPage(21).links.map(l=>packet.slides[l.to].sourcePage),[21,44,45,46,47]);
+  assert.equal(byPage(15).lines[0],registry);assert.equal(byPage(18).title,'세상을 이기는 믿음');
+  assert.equal(byPage(37).title,'주기도문 · 日本語');
+  for(const p of [18,33,39,40,41,42]){const s=byPage(p);assert.equal(s.links.length,5,String(p));for(const l of s.links){assert.ok(packet.slides[l.to]);assert.ok(l.x>=0&&l.y>=0&&l.x+l.w<=100&&l.y+l.h<=100);}}
+  assert.deepEqual(byPage(33).links.map(l=>packet.slides[l.to].sourcePage),[34,35,36,37,38]);
+  assert.deepEqual(byPage(18).links.map(l=>packet.slides[l.to].sourcePage),[18,39,40,41,42]);
   assert.match(js,/function renderLinks/);assert.match(get('worship.css'),/\.slide-link\{/);
   assert.match(js,/ekodi-church-worship-20261227/);assert.match(js,/ekodi:church:worship:2026-12-27:slide/);assert.doesNotMatch(js,/20261220|2026-12-20|\(초안\)|세상도 그 정욕도|Passing Away/);
   assert.match(js,/en:'The Faith That Overcomes the World'/);
