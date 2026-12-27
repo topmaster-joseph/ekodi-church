@@ -222,7 +222,10 @@
       }
       currentCat = pre ? pre.dataset.churchCat : (used[0] || '');
     }
-    catBar.replaceChildren(...used.map(n => {
+    // 창이 초점을 얻을 때마다 권한을 다시 확인하며 이 함수가 불린다. 묶음이 그대로면 버튼을 새로 만들지 않는다
+    // (누르는 도중 버튼이 바뀌어 첫 터치가 사라지던 문제, 2026-12-27).
+    const sameCats = catBar.children.length === used.length && used.every((n, i) => catBar.children[i].dataset.cat === n);
+    if (!sameCats) catBar.replaceChildren(...used.map(n => {
       const c = document.createElement('button');
       c.type = 'button'; c.setAttribute('role', 'tab'); c.dataset.cat = n; c.textContent = n;
       c.addEventListener('click', () => showCat(n, true));
