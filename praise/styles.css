@@ -48,12 +48,7 @@ main.praise-page{max-width:820px;margin:auto;padding:22px 16px 80px}
 @media (max-width:620px){.praise-page .actions{padding-right:58px}.praise-page .tabs{top:48px}}
 .praise-page .chip i{font-style:normal;font-size:11px;color:#2f6b3d;background:#e4efe7;border-radius:99px;padding:0 5px;margin-left:3px}
 
-/* EKODI-PRAISE-FIXED-ENTRY-003: 날짜 선택 */
-.praise-page .dates{display:grid;gap:8px;margin-top:14px}
-.praise-page .dates button{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;text-align:left;border-color:#cfcabd;color:#1f261f;min-height:54px}
-.praise-page .dates button:first-child{border-color:#2f4936;background:#eef4ef}
-.praise-page .dates span{font-weight:400;color:#4d5a4d;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.praise-page .dates em{font-style:normal;font-size:13px;color:#6c746c;white-space:nowrap}
+/* EKODI-PRAISE-FIXED-ENTRY-003: 로그인 버튼 */
 .praise-page .entry{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:10px;background:#2f4936;color:#fff;font-weight:700;text-decoration:none}
 .praise-page [hidden]{display:none!important}
 
@@ -63,7 +58,7 @@ main.praise-page{max-width:820px;margin:auto;padding:22px 16px 80px}
 .is-embed .praise-page .tabs{position:static;flex-wrap:wrap;overflow:visible;padding:4px 0 10px;background:transparent}
 .is-embed .praise-page .actions{position:static;background:none}
 .is-embed [data-ekodi-user-footer],.is-embed [data-ekodi-service-footer],.is-embed body>footer{display:none!important}
-.praise-page .team-box{margin-top:22px;padding-top:16px;border-top:1px solid #dedbd2}
+.praise-page .team-box{margin-top:8px}.praise-page .team-box h2{display:none}
 .praise-page .team{list-style:none;margin:0;padding:0}.praise-page .team li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee9de}
 .praise-page .team small{display:block;color:#6c746c;overflow-wrap:anywhere}.praise-page .team button{flex:0 0 auto;min-height:40px;padding:6px 12px}
 .praise-page .team-form{display:grid;grid-template-columns:1fr 2fr auto;gap:8px;align-items:end;margin-top:12px}.praise-page .team-form input{margin:0}
@@ -72,3 +67,31 @@ main.praise-page{max-width:820px;margin:auto;padding:22px 16px 80px}
 /* 사이트 머리글·바닥글 안(/church/praise, /mission/praise). 머리글은 각 사이트 것이라 순서 탭은 고정하지 않는다. */
 html[data-ekodi-service] .praise-page .tabs{position:static;background:transparent}
 html[data-ekodi-service] main.praise-page{min-height:60vh;padding-top:28px}
+
+/* 2026-12-27 소유자 지시: 날짜는 선택박스 하나로, 줄간격은 촘촘하게. 휴대폰은 누르기 쉽게 버튼 38px을 지킨다. */
+.praise-page{line-height:1.4}
+.praise-page .card{padding:10px 14px;margin-bottom:8px;border-radius:12px}
+.praise-page .intro-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.praise-page h1{font-size:18px;margin:0}.praise-page h2{font-size:15.5px;margin:0 0 6px}
+.praise-page select{min-height:36px;max-width:100%;padding:4px 10px;border:1px solid #2f4936;border-radius:9px;background:#fff;color:#1f261f;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.praise-page select:focus-visible{outline:2px solid #2f4936;outline-offset:1px}
+.praise-page .meta{margin:4px 0 0;font-size:14px}.praise-page .hint{margin:4px 0}
+.praise-page .is-direct #panelOrder h2{display:none}
+.praise-page button{min-height:32px;padding:4px 12px}
+.praise-page label{margin:6px 0}.praise-page input{margin-top:3px;padding:7px 10px}
+.praise-page .tabs,.is-embed .praise-page .tabs{gap:5px;padding:2px 0 6px;margin-bottom:2px}
+.praise-page .tabs button{min-height:32px;padding:3px 11px;font-size:14px}
+.praise-page .order li:last-child{border-bottom:0}
+.praise-page .order li.plain{padding:4px 10px;font-size:14px}
+.praise-page .order .song-row button{margin:2px 0;padding:4px 10px;min-height:32px}
+.praise-page .order .song-row button>span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0}
+.praise-page .chips{margin-top:0}.praise-page .chip{padding:1px 8px}
+.praise-page .songs{margin-bottom:6px}
+.praise-page .song{padding:7px 10px 7px 40px;margin-bottom:6px}.praise-page .song::before{top:9px;left:9px}
+.praise-page .song-image{margin-top:6px}.praise-page .file{min-height:32px;padding:0 12px}
+.praise-page .song-tools{margin-top:4px}.praise-page .song-tools button{min-height:32px;padding:3px 11px}
+.praise-page .actions{padding:6px 0 4px}.praise-page .primary{font-size:16px;padding:8px}
+.praise-page #saveState{margin:4px 0 0;font-size:14px}
+.praise-page .team-card summary{font-weight:700;color:#344b39;cursor:pointer}
+.praise-page .team li{padding:4px 0}.praise-page .team button{min-height:32px;padding:3px 11px}
+@media (max-width:620px){.praise-page button,.praise-page .tabs button,.praise-page .order .song-row button,.praise-page .song-tools button,.praise-page .file{min-height:38px}.praise-page .intro-top select{flex:1 1 200px;min-height:40px}}

@@ -230,6 +230,8 @@
     }));
     if (!used.includes(currentCat)) currentCat = used[0] || '';
     showCat(currentCat, false);
+    // 주소(?admin=praise 등)로 바로 열린 화면도 그 탭이 선택된 것으로 보인다(2026-12-27 소유자 지시).
+    syncSelected();
   }
   window.addEventListener('ekodi:site-admin-hub', () => setTimeout(merge, 0));
   if (!merge()) { const mo = new MutationObserver(() => { if (merge()) mo.disconnect(); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(() => mo.disconnect(), 30000); }
