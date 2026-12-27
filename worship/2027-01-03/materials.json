@@ -1,0 +1,936 @@
+{
+  "schema": "ekodi.worship.materials.v1",
+  "site": "ekodichurch",
+  "date": "2027-01-03",
+  "time": "11:00",
+  "title": "맹세한 대로 오늘 이루리라",
+  "scripture": "열왕기상 1:22–31",
+  "preacher": "정찬균 목사",
+  "order": [
+    [
+      "경배찬양",
+      "다같이"
+    ],
+    [
+      "예배부름 *",
+      "인도자"
+    ],
+    [
+      "입례찬송 *",
+      "다같이"
+    ],
+    [
+      "공동고백 *",
+      "다같이"
+    ],
+    [
+      "회개찬송",
+      "다같이"
+    ],
+    [
+      "대표기도",
+      "맡은이"
+    ],
+    [
+      "말씀봉독 — 열왕기상 1:22–31",
+      "다같이"
+    ],
+    [
+      "말씀찬송",
+      "다같이"
+    ],
+    [
+      "말씀선포 — 맹세한 대로 오늘 이루리라",
+      "정찬균 목사"
+    ],
+    [
+      "말씀기도",
+      "다같이"
+    ],
+    [
+      "결단찬송",
+      "다같이"
+    ],
+    [
+      "교회소식",
+      "인도자"
+    ],
+    [
+      "파송찬송 *",
+      "다같이"
+    ],
+    [
+      "주기도문 *",
+      "다같이"
+    ]
+  ],
+  "devotion": [
+    [
+      "1/3",
+      "열왕기상 1:22–31"
+    ],
+    [
+      "1/4",
+      "열왕기상 1:31–40"
+    ],
+    [
+      "1/5",
+      "열왕기상 1:41–53"
+    ],
+    [
+      "1/6",
+      "열왕기상 2:1–9"
+    ],
+    [
+      "1/7",
+      "열왕기상 2:10–18"
+    ],
+    [
+      "1/8",
+      "열왕기상 2:19–27"
+    ],
+    [
+      "1/9",
+      "열왕기상 2:28–35"
+    ]
+  ],
+  "slides": [
+    {
+      "title": "에코디교회",
+      "kicker": "WHO IS GOD? WHO AM I? WHAT DO I DO?",
+      "lines": [
+        "잠시 후 예배가 시작됩니다",
+        "기대하는 마음으로 미리 준비해 주세요"
+      ],
+      "image": "./slides/p01.webp",
+      "sourcePage": 1,
+      "cover": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p02.webp",
+      "sourcePage": 2
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p03.webp",
+      "sourcePage": 3,
+      "score": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p04.webp",
+      "sourcePage": 4,
+      "score": true
+    },
+    {
+      "title": "Praise & Worship",
+      "kicker": "경배찬양",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p05.webp",
+      "sourcePage": 5,
+      "score": true
+    },
+    {
+      "title": "Call to Worship *",
+      "kicker": "예배부름",
+      "lines": [
+        "약속을 이루시는 신실하신 하나님이",
+        "새해 첫 주일 우리를 예배에 초대하십니다"
+      ],
+      "image": "./slides/p06.webp",
+      "sourcePage": 6
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여"
+      ],
+      "image": "./slides/p07.webp",
+      "sourcePage": 7
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여"
+      ],
+      "image": "./slides/p08.webp",
+      "sourcePage": 8,
+      "score": true
+    },
+    {
+      "title": "Processional Hymn *",
+      "kicker": "입례찬송",
+      "lines": [
+        "예수 우리 왕이여"
+      ],
+      "image": "./slides/p09.webp",
+      "sourcePage": 9,
+      "score": true
+    },
+    {
+      "title": "Community Confession *",
+      "kicker": "공동고백",
+      "lines": [
+        "약속을 지키시는 신실하신 하나님 앞에서",
+        "공동체가 함께 고백합니다"
+      ],
+      "image": "./slides/p10.webp",
+      "sourcePage": 10
+    },
+    {
+      "title": "공동체 고백",
+      "kicker": "Community Confession",
+      "lines": [
+        "하나님은 우리를 세상에서",
+        "하나님의 구별된 백성으로 부르셨습니다.",
+        "(갈 4:4-7, 롬 8:14-17, 벧전 2:9, 히 10:24-25)",
+        "하나님은 우리를 복음으로",
+        "서로 환대하며 나누는 공동체로 세우셨습니다.",
+        "(창 1:27, 31, 행 2:42-47, 롬 12:13)",
+        "하나님은 우리를 세상에서",
+        "자기비움과 자기부정으로 자유롭고 거룩하게",
+        "하십니다.",
+        "(행 1:8, 롬 8:28, 벧전 2:11-12, 렘 29:4-7, 빌 2:5-8, 눅 9:23)"
+      ],
+      "image": "./slides/p11.webp",
+      "sourcePage": 11
+    },
+    {
+      "title": "Hymn of Repentance",
+      "kicker": "회개찬송",
+      "lines": [
+        "나 주님의 기쁨되기 원하네"
+      ],
+      "image": "./slides/p12.webp",
+      "sourcePage": 12
+    },
+    {
+      "title": "Hymn of Repentance",
+      "kicker": "회개찬송",
+      "lines": [
+        "나 주님의 기쁨되기 원하네"
+      ],
+      "image": "./slides/p13.webp",
+      "sourcePage": 13,
+      "score": true
+    },
+    {
+      "title": "Congregational Prayer",
+      "kicker": "대표기도",
+      "lines": [],
+      "image": "./slides/p14.webp",
+      "sourcePage": 14
+    },
+    {
+      "title": "Scripture Reading",
+      "kicker": "말씀봉독",
+      "lines": [
+        "열왕기상 1:22–31"
+      ],
+      "image": "./slides/p15.webp",
+      "sourcePage": 15
+    },
+    {
+      "title": "Hymn before the Sermon",
+      "kicker": "말씀찬송",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p16.webp",
+      "sourcePage": 16
+    },
+    {
+      "title": "Hymn before the Sermon",
+      "kicker": "말씀찬송",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p17.webp",
+      "sourcePage": 17,
+      "score": true
+    },
+    {
+      "title": "맹세한 대로 오늘 이루리라",
+      "kicker": "Sermon",
+      "lines": [
+        "맹세한 대로 오늘 이루리라",
+        "열왕기상 1:22–31",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt"
+      ],
+      "image": "./slides/p18.webp",
+      "sourcePage": 18,
+      "cover": true,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 17,
+          "x": 5.0,
+          "y": 86.42,
+          "w": 6.67,
+          "h": 5.68
+        },
+        {
+          "label": "English",
+          "to": 38,
+          "x": 21.67,
+          "y": 86.42,
+          "w": 7.64,
+          "h": 5.68
+        },
+        {
+          "label": "中文",
+          "to": 39,
+          "x": 40.28,
+          "y": 86.42,
+          "w": 4.86,
+          "h": 5.68
+        },
+        {
+          "label": "日本語",
+          "to": 40,
+          "x": 56.67,
+          "y": 86.42,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 41,
+          "x": 72.22,
+          "y": 86.42,
+          "w": 9.72,
+          "h": 5.68
+        }
+      ]
+    },
+    {
+      "title": "맹세한 대로 오늘 이루리라",
+      "kicker": "설교",
+      "lines": [
+        "아도니야가 스스로 왕이 되려 할 때",
+        "나단과 밧세바는 약속을 붙들고 다윗 앞에 섭니다.",
+        "다윗은 환난에서 건지신 여호와를 기억하며",
+        "맹세한 대로 오늘 이루겠다고 결단합니다.",
+        "새해 첫 주일, 우리는",
+        "약속을 이루시는 하나님 앞에서 오늘을 시작합니다."
+      ],
+      "image": "./slides/p19.webp",
+      "sourcePage": 19
+    },
+    {
+      "title": "1 | 침묵을 깨는 증언 (22–27절)",
+      "kicker": "설교 1",
+      "lines": [
+        "밧세바의 말이 끝나기 전 나단이 들어옵니다.",
+        "두 사람은 같은 약속을 함께 붙듭니다.",
+        "아도니야의 잔치에 부르지 않은 사람들이 있었고",
+        "왕은 아직 아무 말도 하지 않았습니다.",
+        "약속은 함께 증언하는 공동체 안에서 지켜집니다."
+      ],
+      "image": "./slides/p20.webp",
+      "sourcePage": 20
+    },
+    {
+      "title": "2 | 환난에서 건지신 하나님 (28–29절)",
+      "kicker": "설교 2",
+      "lines": [
+        "다윗은 먼저 하나님을 기억합니다.",
+        "내 생명을 모든 환난에서 건지신 살아 계신 여호와",
+        "은혜를 기억하는 사람은",
+        "약속 앞에 다시 섭니다."
+      ],
+      "image": "./slides/p21.webp",
+      "sourcePage": 21
+    },
+    {
+      "title": "3 | 오늘 이루리라 (30–31절)",
+      "kicker": "설교 3",
+      "lines": [
+        "다윗은 미루지 않습니다.",
+        "맹세한 대로 오늘 이루겠다고 말합니다.",
+        "하나님의 약속은 언젠가가 아니라",
+        "오늘의 순종으로 우리 삶에 들어옵니다."
+      ],
+      "image": "./slides/p22.webp",
+      "sourcePage": 22
+    },
+    {
+      "title": "그리스도의 복음 | 약속을 이루신 참 왕",
+      "kicker": "그리스도의 복음",
+      "lines": [
+        "하나님은 다윗의 자손에게서 영원한 왕을 약속하셨고(삼하 7:12–16)",
+        "그 약속은 예수 그리스도 안에서 이루어졌습니다(눅 1:32–33).",
+        "스스로 높인 왕이 아니라 자기를 낮추신 왕이(빌 2:6–11)",
+        "하나님의 모든 약속에 “예”가 되십니다(고후 1:20)."
+      ],
+      "image": "./slides/p23.webp",
+      "sourcePage": 23
+    },
+    {
+      "title": "응답 교독",
+      "kicker": "인도자 · 회중",
+      "lines": [
+        "환난에서 우리를 건지신 하나님을",
+        "살아 계신 주로 고백합니다",
+        "우리를 높이려는 마음 대신",
+        "하나님의 약속을 붙들겠습니다",
+        "미루어 둔 순종을",
+        "오늘 행하겠습니다",
+        "약속을 이루신 왕 예수를 따라",
+        "새해에도 함께 걷겠습니다",
+        "다함께 말씀대로 살아내고 살려내겠습니다"
+      ],
+      "image": "./slides/p24.webp",
+      "sourcePage": 24
+    },
+    {
+      "title": "적용질문",
+      "kicker": "Application Question",
+      "lines": [
+        "적용질문",
+        "1. 하나님이 내게 주신 약속 가운데",
+        "잊었거나 미뤄 둔 것은 무엇입니까?",
+        "2. 스스로 높이려는 마음이",
+        "내 삶의 어느 자리에 있습니까?",
+        "3. 새해 첫 주일, 내가 오늘",
+        "순종으로 옮겨야 할 한 가지는 무엇입니까?"
+      ],
+      "image": "./slides/p25.webp",
+      "sourcePage": 25
+    },
+    {
+      "title": "이번 주, 한걸음 실천을 위한 다짐",
+      "kicker": "결단",
+      "lines": [
+        "이번 주, 한걸음 실천을 위한 다짐",
+        "날마다 5분, 열왕기상 공통본문을 읽으며",
+        "나를 환난에서 건지신 하나님의 일 하나를",
+        "적고 감사하겠습니다.",
+        "미뤄 둔 순종 하나를 이번 주 안에 행하고",
+        "한 사람에게 하나님의 약속을 일깨우는 격려를 전하겠습니다.",
+        "상대의 형편과 동의를 존중하겠습니다."
+      ],
+      "image": "./slides/p26.webp",
+      "sourcePage": 26
+    },
+    {
+      "title": "Prayer in Response to the Word",
+      "kicker": "말씀기도",
+      "lines": [
+        "말씀기도"
+      ],
+      "image": "./slides/p27.webp",
+      "sourcePage": 27
+    },
+    {
+      "title": "Hymn of Commitment",
+      "kicker": "결단찬송",
+      "lines": [
+        "나의 갈 길 다 가도록"
+      ],
+      "image": "./slides/p28.webp",
+      "sourcePage": 28
+    },
+    {
+      "title": "Hymn of Commitment",
+      "kicker": "결단찬송",
+      "lines": [
+        "나의 갈 길 다 가도록"
+      ],
+      "image": "./slides/p29.webp",
+      "sourcePage": 29,
+      "score": true
+    },
+    {
+      "title": "Community Announce",
+      "kicker": "교회소식",
+      "lines": [],
+      "image": "./slides/p30.webp",
+      "sourcePage": 30
+    },
+    {
+      "title": "Sending Hymn *",
+      "kicker": "파송찬송",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p31.webp",
+      "sourcePage": 31
+    },
+    {
+      "title": "Sending Hymn *",
+      "kicker": "파송찬송",
+      "lines": [
+        "찬양곡: 확인필요"
+      ],
+      "image": "./slides/p32.webp",
+      "sourcePage": 32,
+      "score": true
+    },
+    {
+      "title": "주기도문",
+      "kicker": "언어 선택",
+      "lines": [
+        "*주기도문",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt",
+        "언어 버튼을 누르면 해당 언어의 주기도문 전문으로 이동합니다."
+      ],
+      "image": "./slides/p33.webp",
+      "sourcePage": 33,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 33,
+          "x": 11.94,
+          "y": 53.83,
+          "w": 7.64,
+          "h": 6.42
+        },
+        {
+          "label": "English",
+          "to": 34,
+          "x": 28.61,
+          "y": 53.83,
+          "w": 8.61,
+          "h": 6.42
+        },
+        {
+          "label": "中文",
+          "to": 35,
+          "x": 47.36,
+          "y": 53.83,
+          "w": 5.42,
+          "h": 6.42
+        },
+        {
+          "label": "日本語",
+          "to": 36,
+          "x": 63.33,
+          "y": 53.83,
+          "w": 7.64,
+          "h": 6.42
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 37,
+          "x": 78.89,
+          "y": 53.83,
+          "w": 10.97,
+          "h": 6.42
+        }
+      ]
+    },
+    {
+      "title": "주기도문 · 한국어",
+      "kicker": "주기도문",
+      "lines": [
+        "하늘에 계신 우리 아버지,",
+        "아버지의 이름을 거룩하게 하시며 아버지의 나라가 오게 하시며",
+        "아버지의 뜻이 하늘에서와 같이 땅에서도 이루어지게 하소서.",
+        "오늘 우리에게 일용할 양식을 주시고",
+        "우리가 우리에게 잘못한 사람을 용서하여 준 것 같이",
+        "우리 죄를 용서하여 주시고 우리를 시험에 빠지지 않게 하시고",
+        "악에서 구하소서.",
+        "나라와 권능과 영광이 영원히 아버지의 것입니다.아멘."
+      ],
+      "image": "./slides/p34.webp",
+      "sourcePage": 34
+    },
+    {
+      "title": "주기도문 · English",
+      "kicker": "주기도문",
+      "lines": [
+        "Our Father which art in heaven,",
+        "Hallowed be thy name. Thy kingdom come.",
+        "Thy will be done in earth, as it is in heaven.",
+        "Give us this day our daily bread.",
+        "And forgive us our debts, as we forgive our debtors.",
+        "And lead us not into temptation, but deliver us from evil:",
+        "For thine is the kingdom, and the power, and the glory,",
+        "for ever. Amen."
+      ],
+      "image": "./slides/p35.webp",
+      "sourcePage": 35
+    },
+    {
+      "title": "주기도문 · 中文",
+      "kicker": "주기도문",
+      "lines": [
+        "我们在天上的父:",
+        "(워먼 짜이 톈상 더 푸)",
+        "愿人都尊你的名 为圣。愿你的国降 临。",
+        "(위앤 런 떠우 쭌 니 더 밍 웨이 셩)",
+        "(위앤 니 더 궈 지앙린)",
+        "愿你的旨意行在地上,如同行在天上。",
+        "(위앤 니 더 즈이 싱 짜이 띠상, 루퉁 싱 짜이 톈상)",
+        "我们日用的饮食,今日赐给我们。",
+        "(워먼 르용 더 인스, 진르 츠 게이 워먼)",
+        "免我们的债,如同我们免了人的债。",
+        "(미앤 워먼 더 짜이, 루퉁 워먼 미앤 러 런 더 짜이)",
+        "不叫我们遇见试探,救我们脱离凶恶。"
+      ],
+      "image": "./slides/p36.webp",
+      "sourcePage": 36
+    },
+    {
+      "title": "주기도문 · 日本語",
+      "kicker": "주기도문",
+      "lines": [
+        "天にまします我らの父よ、",
+        "(텐니 마시마스 와레라노 치치요)",
+        "願わくは御名をあがめさせたまえ。御国を来たらせたまえ。",
+        "(네가와쿠와 미나오 아가메사세타마에)",
+        "(미쿠니오 키타라세타마에)",
+        "御心の天になるごとく、地にもなさせたまえ。",
+        "(미코코로노 텐니 나루고토쿠, 치니모 나사세타마에)",
+        "我らの日用の糧を、今日も与えたまえ。",
+        "(와레라노 니치요오노 카테오, 쿄오모 아타에타마에)",
+        "我らに罪を犯す者を我らが赦すごとく、",
+        "(와레라니 츠미오 오카스 모노오 와레라가 유루스고토쿠)",
+        "我らの罪をも赦したまえ。"
+      ],
+      "image": "./slides/p37.webp",
+      "sourcePage": 37
+    },
+    {
+      "title": "주기도문 · Tiếng Việt",
+      "kicker": "주기도문",
+      "lines": [
+        "Lạy Cha chúng con ở trên trời,",
+        "(라이 짜 쭝 꼰 어 쩬 쩌이)",
+        "danh Cha được thánh. Nước Cha được đến.",
+        "(잔 짜 드억 타잉)",
+        "(느억 짜 드억 덴)",
+        "Ý Cha được nên, ở đất như trời.",
+        "(이 짜 드억 넨, 어 덧 느 쩌이)",
+        "Xin cho chúng con hôm nay đồ ăn đủ ngày.",
+        "(씬 쪼 쭝 꼰 홈 나이 도 안 두 응아이)",
+        "Xin tha tội lỗi cho chúng con,",
+        "(씬 타 또이 로이 쪼 쭝 꼰)",
+        "như chúng con cũng tha kẻ phạm tội nghi ̣ch cùng chúng con."
+      ],
+      "image": "./slides/p38.webp",
+      "sourcePage": 38
+    },
+    {
+      "title": "설교 제목 · English",
+      "kicker": "Sermon",
+      "lines": [
+        "Today I Will Do as I Have Sworn",
+        "열왕기상 1:22–31",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt"
+      ],
+      "image": "./slides/p39.webp",
+      "sourcePage": 39,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 17,
+          "x": 9.17,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "English",
+          "to": 38,
+          "x": 27.92,
+          "y": 85.19,
+          "w": 7.64,
+          "h": 5.68
+        },
+        {
+          "label": "中文",
+          "to": 39,
+          "x": 48.61,
+          "y": 85.19,
+          "w": 4.72,
+          "h": 5.68
+        },
+        {
+          "label": "日本語",
+          "to": 40,
+          "x": 66.94,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 41,
+          "x": 84.58,
+          "y": 85.19,
+          "w": 9.72,
+          "h": 5.68
+        }
+      ]
+    },
+    {
+      "title": "설교 제목 · 中文",
+      "kicker": "Sermon",
+      "lines": [
+        "我今日必照我所起的誓而行",
+        "열왕기상 1:22–31",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt"
+      ],
+      "image": "./slides/p40.webp",
+      "sourcePage": 40,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 17,
+          "x": 9.17,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "English",
+          "to": 38,
+          "x": 27.92,
+          "y": 85.19,
+          "w": 7.64,
+          "h": 5.68
+        },
+        {
+          "label": "中文",
+          "to": 39,
+          "x": 48.61,
+          "y": 85.19,
+          "w": 4.72,
+          "h": 5.68
+        },
+        {
+          "label": "日本語",
+          "to": 40,
+          "x": 66.94,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 41,
+          "x": 84.58,
+          "y": 85.19,
+          "w": 9.72,
+          "h": 5.68
+        }
+      ]
+    },
+    {
+      "title": "설교 제목 · 日本語",
+      "kicker": "Sermon",
+      "lines": [
+        "誓ったとおり今日成し遂げる",
+        "열왕기상 1:22–31",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt"
+      ],
+      "image": "./slides/p41.webp",
+      "sourcePage": 41,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 17,
+          "x": 9.17,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "English",
+          "to": 38,
+          "x": 27.92,
+          "y": 85.19,
+          "w": 7.64,
+          "h": 5.68
+        },
+        {
+          "label": "中文",
+          "to": 39,
+          "x": 48.61,
+          "y": 85.19,
+          "w": 4.72,
+          "h": 5.68
+        },
+        {
+          "label": "日本語",
+          "to": 40,
+          "x": 66.94,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 41,
+          "x": 84.58,
+          "y": 85.19,
+          "w": 9.72,
+          "h": 5.68
+        }
+      ]
+    },
+    {
+      "title": "설교 제목 · Tiếng Việt",
+      "kicker": "Sermon",
+      "lines": [
+        "Hôm nay ta sẽ làm như lời đã thề",
+        "열왕기상 1:22–31",
+        "한국어",
+        "English",
+        "中文",
+        "日本語",
+        "Tiếng Việt"
+      ],
+      "image": "./slides/p42.webp",
+      "sourcePage": 42,
+      "links": [
+        {
+          "label": "한국어",
+          "to": 17,
+          "x": 9.17,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "English",
+          "to": 38,
+          "x": 27.92,
+          "y": 85.19,
+          "w": 7.64,
+          "h": 5.68
+        },
+        {
+          "label": "中文",
+          "to": 39,
+          "x": 48.61,
+          "y": 85.19,
+          "w": 4.72,
+          "h": 5.68
+        },
+        {
+          "label": "日本語",
+          "to": 40,
+          "x": 66.94,
+          "y": 85.19,
+          "w": 6.53,
+          "h": 5.68
+        },
+        {
+          "label": "Tiếng Việt",
+          "to": 41,
+          "x": 84.58,
+          "y": 85.19,
+          "w": 9.72,
+          "h": 5.68
+        }
+      ]
+    }
+  ],
+  "publicBulletin": "/ekodichurch/worship/2027-01-03/",
+  "broadcastSafe": true,
+  "youtube": {
+    "channel": "https://www.youtube.com/@ekodichurch",
+    "title": "맹세한 대로 오늘 이루리라 | 열왕기상 1:22–31 | 2027.01.03 에코디교회 주일모임",
+    "description": "2027년 1월 3일(일) 오전 11시 에코디교회 주일모임 · 성탄 후 둘째 주일\n말씀제목 | 맹세한 대로 오늘 이루리라\n공통본문 | 열왕기상 1:22–31\n말씀나눔 | 정찬균 목사\n아도니야가 스스로 왕이 되려 할 때, 나단과 밧세바는 하나님 앞에서 한 약속을 붙들고 다윗 앞에 섭니다. 다윗은 환난에서 건지신 여호와를 기억하며 맹세한 대로 그날 이루겠다고 결단합니다. 약속을 이루시는 하나님 앞에서 새해를 시작합니다.\n다국어 자막: 영어·중국어·일본어·베트남어·몽골어 (ekodi.kr/live/church/)\n에클레시아 · 코이노니아 · 디아스포라 · 희년\n#에코디교회 #열왕기상 #성탄후둘째주일",
+    "visibility": "public",
+    "chat": true,
+    "dvr": true,
+    "latency": "normal",
+    "status": "metadata-prepared-not-scheduled"
+  },
+  "interpretation": {
+    "captions": true,
+    "sourceLang": "ko",
+    "targetLangs": [
+      "en",
+      "zh",
+      "ja",
+      "vi",
+      "mn"
+    ],
+    "console": "/live/church/?mode=studio",
+    "viewer": "/live/church/",
+    "engine": "EKODI Live interpretation captions (Workers AI m2m100)"
+  },
+  "occasion": "성탄 후 둘째 주일",
+  "sources": {
+    "bulletin": {
+      "title": "270103에코디주보",
+      "fileId": "1sBVLRys5bYss1mxEzV-e_NpI0JQK2XZqy-IT2CRW9c0",
+      "url": "https://docs.google.com/document/d/1sBVLRys5bYss1mxEzV-e_NpI0JQK2XZqy-IT2CRW9c0/edit"
+    },
+    "slides": {
+      "title": "270103에코디PPT",
+      "fileId": "132HGBvztFxIP2aJ_3fbh0uYp5rDGrKHx6Hq1YiY8Hu0",
+      "url": "https://docs.google.com/presentation/d/132HGBvztFxIP2aJ_3fbh0uYp5rDGrKHx6Hq1YiY8Hu0/edit"
+    },
+    "sermon": {
+      "title": "270103에코디설교",
+      "fileId": "1hL68YpK-H_GiP6Oa7yy4Z8u-VPqgapXwALZR1B_j5Wk",
+      "url": "https://docs.google.com/document/d/1hL68YpK-H_GiP6Oa7yy4Z8u-VPqgapXwALZR1B_j5Wk/edit"
+    }
+  },
+  "slideSource": {
+    "type": "google-slides-export",
+    "fileId": "132HGBvztFxIP2aJ_3fbh0uYp5rDGrKHx6Hq1YiY8Hu0",
+    "exportedPages": 42,
+    "publishedPages": 42,
+    "omittedPages": [],
+    "rendering": "원본 PPT(초안) 페이지를 1920×1080 이미지로 그대로 표시, 원본의 언어 버튼 링크도 같은 자리에서 동작",
+    "exportedAt": "2026-12-28T06:05:00+09:00",
+    "scoresShown": "2026-12-27 소유자 지시(악보 이미지 공개 허용)를 따름. 3–5·8–9·13·17·29·32쪽 악보는 지난주 곡이 그대로 있어 목사님 교체 후 다시 내보내기 필요"
+  },
+  "stage": "draft",
+  "lectionary": {
+    "source": "대한예수교장로회총회 매일성서정과",
+    "url": "https://www.pck.or.kr/bbs/board.php?bo_table=lectionary",
+    "status": "needs-verification",
+    "note": "2026-12-28 자동 준비에서 예장통합 매일성서정과와 RCL 성탄 후 둘째 주일 원출처를 열지 못함. 주일 명칭은 EKODI 2027-01 공통본문 레지스트리 observances 기준. 성서정과 본문은 확인필요",
+    "readings": []
+  },
+  "commonScripture": {
+    "registry": "ekodi-common-scripture-2027-01",
+    "week": "1/3–1/9 약속대로 세워지는 나라 (열왕기상 1-2장)",
+    "next": "1/10–1/16 지혜를 구하는 왕 (열왕기상 2-5장)"
+  }
+}
