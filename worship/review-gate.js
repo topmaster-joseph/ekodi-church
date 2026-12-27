@@ -130,7 +130,7 @@
     const photos = document.createElement('script');
     photos.src = '/ekodichurch/worship/photo-suggest.js?v=2026122502';
     const editor = document.createElement('script');
-    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122703';
+    editor.src = '/ekodichurch/worship/bulletin-editor.js?v=2026122704';
     photos.onload = photos.onerror = () => document.body.appendChild(editor);
     document.body.appendChild(photos);
   }
@@ -264,9 +264,14 @@
 (() => {
   if (new URLSearchParams(location.search).get('view') !== 'operator' || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/presenter.js?v=2026122804';
+  s.src = '/ekodichurch/worship/presenter.js?v=2026122805';
   s.defer = true;
   document.head.appendChild(s);
+  // 「라이브방송 열기」: 슬라이드 아래 방송 설정.
+  const dock = document.createElement('script');
+  dock.src = '/ekodichurch/worship/broadcast-dock.js?v=2026122801';
+  dock.defer = true;
+  document.head.appendChild(dock);
 })();
 
 // 발표 화면 위 카메라 영상(2026-12-27 소유자 지시): 진행화면에서 켜면 스크린·9:16 창에도 같은 자리에 나온다.
