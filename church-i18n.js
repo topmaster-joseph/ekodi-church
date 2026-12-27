@@ -43,6 +43,7 @@ const TEXT={
 '선택한 메뉴의 세부 항목':{en:'Selected menu topics','zh-CN':'所选菜单分类',ja:'選択メニューの項目'},
 '오늘의 매일묵상':{en:'Today’s Daily Devotion','zh-CN':'今日每日灵修',ja:'今日のデイリーデボーション'},
 '공지사항':{en:'Notices','zh-CN':'公告',ja:'お知らせ'},
+'연혁':{en:'History','zh-CN':'沿革',ja:'沿革'},
 '주요일정':{en:'Key Dates','zh-CN':'主要日程',ja:'主な予定'},
 '교회·선교회가 공개한 일정을 달력 날짜 아래에서 확인할 수 있습니다.':{en:'See public Church and Mission dates under each calendar day.','zh-CN':'可在日历日期下方查看教会与宣教会公开的日程。',ja:'教会・宣教会が公開した予定をカレンダーの日付の下で確認できます。'},
 '선교회':{en:'mission','zh-CN':'宣教会',ja:'宣教会'},

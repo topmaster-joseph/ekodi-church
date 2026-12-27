@@ -37,6 +37,7 @@ add('참여·후원','ပါဝင်ရန်နှင့် ထောက်ပ
 add('선택한 메뉴의 세부 항목','ရွေးချယ်ထားသော မီနူး','Menu lamang','Mục của menu đã chọn','Сонгосон цэс','Rincian menu terpilih');
 add('오늘의 매일묵상','ယနေ့ နေ့စဉ်ဆင်ခြင်ခြင်း','Dai Ni Daily Devotion','Suy niệm hôm nay','Өнөөдрийн бясалгал','Renungan hari ini');
 add('공지사항','အသိပေးချက်များ','Shiga ni','Thông báo','Зар мэдээ','Pengumuman');
+add('연혁','သမိုင်း','Labau','Lịch sử','Түүх','Sejarah');
 add('주요일정','အဓိက အစီအစဉ်များ','Hkring ni','Lịch chính','Гол хуваарь','Jadwal utama');
 add('전체보기','အားလုံးကြည့်ရန်','Yawng hpe yu','Xem tất cả','Бүгдийг үзэх','Lihat semua');
 add('예배와 모임 일정','ဝတ်ပြုနှင့် တွေ့ဆုံချိန်','Nawku hte hkrum ni','Lịch thờ phượng và gặp mặt','Мөргөл ба уулзалт','Jadwal ibadah dan pertemuan');
