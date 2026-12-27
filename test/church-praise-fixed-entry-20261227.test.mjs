@@ -38,3 +38,8 @@ test('checklist opens the entry form of the Sunday being reviewed, and publishin
   const html=read('praise/index.html');
   assert.ok(html.indexOf('my/session.js')<html.indexOf('praise/pick.js')&&html.indexOf('praise/pick.js')<html.indexOf('praise/app.js'));
 });
+test('inside My Page the praise form is as wide as the menu above and every tab is visible',()=>{
+  const css=read('praise/styles.css');
+  assert.match(css,/\.is-embed main\.praise-page\{width:100%;max-width:none/);
+  assert.match(css,/\.is-embed \.praise-page \.tabs\{position:static;flex-wrap:wrap;overflow:visible/);
+});
