@@ -12,5 +12,5 @@ test('카메라 영상은 창끼리만 주고받고 외부로 보내지 않는�
   assert.doesNotMatch(c, /fetch\(|WebSocket|iceServers|MediaRecorder|audio:/);
 });
 test('진행화면·스크린·9:16 에서만 불러온다', () => {
-  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /operator\|stage\|vertical[\s\S]{0,320}camera-overlay\.js\?v=2026122801/);
+  assert.match(readFileSync('worship/review-gate.js', 'utf8'), /operator\|stage\|vertical[\s\S]{0,320}camera-overlay\.js\?v=2026122802/);
 });

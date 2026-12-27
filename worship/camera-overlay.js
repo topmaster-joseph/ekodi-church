@@ -115,7 +115,7 @@
       + '<select data-cam="from" aria-label="카메라 선택" hidden></select>'
       + '<select data-cam="shape" aria-label="카메라 모양" hidden><option value="round">둥근 네모</option><option value="circle">원형</option><option value="soft">가장자리 흐리게</option></select>'
       + '<button type="button" data-cam="home" hidden>오른쪽 아래로</button>';
-    document.querySelector('.pz-preview').after(bar);
+    (document.querySelector('.pz-prog') || document.querySelector('.pz-preview')).after(bar);
     const $ = n => bar.querySelector('[data-cam="' + n + '"]');
     const say = t => { const s = document.querySelector('.pz-status'); if (s) s.textContent = t; };
     const keep = () => {
