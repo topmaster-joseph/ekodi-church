@@ -275,16 +275,62 @@
     document.head.appendChild(style);
   }
 
+  // 2026-12-27 소유자 지시: 예배위원표는 항상 이번 주가 왼쪽에서 두 번째 칸(「구분」 바로 옆), 이어서 다음 4주.
+  // 저장된 이름이 먼저이고, 빈 칸·확인필요는 사이트관리 예배위원 기본 배정(my/admin-roster.js DEFAULTS·PRAYER)과 같은 규칙으로 채운다.
+  // 지난 주보(2026-12-27 이전)는 인쇄된 모양 그대로 둔다.
+  function arrangeCommittee(table, day) {
+    const list = Array.isArray(table) ? table.filter(r => Array.isArray(r) && r.some(c => String(c || '').trim())) : [];
+    if (day < '2026-12-27' || list.length < 2) return list;
+    const clean = v => { const t = String(v ?? '').trim(); return /확인\s*필요/.test(t) ? '' : t; };
+    const md = v => { const m = String(v ?? '').trim().match(/^(\d{1,2})\/(\d{1,2})$/); return m ? m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') : ''; };
+    const heads = list[0].map(md);
+    const DEFAULTS = { 예배안내: '박은희', 식사준비: '박은희', 예배인도: '정찬균', 말씀선포: '정찬균' };
+    const PRAYER = { start: '2027-01-03', order: ['정결', '정진', '정성'] };
+    const days = [0, 1, 2, 3, 4].map(n => new Date(Date.parse(day + 'T00:00:00Z') + n * 7 * 864e5).toISOString().slice(0, 10));
+    const label = d => d.slice(5).replace('-', '/');
+    return [[list[0][0] || '구분', ...days.map(label)], ...list.slice(1).map(row => {
+      const role = String(row[0] || '').replace(/\s/g, '');
+      const saved = d => { const i = heads.indexOf(label(d)); return i > 0 ? clean(row[i]) : ''; };
+      let last = row.slice(1).map(clean).filter(Boolean).pop() || '';
+      return [row[0], ...days.map(d => {
+        let name = saved(d);
+        if (!name && role === '대표기도') name = d >= PRAYER.start ? PRAYER.order[Math.round((Date.parse(d) - Date.parse(PRAYER.start)) / (7 * 864e5)) % PRAYER.order.length] : '';
+        else if (!name) name = DEFAULTS[role] || last;
+        if (name) last = name;
+        return name || '확인필요';
+      })];
+    })];
+  }
+  function renderCommittee(saved) {
+    const box = block('committee');
+    if (!box) return;
+    const source = rows(saved).length > 1 ? rows(saved) : [...box.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent.trim()));
+    const committee = arrangeCommittee(source, date);
+    if (committee.length < 2) return;
+    // Keep this Sunday's column highlighted like the prepared bulletin.
+    const now = date.slice(5).replace('-', '/');
+    const col = committee[0].findIndex(h => String(h).trim() === now);
+    const cell = (tag, v, i) => `<${tag}${i === col ? ' class="bp-now"' : ''}>${esc(v)}</${tag}>`;
+    box.innerHTML = '<table class="bp-grid"><tr>' + committee[0].map((h, i) => cell('th', h, i)).join('') + '</tr>' + committee.slice(1).map(r => '<tr>' + r.map((c, i) => cell('td', c, i)).join('') + '</tr>').join('') + '</table>';
+    // 예배순서 「대표기도」 맡은이 = 예배위원표의 이번 주 대표기도.
+    const prayer = col > 0 ? String((committee.find(r => slot(r[0]) === '대표기도') || [])[col] || '').trim() : '';
+    if (prayer && !/확인\s*필요/.test(prayer)) showPrayer(prayer);
+  }
+  function showPrayer(name) {
+    const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => slot(r.children[0] && r.children[0].textContent) === '대표기도');
+    if (tr) tr.children[tr.children.length - 1].textContent = name;
+  }
+  // 저장 자료를 불러오기 전(또는 저장 자료가 없는 주)에도 준비된 표에서 바로 맞춘다.
+  renderCommittee(null);
+
   function render(b, photoUrl, songs) {
     injectStyle();
     renderSongs(songs);
     renderImages(b && b.images);
     renderOrder(b && b.order);
-    // 대표기도 맡은이(예배위원 배정에서 온 이름, 2026-12-27): 예배순서 대표기도 줄의 마지막 칸.
-    if (b && typeof b.prayer === 'string' && b.prayer.trim()) {
-      const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => slot(r.children[0] && r.children[0].textContent) === '대표기도');
-      if (tr) tr.children[tr.children.length - 1].textContent = b.prayer.trim();
-    }
+    // 대표기도 맡은이: 따로 저장된 이름보다 예배위원표의 이번 주 이름이 우선한다(아래 renderCommittee).
+    if (b && typeof b.prayer === 'string' && b.prayer.trim()) showPrayer(b.prayer.trim());
+    renderCommittee(b && b.committee);
     renderSlides(songs, b && b.order);
     songCaption();
     if (b) {
@@ -302,14 +348,6 @@
         const pairs = [];
         for (let i = 0; i < stats.length; i += 2) pairs.push([...(stats[i] || []).concat(['', '', '', '']).slice(0, 4), ...((stats[i + 1] || []).concat(['', '', '', '']).slice(0, 4))]);
         block('stats').innerHTML = table(['구분', '장소', '시간', '인원', '구분', '장소', '시간', '인원'], pairs);
-      }
-      const committee = rows(b.committee);
-      if (committee.length > 1 && block('committee')) {
-        // Keep this Sunday's column highlighted like the prepared bulletin.
-        const now = date.slice(5).replace('-', '/');
-        const col = committee[0].findIndex(h => String(h).trim() === now);
-        const cell = (tag, v, i) => `<${tag}${i === col ? ' class="bp-now"' : ''}>${esc(v)}</${tag}>`;
-        block('committee').innerHTML = '<table class="bp-grid"><tr>' + committee[0].map((h, i) => cell('th', h, i)).join('') + '</tr>' + committee.slice(1).map(r => '<tr>' + r.map((c, i) => cell('td', c, i)).join('') + '</tr>').join('') + '</table>';
       }
       if (Array.isArray(b.sponsors) && block('sponsors')) block('sponsors').innerHTML = '<ul class="bp-sponsors">' + b.sponsors.filter(Boolean).map(a => `<li>${esc(a)}</li>`).join('') + '</ul>';
       if (Array.isArray(b.questions) && block('questions')) block('questions').innerHTML = '<ol class="bp-q">' + b.questions.filter(Boolean).map(a => `<li>${esc(a)}</li>`).join('') + '</ol>';

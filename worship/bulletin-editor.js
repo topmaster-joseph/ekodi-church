@@ -257,12 +257,21 @@
     });
     return changed;
   }
+  // 예배위원표의 이번 주 대표기도 칸 — 예배순서의 맡은이와 항상 같은 이름이다.
+  function tablePrayerCell() {
+    const trs = [...(block('committee')?.querySelectorAll('tr') || [])]; if (trs.length < 2) return null;
+    const col = [...trs[0].children].findIndex(c => c.textContent.trim() === date.slice(5).replace('-', '/'));
+    const tr = trs.find(r => String((r.children[0] && r.children[0].textContent) || '').replace(/\s/g, '') === '대표기도');
+    return tr && col > 0 ? tr.children[col] : null;
+  }
+  function putPrayer(name) { showPrayer(name); const c = tablePrayerCell(); if (c && name) c.textContent = name; }
   async function syncCommittee() {
     await loadCommittee();
     const fromRoster = committeeName(date, '대표기도');
     const saved = (current.bulletin && typeof current.bulletin.prayer === 'string') ? current.bulletin.prayer : '';
-    const name = fromRoster || saved;
-    $('prayer').value = name; showPrayer(name);
+    const inTable = (tablePrayerCell()?.textContent || '').trim();
+    const name = fromRoster || (/확인\s*필요/.test(inTable) ? '' : inTable) || saved;
+    $('prayer').value = name; putPrayer(name);
     const tableChanged = applyCommittee();
     if (!current.exists || (!tableChanged && name === saved)) return;
     try {  // 배정이 바뀐 것만 주보 자료에 바로 반영(다른 편집 중인 글은 건드리지 않음)
@@ -367,7 +376,8 @@
     try { if (navigator.share) { await navigator.share({ title: '찬양곡 설정', text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); say('편집 화면 주소를 복사했습니다. 찬양팀에 보내 주세요.'); } catch { say(url); }
   });
-  $('prayer').addEventListener('input', () => showPrayer($('prayer').value.trim()));
+  $('prayer').addEventListener('input', () => putPrayer($('prayer').value.trim()));
+  block('committee')?.addEventListener('input', () => { const name = (tablePrayerCell()?.textContent || '').trim(); if (name) { $('prayer').value = name; showPrayer(name); } });
   $('photocap').addEventListener('input', refresh);
   $('thumbs').addEventListener('click', event => {
     const i = event.target && event.target.dataset ? event.target.dataset.remove : undefined;
@@ -406,7 +416,8 @@
       const reading = $('scripture').value.trim();
       if (reading) bulletin.order = { ...(current.bulletin && current.bulletin.order), [READING]: reading };
       bulletin.prayer = $('prayer').value.trim();
-      try { await savePrayerToRoster(bulletin.prayer); applyCommittee(); bulletin.committee = fromPage().committee; } catch { /* 예배위원 배정 저장 실패는 주보 저장을 막지 않음 */ }
+      try { await savePrayerToRoster(bulletin.prayer); applyCommittee(); } catch { /* 예배위원 배정 저장 실패는 주보 저장을 막지 않음 */ }
+      putPrayer(bulletin.prayer); bulletin.committee = fromPage().committee;
       delete bulletin._sync;
       const songs = songsText();
       await save({ bulletin, songs });
