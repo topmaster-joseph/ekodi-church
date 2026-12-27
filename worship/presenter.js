@@ -125,6 +125,8 @@
     + '.pz-studio iframe{display:block;width:100%;height:70vh;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
     + '.pz-status{min-height:1.2em;margin:0;color:#ffe4a6}'
     + 'body.pz-embed .topbar,body.pz-embed .mode-nav,body.pz-embed .wsh-header,body.pz-embed .wsh-footer,body.pz-embed footer{display:none!important}'
-    + '@media(max-width:1000px){.pz-root{grid-template-columns:1fr;grid-template-areas:"top" "show" "talk"}.pz-script{min-height:30vh}.pz-nav>button{flex-basis:90px}}';
+    // 휴대폰(「데스크톱 사이트」 폭 포함)은 한 줄로 쌓고, 방송 화면을 넉넉한 높이로 연다(2026-12-27 소유자 지시).
+    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "show" "talk"}.pz-script{min-height:30vh}.pz-nav>button{flex-basis:90px}.pz-studio iframe{height:96vh}}'
+    + '@media(max-width:560px){body.pz main{padding:10px 8px!important}.pz-show>.pz-bar{display:grid;grid-template-columns:1fr 1fr}.pz-studio{margin:0 -4px}}';
   document.head.appendChild(css);
 })();
