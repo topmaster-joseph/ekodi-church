@@ -29,7 +29,7 @@
       const link = document.createElement('a');
       link.className = cls; link.href = target; link.setAttribute('aria-label', label);
       if (cls === 'bp-checkin') link.dataset.checkinDate = date;
-      link.style.cssText = 'position:absolute;' + side + ':0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:0;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
+      link.style.cssText = 'position:absolute;' + side + ':0;top:-12px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#111;text-decoration:none;font-size:9px;line-height:1.1;font-weight:700';
       const img = document.createElement('img');
       img.alt = label; img.width = 54; img.height = 54;
       img.style.cssText = 'width:54px;height:54px;image-rendering:pixelated;display:block';
@@ -80,6 +80,25 @@
     style.id = 'bp-foot-layout';
     style.textContent = '.bp-sheet footer.bp-foot{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0!important;align-items:center;padding:8px 0 0!important;text-align:center}'
       + '.bp-sheet footer.bp-foot>span{min-width:0;padding:0 8px;text-align:center}';
+    document.head.append(style);
+  })();
+  // 2026-12-27 소유자 지시: 인쇄에도 매 장 머리글(QR·주소·교회명)과 바닥글(후원 계좌)이 나온다.
+  // worship.css의 인쇄 규칙은 사이트 메뉴를 숨기려고 모든 header를 가려 주보 머리글까지 지웠고, 화면 축척용
+  // 폭·여백과 사이트 하단이 남아 본문이 밀리고 빈 장이 붙었다. 화면과 같은 1123×794 배치를 그대로 A4 가로
+  // 한 장에 맞춰 찍는다(0.95배 + 여백 5mm: 프린터가 못 찍는 가장자리에 QR이 걸리지 않는다).
+  (function printLayout() {
+    if ((script && script.dataset.manual) || document.getElementById('bp-print-layout')) return;
+    const style = document.createElement('style');
+    style.id = 'bp-print-layout';
+    style.textContent = '@page{size:A4 landscape;margin:5mm}@media print{'
+      + '.bp-sheet header.bp-head{display:grid!important;grid-template-columns:1fr 1fr!important}'
+      + 'html,body,main,.bulletin{margin:0!important;padding:0!important;max-width:none!important;min-height:0!important;background:#fff!important}'
+      + 'body>:not(main):not(#_#_),main>:not(.bulletin):not(#_#_),.bulletin>:not(.bp-pages):not(#_#_){display:none!important}'
+      + '.bp-pages{display:block!important;margin:0!important;max-width:none!important}'
+      + '.bp-frame{width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;break-inside:avoid;break-after:page}'
+      + '.bp-frame:last-child{break-after:auto}'
+      + '.bp-frame>.bp-sheet{zoom:.95;width:1123px!important;height:790px!important;margin:0 auto!important;padding:22px 26px 14px!important;transform:none!important;border:0!important;box-shadow:none!important;break-after:auto!important;page-break-after:auto!important}'
+      + '}';
     document.head.append(style);
   })();
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
