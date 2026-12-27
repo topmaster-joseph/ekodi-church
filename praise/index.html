@@ -7,7 +7,7 @@
   <meta name="description" content="찬양 담당자 전용 입력 화면 · 예배 순서에 맞춰 찬양 곡명과 곡별 이미지, 진행순서 구글 슬라이드를 보냅니다.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261227f">
+  <link rel="stylesheet" href="/ekodichurch/praise/styles.css?v=20261227g">
 <script type="module" src="/points-presence-boot.js" data-ekodi-points-boot="church-v1"></script>
 </head>
 <body>
@@ -41,8 +41,7 @@
         <ol id="orderList" class="order"></ol>
       </section>
 
-      <section class="card panel" id="panelSlot" role="tabpanel" hidden>
-        <div class="row-head"><h2 id="slotTitle">찬양</h2><span id="slotCount" class="count"></span></div>
+      <section class="slot-panel" id="panelSlot" role="region" hidden>
         <ol id="songs" class="songs"></ol>
         <button type="button" id="addSong" class="ghost">＋ 곡 추가</button>
       </section>
@@ -57,8 +56,8 @@
     <template id="songTpl">
       <li class="song">
         <div class="song-fields">
-          <label class="grow">곡명<input class="title" maxlength="120" placeholder="곡 제목"></label>
-          <label class="grow">메모 (선택)<input class="note" maxlength="200" placeholder="키, 인도자, 반복 등"></label>
+          <label class="grow"><span class="cap">곡명</span><input class="title" maxlength="120" placeholder="곡 제목"></label>
+          <label class="grow"><span class="cap">메모 (선택)</span><input class="note" maxlength="200" placeholder="메모: 키, 인도자, 반복 등"></label>
         </div>
         <div class="song-image">
           <img class="thumb" alt="" hidden>
@@ -77,6 +76,6 @@
   <script src="/ekodichurch/praise/order.js?v=20261215"></script>
   <script src="/ekodichurch/my/session.js?v=20261208"></script>
   <script src="/ekodichurch/praise/pick.js?v=20261227e"></script>
-  <script src="/ekodichurch/praise/app.js?v=20261227e"></script>
+  <script src="/ekodichurch/praise/app.js?v=20261227g"></script>
 </body>
 </html>
