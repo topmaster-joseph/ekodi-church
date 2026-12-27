@@ -1,91 +1,99 @@
-// 주일모임 진행자 3단 화면(2026-12-25 소유자 지시, 성탄축하예배 진행 화면처럼).
-// ?view=operator 에서만: 왼쪽 예배순서 · 가운데 지금/다음 화면+넘기기 · 오른쪽 설교 원고/방송실/진행 안내.
-// 슬라이드 이동은 각 주간 화면이 가진 「슬라이드 선택」(#slide-picker)을 그대로 쓰므로 발표 창 연동도 그대로다.
+// 주일모임 진행화면(2026-12-27 소유자 지시: 성탄축하예배 진행 화면 구조로 개편).
+// ?view=operator 에서만. 위: 제목·상태 + 바로가기 / 왼쪽: 넘기기 + 지금 화면 원고 + 글자 크기·주보 바로 편집
+// / 오른쪽: 라이브방송·스크린·9:16·링크 보내기 + 지금/다음 제목 + 발표 화면 + 화면 가리기·전체화면·인쇄.
+// 슬라이드 이동은 주간 화면의 #slide-picker·#previous·#next 를 그대로 눌러 발표 창(BroadcastChannel) 연동을 유지한다.
+// embed=mypage(마이페이지 사이트관리 › 진행화면 안)에서는 페이지 머리·바닥과 「마이페이지」 버튼을 숨긴다.
 (() => {
   'use strict';
-  if (new URLSearchParams(location.search).get('view') !== 'operator' || window.EkodiPresenter3) return;
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('view') !== 'operator' || window.EkodiPresenter3) return;
   window.EkodiPresenter3 = true;
-  // 2026-12-27 소유자 지시: 마이페이지 사이트관리 › 진행화면 안(embed=mypage)에서는 왼쪽 원고 · 가운데 PPT · 오른쪽 방송화면.
-  const MYPAGE = new URLSearchParams(location.search).get('embed') === 'mypage';
+  const MYPAGE = qs.get('embed') === 'mypage';
   const STUDIO = '/live/church/?mode=studio&activity=sunday&embed=church-mypage';
+  const date = (location.pathname.match(/\/(\d{4}-\d{2}-\d{2})\//) || [])[1] || '';
+
   function build() {
     const main = document.querySelector('main');
     const stage = document.getElementById('presentation');
     const picker = document.getElementById('slide-picker');
-    const progress = document.getElementById('progress');
-    const operator = document.getElementById('operator');
     const deck = window.EkodiWorshipSlides && window.EkodiWorshipSlides.slides;
     if (!main || !stage || !picker || !Array.isArray(deck) || !deck.length) return false;
-    document.body.classList.add('p3');
-    const label = s => String((s.kicker && !/^[A-Z\s?!,.'&-]+$/.test(s.kicker) ? s.kicker : s.title) || '').replace(/\s+/g, ' ').trim();
+    document.body.classList.add('pz');
+    if (MYPAGE) document.body.classList.add('pz-embed');
+    const click = id => { const b = document.getElementById(id); if (b) b.click(); };
+    const title = s => String((s && (s.kicker && !/^[A-Z\s?!,.'&-]+$/.test(s.kicker) ? s.kicker : s.title)) || '').replace(/\s+/g, ' ').trim();
+    const [, mm, dd] = date.split('-');
 
-    const order = document.createElement('nav');
-    order.className = 'p3-order'; order.setAttribute('aria-label', '예배순서');
-    order.innerHTML = '<h2>예배순서</h2><ol></ol>';
-    const list = order.querySelector('ol');
-    deck.forEach((s, i) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.index = String(i);
-      b.innerHTML = '<span class="p3-n"></span><span class="p3-t"></span>';
-      b.querySelector('.p3-n').textContent = String(i + 1);
-      b.querySelector('.p3-t').textContent = label(s) || '슬라이드 ' + (i + 1);
-      b.addEventListener('click', () => { picker.value = String(i); picker.dispatchEvent(new Event('change')); });
-      li.append(b); list.append(li);
+    const root = document.createElement('div');
+    root.className = 'pz-root';
+    root.innerHTML = ''
+      + '<header class="pz-top"><h1><strong>주일모임 진행</strong> <span>' + (mm ? Number(mm) + '.' + dd + ' 11:00' : '') + '</span></h1>'
+      + '<nav class="pz-links"><a href="./sermon/" target="_blank" rel="noopener">말씀나눔 원고</a><a href="./?view=bulletin" target="_blank" rel="noopener">주보</a>'
+      + '<a href="/ekodichurch/my/?tab=site" target="_top">출석 확인</a>' + (MYPAGE ? '' : '<a href="/ekodichurch/my/">마이페이지</a>') + '</nav></header>'
+      + '<section class="pz-talk" aria-label="원고와 넘기기"><div class="pz-bar pz-nav"><button type="button" data-pz="prev" class="pz-dim">이전</button><span class="pz-count"></span><button type="button" data-pz="next">다음</button></div>'
+      + '<div class="pz-script" aria-live="polite"></div>'
+      + '<div class="pz-bar"><button type="button" data-pz="smaller" aria-label="글자 작게">가 −</button><button type="button" data-pz="bigger" aria-label="글자 크게">가 +</button><a class="pz-strong" href="./?view=bulletin&edit=1" target="_blank" rel="noopener">주보 바로 편집</a></div></section>'
+      + '<section class="pz-show" aria-label="성도 화면과 방송"><div class="pz-bar"><button type="button" data-pz="live" class="pz-strong">라이브방송 열기</button><button type="button" data-pz="stage">스크린 열기</button><button type="button" data-pz="vertical">9:16 열기</button><button type="button" data-pz="share">링크 보내기</button></div>'
+      + '<h2 class="pz-now"></h2><p class="pz-next"></p><div class="pz-preview"></div><div class="pz-studio" hidden></div>'
+      + '<div class="pz-bar"><button type="button" data-pz="blackout">화면 가리기</button><button type="button" data-pz="fullscreen">전체화면</button><a href="./sermon/" target="_blank" rel="noopener">원고 인쇄</a><a href="./?view=bulletin" target="_blank" rel="noopener">주보 인쇄</a></div>'
+      + '<p class="pz-status" role="status"></p></section>';
+    main.prepend(root);
+    const $ = s => root.querySelector(s);
+    $('.pz-nav').append(picker);
+    $('.pz-preview').append(stage);
+
+    let size = 22;
+    try { size = Number(localStorage.getItem('ekodi-presenter-size')) || 22; } catch { /* 저장 불가 */ }
+    const applySize = () => { $('.pz-script').style.fontSize = size + 'px'; try { localStorage.setItem('ekodi-presenter-size', String(size)); } catch { /* 무시 */ } };
+    applySize();
+    const say = t => { $('.pz-status').textContent = t; };
+
+    root.addEventListener('click', async e => {
+      const b = e.target.closest('[data-pz]'); if (!b) return;
+      const act = b.dataset.pz;
+      if (act === 'prev') click('previous');
+      else if (act === 'next') click('next');
+      else if (act === 'smaller') { size = Math.max(14, size - 2); applySize(); }
+      else if (act === 'bigger') { size = Math.min(44, size + 2); applySize(); }
+      else if (act === 'stage') { click('open-stage'); say('스크린(16:9 발표 창)을 열었습니다. 프로젝터 화면으로 옮겨 전체화면(F)으로 쓰세요.'); }
+      else if (act === 'vertical') click('open-vertical');
+      else if (act === 'blackout') click('blackout');
+      else if (act === 'fullscreen') click('fullscreen');
+      else if (act === 'share') {
+        const url = new URL(location.href); url.search = '?view=stage';
+        try { if (navigator.share) { await navigator.share({ title: '주일모임 발표 화면', url: url.href }); return; } } catch { return; }
+        try { await navigator.clipboard.writeText(url.href); say('발표 화면 주소를 복사했습니다.'); } catch { window.prompt('발표 화면 주소', url.href); }
+      } else if (act === 'live') {
+        const box = $('.pz-studio');
+        if (box.hidden) {
+          if (!box.firstChild) box.innerHTML = '<iframe title="EKODI 방송실" src="' + STUDIO + '" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe>';
+          box.hidden = false; b.textContent = '라이브방송 닫기';
+        } else { box.hidden = true; b.textContent = '라이브방송 열기'; }
+      }
     });
-
-    const center = document.createElement('div');
-    center.className = 'p3-center';
-    stage.before(center); center.append(stage);
-    const next = document.createElement('section');
-    next.className = 'p3-next'; next.setAttribute('aria-label', '다음 화면');
-    next.innerHTML = '<h3>다음 화면</h3><div class="p3-next-body"></div>';
-    center.append(next);
-
-    const side = document.createElement('aside');
-    side.className = 'p3-side';
-    side.innerHTML = '<div class="p3-tabs" role="tablist"><button type="button" role="tab" data-p3="sermon" aria-selected="true">설교 원고</button><button type="button" role="tab" data-p3="studio" aria-selected="false">방송실</button><button type="button" role="tab" data-p3="guide" aria-selected="false">진행 안내</button></div>'
-      + '<div class="p3-pane" data-pane="sermon"><iframe title="설교 원고" src="./sermon/"></iframe></div>'
-      + '<div class="p3-pane" data-pane="studio" hidden><iframe title="EKODI 방송실" data-src="' + STUDIO + '" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe></div>'
-      + '<div class="p3-pane" data-pane="guide" hidden></div>';
-    center.after(side);
-    if (operator) side.querySelector('[data-pane="guide"]').append(operator);
-    main.prepend(order);
-    if (MYPAGE) {
-      document.body.classList.add('p3m');
-      const manuscript = document.createElement('aside');
-      manuscript.className = 'p3-manuscript'; manuscript.setAttribute('aria-label', '원고');
-      manuscript.innerHTML = '<h2>원고</h2><iframe title="설교 원고" src="./sermon/"></iframe>';
-      main.prepend(manuscript);
-      center.append(order);  // 예배순서는 가운데 PPT 아래 칩으로
-      const broadcast = document.createElement('aside');
-      broadcast.className = 'p3-broadcast'; broadcast.setAttribute('aria-label', '방송화면');
-      broadcast.innerHTML = '<h2>방송화면</h2><iframe title="EKODI 방송실" src="' + STUDIO + '" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe>';
-      center.after(broadcast);
-      side.remove();
-    }
-    side.querySelectorAll('[data-p3]').forEach(tab => tab.addEventListener('click', () => {
-      side.querySelectorAll('[data-p3]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-      side.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tab.dataset.p3; });
-      const f = side.querySelector(`[data-pane="${tab.dataset.p3}"] iframe[data-src]`);
-      if (f && !f.getAttribute('src')) f.src = f.dataset.src;
-    }));
 
     function sync() {
       const i = Number(picker.value) || 0;
-      list.querySelectorAll('button').forEach(b => {
-        const on = Number(b.dataset.index) === i;
-        b.toggleAttribute('aria-current', on);
-        if (on && order.matches(':hover') === false) b.scrollIntoView({ block: 'nearest' });
-      });
-      const n = deck[i + 1];
-      const body = next.querySelector('.p3-next-body');
-      body.textContent = '';
-      if (!n) { body.textContent = '마지막 화면입니다.'; return; }
-      if (n.image) { const img = document.createElement('img'); img.src = n.image; img.alt = ''; img.loading = 'lazy'; body.append(img); }
-      const t = document.createElement('strong'); t.textContent = (i + 2) + '. ' + (label(n) || ''); body.append(t);
+      const s = deck[i] || {}, n = deck[i + 1];
+      $('.pz-count').textContent = (i + 1) + ' / ' + deck.length;
+      $('[data-pz="prev"]').classList.toggle('pz-dim', i === 0);
+      $('.pz-now').textContent = title(s) || '슬라이드 ' + (i + 1);
+      $('.pz-next').textContent = n ? '다음: ' + title(n) : '마지막 화면입니다.';
+      const box = $('.pz-script'); box.textContent = '';
+      const lines = (Array.isArray(s.lines) ? s.lines : []).map(x => String(x || '').trim()).filter(Boolean);
+      const notes = [s.notes, s.note, s.script].map(x => String(x || '').trim()).filter(Boolean);
+      const add = (t, cls) => { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = t; box.append(p); };
+      if (i === 0 && !lines.length) { add('예배 시작 전 화면입니다.'); add('시작할 때 「다음」을 누르세요.'); }
+      if (s.title && title(s) !== String(s.title).replace(/\s+/g, ' ').trim()) add(String(s.title).replace(/\s+/g, ' '), 'pz-sub');
+      lines.forEach(t => add(t));
+      notes.forEach(t => add(t, 'pz-note'));
+      const blk = document.getElementById('blackout');
+      $('[data-pz="blackout"]').textContent = blk && blk.getAttribute('aria-pressed') === 'true' ? '화면 보이기' : '화면 가리기';
     }
+    const progress = document.getElementById('progress');
     if (progress) new MutationObserver(sync).observe(progress, { childList: true, characterData: true, subtree: true });
+    const blk = document.getElementById('blackout');
+    if (blk) new MutationObserver(sync).observe(blk, { attributes: true, attributeFilter: ['aria-pressed'] });
     picker.addEventListener('change', sync);
     sync();
     return true;
@@ -94,30 +102,29 @@
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
 
   const css = document.createElement('style');
-  css.textContent = 'body.p3 main{display:grid!important;grid-template-columns:220px minmax(0,1fr) minmax(320px,30vw)!important;gap:14px!important;max-width:none!important;padding:14px!important;align-items:start}'
-    + 'body.p3 .p3-order{position:sticky;top:90px;max-height:calc(100dvh - 110px);overflow:auto;border:1px solid #d9e1d9;border-radius:12px;background:#fff;padding:8px}'
-    + 'body.p3 .p3-order h2,body.p3 .p3-next h3{margin:2px 4px 8px;font-size:14px;color:#183c33}'
-    + 'body.p3 .p3-order ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}'
-    + 'body.p3 .p3-order button{display:flex;gap:8px;width:100%;align-items:center;padding:7px 8px;border:0;border-radius:8px;background:transparent;text-align:left;font:inherit;font-size:13.5px;color:#183c33;cursor:pointer}'
-    + 'body.p3 .p3-order button:hover{background:#eef4ef}body.p3 .p3-order button[aria-current]{background:#1d4836;color:#fff;font-weight:800}'
-    + 'body.p3 .p3-n{flex:0 0 22px;font-size:12px;opacity:.7;text-align:right}body.p3 .p3-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + 'body.p3 .p3-center{display:grid;gap:10px;min-width:0}body.p3 .presentation{position:relative!important;top:auto!important}'
-    + 'body.p3 .p3-next{border:1px dashed #b9cbbf;border-radius:12px;background:#fbfdfb;padding:8px}body.p3 .p3-next-body{display:flex;gap:10px;align-items:center}'
-    + 'body.p3 .p3-next-body img{width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid #d9e1d9}'
-    + 'body.p3 .p3-side{position:sticky;top:90px;display:grid;grid-template-rows:auto 1fr;height:calc(100dvh - 110px);border:1px solid #d9e1d9;border-radius:12px;background:#fff;overflow:hidden}'
-    + 'body.p3 .p3-tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid #d9e1d9}body.p3 .p3-tabs button{flex:1;min-height:38px;border:1px solid #d9e1d9;border-radius:9px;background:#f6faf6;font:inherit;font-weight:800;color:#183c33;cursor:pointer}'
-    + 'body.p3 .p3-tabs button[aria-selected=true]{background:#1d4836;color:#fff;border-color:#1d4836}'
-    + 'body.p3 .p3-pane{min-height:0;overflow:auto}body.p3 .p3-pane[hidden]{display:none}body.p3 .p3-pane iframe{display:block;width:100%;height:100%;border:0}'
-    + 'body.p3 .p3-pane .operator{display:block!important;margin:0;border:0;box-shadow:none}'
-    + '@media(max-width:1100px){body.p3 main{grid-template-columns:1fr!important}body.p3 .p3-order,body.p3 .p3-side{position:static;max-height:none}'
-    + 'body.p3 .p3-order ol{display:flex;flex-wrap:wrap;gap:4px}body.p3 .p3-order button{width:auto;border:1px solid #d9e1d9;border-radius:999px;padding:5px 10px}body.p3 .p3-n{display:none}'
-    + 'body.p3 .p3-side{height:75dvh}}';
-  if (MYPAGE) css.textContent += 'body.p3m .topbar,body.p3m .mode-nav,body.p3m .wsh-header,body.p3m .wsh-footer,body.p3m footer{display:none!important}'
-    + 'body.p3m main{grid-template-columns:minmax(260px,26%) minmax(0,1fr) minmax(300px,30%)!important;padding:8px!important;gap:10px!important}'
-    + 'body.p3m .p3-manuscript,body.p3m .p3-broadcast{display:grid;grid-template-rows:auto 1fr;height:calc(100dvh - 16px);border:1px solid #d9e1d9;border-radius:12px;background:#fff;overflow:hidden}'
-    + 'body.p3m .p3-manuscript h2,body.p3m .p3-broadcast h2{margin:0;padding:8px 12px;font-size:14px;color:#183c33;border-bottom:1px solid #d9e1d9}'
-    + 'body.p3m .p3-manuscript iframe,body.p3m .p3-broadcast iframe{display:block;width:100%;height:100%;border:0}'
-    + 'body.p3m .p3-order{position:static;max-height:none}body.p3m .p3-order ol{display:flex;flex-wrap:wrap;gap:4px}body.p3m .p3-order button{width:auto;border:1px solid #d9e1d9;border-radius:999px;padding:5px 10px}body.p3m .p3-n{display:none}'
-    + '@media(max-width:1100px){body.p3m main{grid-template-columns:1fr!important}body.p3m .p3-manuscript,body.p3m .p3-broadcast{height:70dvh}}';
+  css.textContent = ''
+    + 'body.pz{background:#0b2723!important;color:#f6efe0}'
+    + 'body.pz main>*:not(.pz-root){display:none!important}body.pz main{max-width:none!important;padding:14px 18px!important;display:block!important}'
+    + 'body.pz .topbar .identity{display:none}'
+    + '.pz-root{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "talk show";gap:14px 18px}'
+    + '.pz-top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}'
+    + '.pz-top h1{margin:0;font-size:20px;color:#fff;font-weight:500}.pz-top h1 strong{font-weight:800;margin-right:10px}'
+    + '.pz-links{display:flex;flex-wrap:wrap;gap:8px}'
+    + '.pz-root button,.pz-root .pz-links a,.pz-root .pz-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:6px 16px;border:0;border-radius:8px;background:#ffe4a6;color:#1b2a24;font:inherit;font-size:17px;text-decoration:none;cursor:pointer}'
+    + '.pz-root .pz-strong{background:#ffc54d;font-weight:800}.pz-root .pz-dim{background:#6c7564;color:#1b2a24}'
+    + '.pz-talk,.pz-show{display:grid;gap:12px;align-content:start;min-width:0}.pz-talk{grid-area:talk}.pz-show{grid-area:show}'
+    + '.pz-bar{display:flex;gap:10px;align-items:center}.pz-bar>*{flex:1}.pz-nav>button{flex:0 0 120px;font-size:22px;font-weight:800}'
+    + '.pz-count{flex:0 0 auto!important;font-size:18px;color:#fff}'
+    + '.pz-nav select{flex:1;min-width:0;min-height:52px;border:0;border-radius:8px;background:#ffe4a6;font:inherit;font-size:17px;padding:0 12px}'
+    + '.pz-script{min-height:46vh;max-height:62vh;overflow:auto;background:#fff8ea;color:#1d1d1d;border-radius:10px;padding:22px 26px;line-height:1.75}'
+    + '.pz-script p{margin:0 0 .5em}.pz-script .pz-sub{font-weight:800}.pz-script .pz-note{color:#7a4d00}'
+    + '.pz-now{margin:0;font-size:24px;color:#fff}.pz-next{margin:-6px 0 0;color:#e8dcc2}'
+    + '.pz-preview{border:1px solid #2f4f48;border-radius:10px;overflow:hidden;background:#000}'
+    + '.pz-preview .presentation{position:relative!important;top:auto!important;margin:0!important;min-height:0!important}'
+    + 'body.pz .pz-preview #stage-controls,body.pz .pz-preview .stage-controls,body.pz .pz-preview .sermon-title-languages{display:none!important}'
+    + '.pz-studio iframe{display:block;width:100%;height:70vh;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
+    + '.pz-status{min-height:1.2em;margin:0;color:#ffe4a6}'
+    + 'body.pz-embed .topbar,body.pz-embed .mode-nav,body.pz-embed .wsh-header,body.pz-embed .wsh-footer,body.pz-embed footer{display:none!important}'
+    + '@media(max-width:1000px){.pz-root{grid-template-columns:1fr;grid-template-areas:"top" "show" "talk"}.pz-script{min-height:30vh}.pz-nav>button{flex-basis:90px}}';
   document.head.appendChild(css);
 })();
