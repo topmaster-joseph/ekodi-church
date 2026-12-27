@@ -63,3 +63,12 @@ test('당일 시작 1시간 전 자동 공개 시각을 안내한다 (MISSION-SA
   assert.equal(note('11:00','2026-12-26T22:00:00+09:00',true),'');
   assert.match(read('mypage/app.js'),/SS\.autoOpenNote\(row,date\)/);
 });
+
+test('2026-12-28: 나눔원고 빈칸을 저절로 채우고 확인필요 문구를 남기지 않는다',()=>{
+  const fill=(passage,title)=>S.plan(blank,{date:'2027-01-02',common:{passage,title},preacher:'정찬균 목사'}).sermon;
+  for(const p of ['열왕기상 1:11-21','열왕기상 2:28-35','열왕기상 5:1-6','열왕기상 7:27-39','열왕기상 8:54-61']){
+    const s=fill(p,'제목');assert.equal(s.sections[0].paras.length,2,p);assert.doesNotMatch(JSON.stringify(s),/확인\s*필요/);
+  }
+  const other=fill('시편 1:1-6','제목');
+  assert.match(other.sections[0].paras[0],/한 절씩 돌아가며/);assert.doesNotMatch(JSON.stringify(other),/확인\s*필요/);
+});
