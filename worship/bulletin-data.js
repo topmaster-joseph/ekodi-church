@@ -318,7 +318,11 @@
   }
   function showPrayer(name) {
     const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => slot(r.children[0] && r.children[0].textContent) === '대표기도');
-    if (tr) tr.children[tr.children.length - 1].textContent = name;
+    if (!tr) return;
+    // 이름은 가운데 칸(곡명·본문이 들어가는 자리)에, 오른쪽 칸은 「맡은이」로 둔다(2026-12-28 소유자 지시). 가운데 칸이 없는 옛 주보만 오른쪽 칸.
+    const last = tr.children[tr.children.length - 1];
+    const detail = tr.querySelector('.bp-detail');
+    if (detail) { detail.textContent = name; last.textContent = '맡은이'; } else last.textContent = name;
   }
   // 저장 자료를 불러오기 전(또는 저장 자료가 없는 주)에도 준비된 표에서 바로 맞춘다.
   renderCommittee(null);
@@ -428,7 +432,7 @@
     return row;
   }
   // The in-page editor (bulletin-editor.js, reviewers only) re-renders through this.
-  window.EkodiBulletinData = { date, render, load, parseSongs, fitColumns, allowedImage: ALLOWED_IMAGE };
+  window.EkodiBulletinData = { date, render, load, parseSongs, fitColumns, showPrayer, allowedImage: ALLOWED_IMAGE };
   // 예배준비실 (mypage/bulletin-sheet.js) loads it itself, after the sheets are in place.
   if (!(script && script.dataset.manual)) load().catch(() => { /* keep the prepared bulletin */ });
 })();

@@ -238,11 +238,7 @@
     } catch { committeeRows = []; }
   }
   const committeeName = (day, role) => { const hit = committeeRows.find(a => a.service_date === day && a.role === role && a.person_name); return hit ? hit.person_name : ''; };
-  function prayerCell() {
-    const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => String((r.children[0] && r.children[0].textContent) || '').replace(/[*\s]/g, '') === '대표기도');
-    return tr ? tr.children[tr.children.length - 1] : null;
-  }
-  function showPrayer(name) { const c = prayerCell(); if (c && name) c.textContent = name; }
+  function showPrayer(name) { if (name) data.showPrayer(name); }
   // 주보 예배위원표(첫 줄 = 날짜 MM/DD, 첫 칸 = 역할)의 칸을 배정 이름으로 바꾼다. 바뀐 칸이 있으면 true.
   function applyCommittee() {
     const box = block('committee'); if (!box || !committeeRows.length) return false;

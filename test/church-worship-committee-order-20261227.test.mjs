@@ -28,3 +28,10 @@ test('예배순서 대표기도는 예배위원표의 이번 주 이름을 쓴�
   assert.match(js, /=== '대표기도'\) \|\| \[\]\)\[col\]/);
   assert.match(js, /renderCommittee\(b && b\.committee\)/);
 });
+test('대표기도 이름은 가운데 칸, 오른쪽 칸은 「맡은이」(2026-12-28)', () => {
+  const fn = js.match(/function showPrayer\(name\) \{[\s\S]*?\n  \}\n/)[0];
+  const cells = [{ textContent: '대표기도' }, { textContent: 'Congregational Prayer' }, { textContent: '' }, { textContent: '맡은이' }];
+  const tr = { children: cells, querySelector: () => cells[2] };
+  new Function('document', 'slot', fn + "showPrayer('정찬균');")({ querySelectorAll: () => [tr] }, v => v);
+  assert.equal(cells[2].textContent, '정찬균'); assert.equal(cells[3].textContent, '맡은이');
+});
