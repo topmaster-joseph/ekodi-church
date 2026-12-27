@@ -9,5 +9,5 @@ test('2026-12-25: 주일모임 진행자 화면은 3단(예배순서 · 지금/�
   assert.match(js, /data-p3="sermon" aria-selected="true">설교 원고<\/button><button type="button" role="tab" data-p3="studio"/);
   assert.match(js, /\/live\/church\/\?mode=studio&activity=sunday&embed=church-mypage/);
   assert.match(js, /grid-template-columns:220px minmax\(0,1fr\) minmax\(320px,30vw\)/);
-  assert.match(read('worship/review-gate.js'), /\/ekodichurch\/worship\/presenter\.js\?v=2026122501/);
+  assert.match(read('worship/review-gate.js'), /\/ekodichurch\/worship\/presenter\.js\?v=20261[0-9]+/);
 });

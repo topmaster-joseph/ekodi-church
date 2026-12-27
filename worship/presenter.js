@@ -5,6 +5,8 @@
   'use strict';
   if (new URLSearchParams(location.search).get('view') !== 'operator' || window.EkodiPresenter3) return;
   window.EkodiPresenter3 = true;
+  // 2026-12-27 소유자 지시: 마이페이지 사이트관리 › 진행화면 안(embed=mypage)에서는 왼쪽 원고 · 가운데 PPT · 오른쪽 방송화면.
+  const MYPAGE = new URLSearchParams(location.search).get('embed') === 'mypage';
   const STUDIO = '/live/church/?mode=studio&activity=sunday&embed=church-mypage';
   function build() {
     const main = document.querySelector('main');
@@ -49,6 +51,19 @@
     center.after(side);
     if (operator) side.querySelector('[data-pane="guide"]').append(operator);
     main.prepend(order);
+    if (MYPAGE) {
+      document.body.classList.add('p3m');
+      const manuscript = document.createElement('aside');
+      manuscript.className = 'p3-manuscript'; manuscript.setAttribute('aria-label', '원고');
+      manuscript.innerHTML = '<h2>원고</h2><iframe title="설교 원고" src="./sermon/"></iframe>';
+      main.prepend(manuscript);
+      center.append(order);  // 예배순서는 가운데 PPT 아래 칩으로
+      const broadcast = document.createElement('aside');
+      broadcast.className = 'p3-broadcast'; broadcast.setAttribute('aria-label', '방송화면');
+      broadcast.innerHTML = '<h2>방송화면</h2><iframe title="EKODI 방송실" src="' + STUDIO + '" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe>';
+      center.after(broadcast);
+      side.remove();
+    }
     side.querySelectorAll('[data-p3]').forEach(tab => tab.addEventListener('click', () => {
       side.querySelectorAll('[data-p3]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
       side.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tab.dataset.p3; });
@@ -97,5 +112,12 @@
     + '@media(max-width:1100px){body.p3 main{grid-template-columns:1fr!important}body.p3 .p3-order,body.p3 .p3-side{position:static;max-height:none}'
     + 'body.p3 .p3-order ol{display:flex;flex-wrap:wrap;gap:4px}body.p3 .p3-order button{width:auto;border:1px solid #d9e1d9;border-radius:999px;padding:5px 10px}body.p3 .p3-n{display:none}'
     + 'body.p3 .p3-side{height:75dvh}}';
+  if (MYPAGE) css.textContent += 'body.p3m .topbar,body.p3m .mode-nav,body.p3m .wsh-header,body.p3m .wsh-footer,body.p3m footer{display:none!important}'
+    + 'body.p3m main{grid-template-columns:minmax(260px,26%) minmax(0,1fr) minmax(300px,30%)!important;padding:8px!important;gap:10px!important}'
+    + 'body.p3m .p3-manuscript,body.p3m .p3-broadcast{display:grid;grid-template-rows:auto 1fr;height:calc(100dvh - 16px);border:1px solid #d9e1d9;border-radius:12px;background:#fff;overflow:hidden}'
+    + 'body.p3m .p3-manuscript h2,body.p3m .p3-broadcast h2{margin:0;padding:8px 12px;font-size:14px;color:#183c33;border-bottom:1px solid #d9e1d9}'
+    + 'body.p3m .p3-manuscript iframe,body.p3m .p3-broadcast iframe{display:block;width:100%;height:100%;border:0}'
+    + 'body.p3m .p3-order{position:static;max-height:none}body.p3m .p3-order ol{display:flex;flex-wrap:wrap;gap:4px}body.p3m .p3-order button{width:auto;border:1px solid #d9e1d9;border-radius:999px;padding:5px 10px}body.p3m .p3-n{display:none}'
+    + '@media(max-width:1100px){body.p3m main{grid-template-columns:1fr!important}body.p3m .p3-manuscript,body.p3m .p3-broadcast{height:70dvh}}';
   document.head.appendChild(css);
 })();
