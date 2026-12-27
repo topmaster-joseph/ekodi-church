@@ -60,12 +60,9 @@ test('Online bulletin keeps the two-sheet shape, new issue number and no private
   assert.doesNotMatch(sermon,/예배 전 확인|봉사 예정|최종 확인 필요|\(초안\)|스트림 키|임진명|세상도 그 정욕도/,'internal checklist is not published');
 });
 
-test('Homepage, live viewer and weekly index point to December 27 (prepared, behind the review gate)',()=>{
-  const home=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  assert.match(home,/data-weekly-bulletin href="\/ekodichurch\/worship\/2026-12-27\/"/);assert.match(home,/date=2026-12-27/);
-  const live=readFileSync(new URL('../live/index.html',import.meta.url),'utf8');assert.match(live,/id="viewerBulletinLink" href="\/ekodichurch\/worship\/2026-12-27\/"/);
+test('December 27 is archived in the weekly index once January 3 is prepared, still behind the review gate',()=>{
   const weekly=JSON.parse(readFileSync(new URL('../worship/weekly.json',import.meta.url),'utf8'));
-  assert.equal(weekly.services.at(-1).date,'2026-12-27');assert.equal(weekly.services.at(-1).status,'prepared');
+  const row=weekly.services.find(s=>s.date==='2026-12-27');assert.equal(row.status,'archived');assert.equal(row.page,'/ekodichurch/worship/2026-12-27/');
   assert.equal(weekly.services.filter(s=>s.status==='prepared').length,1);
   for(const [p,rel] of [['index.html','../review-gate.js'],['sermon/index.html','../../review-gate.js'],['prayer/index.html','../../review-gate.js']])
     assert.ok(get(p).includes(`<script src="${rel}" data-date="2026-12-27"></script>`),p);

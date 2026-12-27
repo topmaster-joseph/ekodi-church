@@ -60,17 +60,17 @@ test('broadcast live defaults to the verified latest Sunday while keeping dated 
  assert.match(js,/return dates\.find\(day=>day>=kstDate\(\)\)\|\|dates\[dates\.length-1\]/);
  assert.match(js,/result\.date!==date/);
  assert.doesNotMatch(js,/const requestedDate=query\.get\('date'\)\|\|'2026-10-11'/);
- assert.match(html,/id="viewerBulletinLink" href="\/ekodichurch\/worship\/2026-12-27\//);
+ assert.match(html,/id="viewerBulletinLink" href="\/ekodichurch\/worship\/2027-01-03\//);
  const weekly=JSON.parse(read('worship/weekly.json'));
- assert.deepEqual(weekly.services.map(item=>item.date),['2026-10-11','2026-10-18','2026-10-25','2026-11-01','2026-11-08','2026-11-15','2026-11-22','2026-11-29','2026-12-06','2026-12-13','2026-12-20','2026-12-27']);
- const next=JSON.parse(read('worship/2026-12-27/materials.json'));
- assert.equal(next.date,'2026-12-27');
- assert.equal(next.scripture,'요한일서 5:1–5');
- assert.equal(next.slides.length,42); // 2026-12-27: 악보 화면 9장 포함 공개
- assert.equal(next.slides[17].title,'세상을 이기는 믿음');
- assert.equal(next.slides[19].title,'1 | 하나님께로부터 난 사람 (1절)');
- const bulletin=read('worship/2026-12-27/index.html');
- assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing<\/h3>/);assert.match(bulletin,/<th>일 <b>12\/27<\/b><\/th>/);assert.match(bulletin,/<th>토 <b>1\/2<\/b><\/th>/);
- assert.doesNotMatch(bulletin,/<th>일 <b>12\/20<\/b>/);
+ assert.deepEqual(weekly.services.map(item=>item.date),['2026-10-11','2026-10-18','2026-10-25','2026-11-01','2026-11-08','2026-11-15','2026-11-22','2026-11-29','2026-12-06','2026-12-13','2026-12-20','2026-12-27','2027-01-03']);
+ const next=JSON.parse(read('worship/2027-01-03/materials.json'));
+ assert.equal(next.date,'2027-01-03');
+ assert.equal(next.scripture,'열왕기상 1:22–31');
+ assert.equal(next.slides.length,42); // 2026-12-27 소유자 지시: 악보 화면 포함 공개
+ assert.equal(next.slides[17].title,'맹세한 대로 오늘 이루리라');
+ assert.equal(next.slides[19].title,'1 | 침묵을 깨는 증언 (22–27절)');
+ const bulletin=read('worship/2027-01-03/index.html');
+ assert.match(bulletin,/This Week’s Scripture for Meditation and Sharing<\/h3>/);assert.match(bulletin,/<th>일 <b>1\/3<\/b><\/th>/);assert.match(bulletin,/<th>토 <b>1\/9<\/b><\/th>/);
+ assert.doesNotMatch(bulletin,/<th>일 <b>12\/27<\/b>/);
  new Function(js);
 });
