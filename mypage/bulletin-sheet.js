@@ -18,6 +18,7 @@
   let date = '';
   let current = { bulletin: {}, songs: '' };
   let dirty = false;
+  let baseCommittee = null; // 열었을 때의 예배위원표 — 고친 칸만 사이트관리 배정에 저장한다(2026-12-28).
 
   function token() {
     try {
@@ -107,6 +108,7 @@
     const loaded = window.EkodiBulletinData && window.EkodiBulletinData.load ? await window.EkodiBulletinData.load().catch(() => null) : null;
     current = { bulletin: (loaded && loaded.bulletin) || {}, songs: (loaded && loaded.songs) || '' };
     makeEditable();
+    baseCommittee = fromSheets().b.committee;
     fit();
     dirty = false;
     say('글자를 눌러 바로 고치세요. 다 고치면 [저장]을 누릅니다.');
@@ -201,7 +203,10 @@
       if (!Array.isArray(rows) || !rows.length) throw new Error('이 날짜의 예배자료가 아직 없습니다. 먼저 [주보 편집 · 사진]에서 한 번 저장해 주세요.');
       current = { bulletin, songs: songs || current.songs };
       dirty = false;
-      say('저장했습니다. 웹 주보에 바로 반영되고, Google 주보 원본에도 1~2분 안에 같은 내용이 들어갑니다.');
+      let note = '';
+      try { if (baseCommittee && window.EkodiBulletinData?.pushRoster) { await window.EkodiBulletinData.pushRoster(baseCommittee, b.committee, token()); baseCommittee = b.committee; } }
+      catch { note = ' 다만 사이트관리 예배위원에는 저장하지 못했습니다.'; }
+      say('저장했습니다. 웹 주보에 바로 반영되고, Google 주보 원본에도 1~2분 안에 같은 내용이 들어갑니다.' + note);
     } catch (error) {
       say(error.message || '저장에 실패했습니다.');
     } finally {

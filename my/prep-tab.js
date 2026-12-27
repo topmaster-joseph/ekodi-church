@@ -63,7 +63,7 @@
     });
     await Promise.all([
       script('/ekodichurch/mypage/app.js?v=20261220-prevweek'),
-      script('/ekodichurch/mypage/bulletin-sheet.js?v=2026122602')
+      script('/ekodichurch/mypage/bulletin-sheet.js?v=2026122801')
     ]);
     bulletinFirst(wrap);
   }
