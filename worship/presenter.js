@@ -11,7 +11,6 @@
   if (qs.get('view') !== 'operator' || window.EkodiPresenter3) return;
   window.EkodiPresenter3 = true;
   const MYPAGE = qs.get('embed') === 'mypage';
-  const STUDIO = '/live/church/?mode=studio&activity=sunday&embed=church-mypage';
   const date = (location.pathname.match(/\/(\d{4}-\d{2}-\d{2})\//) || [])[1] || '';
 
   function build() {
@@ -67,11 +66,8 @@
         try { if (navigator.share) { await navigator.share({ title: '주일모임 발표 화면', url: url.href }); return; } } catch { return; }
         try { await navigator.clipboard.writeText(url.href); say('발표 화면 주소를 복사했습니다.'); } catch { window.prompt('발표 화면 주소', url.href); }
       } else if (act === 'live') {
-        const box = $('.pz-studio');
-        if (box.hidden) {
-          if (!box.firstChild) box.innerHTML = '<iframe title="EKODI 방송실" src="' + STUDIO + '" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe>';
-          box.hidden = false; b.textContent = '라이브방송 닫기';
-        } else { box.hidden = true; b.textContent = '라이브방송 열기'; }
+        // 방송 설정 칸(worship/broadcast-dock.js): 슬라이드는 그대로 두고 바로 아래에 펼친다.
+        if (window.EkodiBroadcastDock) window.EkodiBroadcastDock.toggle(); else say('방송 설정을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.');
       }
     });
 
@@ -106,12 +102,12 @@
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) stage.addEventListener('load', e => {
       if (e.target.classList && e.target.classList.contains('slide-picture')) e.target.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     }, true);
-    if (MYPAGE) fitFrame(main, $('.pz-studio'));
+    if (MYPAGE) fitFrame(main);
     return true;
   }
   // 마이페이지 안에서는 내용 높이만큼만 차지한다(바탕이 아래로 길어지지 않게, 2026-12-27 소유자 지시).
-  // 내용이 창보다 길거나 방송 화면을 열면 창 높이까지만 쓰고 안에서 움직여, 맨 아래 넘기기 줄이 늘 보이게 한다.
-  function fitFrame(main, studio) {
+  // 내용이 창보다 길면(방송 설정을 폈을 때 등) 창 높이까지만 쓰고 안에서 움직여, 맨 아래 넘기기 줄이 늘 보이게 한다.
+  function fitFrame(main) {
     let frame = null;
     try { frame = window.frameElement; } catch { /* 다른 사이트 안 */ }
     if (!frame) return;
@@ -120,11 +116,10 @@
       const h = main.offsetHeight;
       if (!h) return;
       const max = Math.max(480, host.innerHeight - 120);
-      const want = Math.ceil(studio.hidden ? Math.min(h, max) : max) + 'px';
+      const want = Math.ceil(Math.min(h, max)) + 'px';
       if (frame.style.height !== want) { frame.style.minHeight = '0'; frame.style.height = want; }
     };
     new ResizeObserver(fit).observe(main);
-    new MutationObserver(fit).observe(studio, { attributes: true, attributeFilter: ['hidden'] });
     host.addEventListener('resize', fit);
     fit();
   }
@@ -159,10 +154,10 @@
     + '.pz-preview .presentation{position:relative!important;top:auto!important;margin:0!important;min-height:0!important}'
     + 'body.pz .pz-preview .slide{width:100%;border:0}'
     + 'body.pz .pz-preview #stage-controls,body.pz .pz-preview .stage-controls,body.pz .pz-preview .sermon-title-languages{display:none!important}'
-    + '.pz-studio iframe{display:block;width:100%;height:70vh;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
+    + '.pz-studio iframe{display:block;width:100%;border:0;border-radius:10px;background:#fff}.pz-studio[hidden]{display:none}'
     + '.pz-status{min-height:44px;margin:0;padding:8px 0 8px 250px;text-align:right;line-height:1.3;color:#ffe4a6}'
     + 'body.pz-embed .topbar,body.pz-embed .mode-nav,body.pz-embed .wsh-header,body.pz-embed .wsh-footer,body.pz-embed footer{display:none!important}'
-    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "head" "talk" "show" "foot"}.pz-top h1{flex-basis:100%}.pz-links{padding-left:0;border-left:0}.pz-root button:where(:not(.slide-link)),.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}.pz-studio iframe{height:96vh}}'
+    + '@media(max-width:1000px),(pointer:coarse) and (orientation:portrait){.pz-root{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "head" "talk" "show" "foot"}.pz-top h1{flex-basis:100%}.pz-links{padding-left:0;border-left:0}.pz-root button:where(:not(.slide-link)),.pz-root .pz-links a,.pz-root .pz-bar a{min-height:46px;padding:4px 8px;font-size:15px}.pz-top h1{font-size:18px}}'
     // 휴대폰: 넘기기는 한 줄(이전 · 번호 · 다음), 순서 고르기는 그 위, 버튼은 두 칸씩 — 글자가 꺾이지 않게(2026-12-27 소유자 지시).
     + '@media(max-width:560px){body.pz main{padding:10px 8px!important}.pz-root{gap:12px}'
     + '.pz-tools,.pz-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}.pz-links{grid-template-columns:repeat(3,minmax(0,1fr))}.pz-foot{margin:0 -8px -10px;padding:8px 8px 0}.pz-status{min-height:42px;padding-left:0}.pz-status:not(:empty){padding-bottom:42px}.pz-root .pz-links a{font-size:14px;white-space:nowrap;padding:4px 2px}'
