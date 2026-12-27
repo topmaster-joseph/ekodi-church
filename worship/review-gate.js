@@ -264,7 +264,7 @@
 (() => {
   if (new URLSearchParams(location.search).get('view') !== 'operator' || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/presenter.js?v=2026122701';
+  s.src = '/ekodichurch/worship/presenter.js?v=2026122702';
   s.defer = true;
   document.head.appendChild(s);
 })();
