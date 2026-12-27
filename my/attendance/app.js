@@ -14,17 +14,20 @@ function normalize(raw,currentSession={}){
   return{accessToken:raw?.access_token||raw?.accessToken||currentSession.accessToken||'',refreshToken:raw?.refresh_token||raw?.refreshToken||currentSession.refreshToken||'',expiresAt:Number(raw?.expires_at||raw?.expiresAt||0)||Math.floor(Date.now()/1000)+Number(raw?.expires_in||3600),user:{id:user.id||'',email:user.email||''}};
 }
 function stored(){
+  // 2026-12-27: 이전 교인 세션(own)이 만료돼 있으면 마이페이지가 쓰는 최신 로그인(sb-*-auth-token)을 고른다 — 로그인했는데 「로그인」 버튼이 뜨던 문제.
+  const list=[];
   try{
     const own=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
-    if(own?.accessToken)return own;
+    if(own?.accessToken)list.push(own);
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i)||'';if(!/^sb-.*-auth-token$/.test(key))continue;
       const raw=JSON.parse(localStorage.getItem(key)||'null');
       const candidate=raw?.currentSession||raw?.session||raw;
-      if(candidate?.access_token)return normalize(candidate);
+      if(candidate?.access_token)list.push(normalize(candidate));
     }
   }catch{}
-  return null;
+  list.sort((a,b)=>Number(b.expiresAt||0)-Number(a.expiresAt||0));
+  return list[0]||null;
 }
 function save(value){session=value;localStorage.setItem(SESSION_KEY,JSON.stringify(value));}
 async function authRequest(path,body){
