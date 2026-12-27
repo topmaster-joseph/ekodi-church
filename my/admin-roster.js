@@ -9,7 +9,7 @@
   const host = document.getElementById('adminRoster');
   const panel = document.getElementById('panel-admin');
   if (!host || !panel) return;
-  const ROLES = ['예배안내', '예배인도', '대표기도', '말씀선포', '식사준비'];
+  const ROLES = ['예배안내', '예배인도', '대표기도', '말씀선포', '식사준비', '경배찬양'];
   const STATUS = { active: '등록', newcomer: '새가족', inactive: '비활동', transferred: '이명(전출)', deceased: '별세' };
   const BAPTISM = { none: '없음', infant: '유아세례', catechumen: '학습', confirmed: '입교', baptized: '세례' };
   const ERR = { MEMBER_HAS_RECORDS: '헌금·출결 기록이 있는 교적은 삭제할 수 없습니다. 중복이면 「합치기」로 정리해 주세요.', MERGE_TWO_ACCOUNTS: '서로 다른 로그인 계정에 연결된 두 교적은 합칠 수 없습니다.', ROLE_NOT_ALLOWED: '이 작업 권한이 없습니다.', NAME_REQUIRED: '이름을 입력해 주세요.', INVALID_DATE: '날짜 형식을 확인해 주세요.', INVALID_EMAIL: '이메일 형식을 확인해 주세요.' };
@@ -134,10 +134,11 @@
 
   // ── 예배위원 명부 ──────────────────────────────────────────
   const committee = el('section', 'ar-section');
-  committee.append(el('h3', '', '예배위원'), el('p', 'ar-help', '주일마다 역할별 담당자를 「교인명부」(구글시트 원장) 명단에서 골라 배정합니다. 고르면 바로 저장됩니다.'));
+  committee.append(el('h3', '', '예배위원'), el('p', 'ar-help', '주일마다 역할별 담당자를 「교인명부」(구글시트 원장) 명단에서 골라 배정합니다. 고르면 바로 저장되고, 준비된 주보의 예배위원표와 예배순서도 함께 바뀝니다.'));
   const comFlash = el('p', 'ar-flash'); comFlash.setAttribute('role', 'status');
   const comGrid = el('div', 'ar-committee');
-  committee.append(comFlash, comGrid);
+  const comCheck = el('p', 'ar-help'); comCheck.setAttribute('role', 'status');
+  committee.append(comFlash, comCheck, comGrid);
   let assigned = [];
   const kst = () => new Date(Date.now() + 9 * 3600e3);
   function sundays(n) {
@@ -170,10 +171,76 @@
     assigned = await api('table=church_worship_committee&from=' + days[0] + '&to=' + days[days.length - 1]);
     await fillDefaults(days);
     renderCommittee(days);
+    await checkBulletins(days);
+  }
+  // 2026-12-28 소유자 지시: 사이트관리 예배위원과 주보 예배위원표를 날짜별로 맞춘다.
+  const MATERIALS = API.split('/functions/')[0] + '/rest/v1/church_worship_materials';
+  const PUBLIC_KEY = 'sb_publishable_0QjB0WzZbjrd-FJ5D5cR7A_xUkXyOY_';
+  const mdOf = day => day.slice(5).replace('-', '/');
+  async function materials(query, init = {}) {
+    const t = await token(); if (!t) throw new Error('AUTH_REQUIRED');
+    const r = await fetch(MATERIALS + '?service_type=eq.sunday&' + query, { cache: 'no-store', ...init, headers: { apikey: PUBLIC_KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json', Prefer: 'return=representation' } });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
+  // 표의 한 칸을 바꾼 새 표. 그 날짜 칸이 없으면 뒤에 만든다. 바뀐 것이 없으면 null.
+  function withName(table, day, role, name) {
+    if (!Array.isArray(table) || table.length < 2 || !Array.isArray(table[0])) return null;
+    const next = table.map(r => [...r]);
+    const row = next.slice(1).find(r => String(r[0] || '').replace(/\s/g, '') === role); if (!row) return null;
+    let col = next[0].findIndex(h => String(h || '').trim().split('/').map(v => v.padStart(2, '0')).join('/') === mdOf(day));
+    if (col < 1) { col = next[0].length; next.forEach((r, i) => { r[col] = i ? '' : mdOf(day); }); }
+    if (String(row[col] || '').trim() === name) return null;
+    row[col] = name;
+    return next;
+  }
+  // 준비된 주보 가운데 이 날짜가 표에 들어가는 주(그 주일부터 4주 뒤까지)에 새 이름을 넣는다.
+  async function syncBulletins(changes) {
+    if (!changes.length) return 0;
+    const first = kst(); first.setUTCDate(first.getUTCDate() - first.getUTCDay());
+    const last = changes.map(c => c.service_date).sort().pop();
+    const list = await materials('select=service_date,bulletin&service_date=gte.' + first.toISOString().slice(0, 10) + '&service_date=lte.' + last);
+    let n = 0;
+    for (const item of list) {
+      let table = item.bulletin?.committee, changed = false;
+      for (const c of changes) {
+        const gap = (Date.parse(c.service_date) - Date.parse(item.service_date)) / 864e5;
+        if (gap < 0 || gap > 28) continue;
+        const next = withName(table, c.service_date, c.role, c.person_name || '확인필요');
+        if (next) { table = next; changed = true; }
+      }
+      if (!changed) continue;
+      const at = new Date().toISOString();
+      const bulletin = { ...item.bulletin, committee: table, _pendingOriginal: { at, from: 'committee' } };
+      delete bulletin._sync;
+      const prayer = changes.find(c => c.service_date === item.service_date && c.role === '대표기도');
+      if (prayer) bulletin.prayer = prayer.person_name || '';
+      const out = await materials('service_date=eq.' + item.service_date, { method: 'PATCH', body: JSON.stringify({ bulletin, updated_at: at }) });
+      if (!out.length) throw new Error('403');
+      n++;
+    }
+    return n;
+  }
+  // 날짜별 대조: 주보 표에 이미 있는 칸만 비교해 다른 곳을 알려 주고, 버튼으로 사이트관리 기준에 맞춘다.
+  async function checkBulletins(days) {
+    try {
+      const list = await materials('select=service_date,bulletin&service_date=gte.' + days[0] + '&service_date=lte.' + days[days.length - 1]);
+      const diff = new Map();
+      for (const item of list) for (const a of assigned) {
+        const table = item.bulletin?.committee; const gap = (Date.parse(a.service_date) - Date.parse(item.service_date)) / 864e5;
+        if (!a.person_name || gap < 0 || gap > 28 || !Array.isArray(table?.[0])) continue;
+        const col = table[0].indexOf(mdOf(a.service_date)); const row = table.slice(1).find(r => String(r[0] || '').replace(/\s/g, '') === a.role);
+        if (col > 0 && row && String(row[col] || '').trim() !== a.person_name) diff.set(a.service_date + a.role, { ...a, inBulletin: String(row[col] || '').trim() || '빈칸' });
+      }
+      if (!diff.size) { comCheck.textContent = '주보 예배위원표와 날짜별로 일치합니다.'; return; }
+      const fix = el('button', 'ar-btn', '사이트관리 기준으로 주보 맞추기'); fix.type = 'button';
+      fix.onclick = async () => { fix.disabled = true; try { await syncBulletins([...diff.values()]); await checkBulletins(days); } catch (err) { comCheck.textContent = '주보를 바꾸지 못했습니다. (' + err.message + ')'; } };
+      comCheck.replaceChildren('주보와 다른 칸: ' + [...diff.values()].map(d => mdOf(d.service_date) + ' ' + d.role + ' (배정 ' + d.person_name + ' · 주보 ' + d.inBulletin + ')').join(', ') + ' ', fix);
+    } catch (err) { comCheck.textContent = '주보와 비교하지 못했습니다. (' + err.message + ')'; }
   }
   // 2026-12-27 소유자 지시: 빈 칸 기본값 — 예배안내·식사준비 박은희, 예배인도·말씀선포 정찬균,
   // 대표기도는 2027년 1월 첫 주일(1/3)부터 정결 → 정진 → 정성 순서로 돌아간다. 이미 고른 칸은 바꾸지 않는다.
-  const DEFAULTS = { 예배안내: '박은희', 식사준비: '박은희', 예배인도: '정찬균', 말씀선포: '정찬균' };
+  const DEFAULTS = { 예배안내: '박은희', 식사준비: '박은희', 예배인도: '정찬균', 말씀선포: '정찬균', 경배찬양: '박은희' };
   const PRAYER = { start: '2027-01-03', order: ['정결', '정진', '정성'] };
   function defaultFor(day, role) {
     if (DEFAULTS[role]) return DEFAULTS[role];
@@ -216,7 +283,9 @@
           const name = s.value; const m = name ? linkedMember(name) : null;
           const payload = { service_date: day, role, person_name: name, member_id: m ? m.id : null, sort_order: ROLES.indexOf(role) };
           try { await api('table=church_worship_committee', 'POST', payload); comFlash.textContent = day + ' ' + role + ' 저장'; assigned = assigned.filter(a => !(a.service_date === day && a.role === role)).concat(payload.person_name ? [payload] : []); }
-          catch (err) { comFlash.textContent = msg(err); }
+          catch (err) { comFlash.textContent = msg(err); return; }
+          try { const n = await syncBulletins([payload]); if (n) comFlash.textContent += ' · 주보 ' + n + '건에도 반영'; await checkBulletins(days); }
+          catch (err) { comFlash.textContent += ' · 주보에는 반영하지 못했습니다. (' + err.message + ')'; }
         };
         const td = el('td'); td.append(s); tr.append(td);
       }

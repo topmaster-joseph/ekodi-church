@@ -269,6 +269,7 @@
     const name = fromRoster || (/확인\s*필요/.test(inTable) ? '' : inTable) || saved;
     $('prayer').value = name; putPrayer(name);
     const tableChanged = applyCommittee();
+    if (committeeRows.length) baseCommittee = fromPage().committee;
     if (!current.exists || (!tableChanged && name === saved)) return;
     try {  // 배정이 바뀐 것만 주보 자료에 바로 반영(다른 편집 중인 글은 건드리지 않음)
       const bulletin = { ...current.bulletin, committee: fromPage().committee, prayer: name };
@@ -276,11 +277,15 @@
       say('예배위원 배정을 주보에 반영했습니다.');
     } catch { /* 권한 없으면 화면에만 표시 */ }
   }
+  // 표에서 고친 이름(대표기도 포함)을 사이트관리 예배위원 배정에도 저장한다. 배정을 불러오지 못했으면 건드리지 않는다.
+  let baseCommittee = null;
   async function savePrayerToRoster(name) {
-    if (!name || name === committeeName(date, '대표기도')) return;
+    if (name) putPrayer(name);
+    if (!baseCommittee) return;
     const t = await freshKey(); if (!t) return;
-    const r = await fetch(PASTOR_API + '?table=church_worship_committee', { method: 'POST', cache: 'no-store', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ service_date: date, role: '대표기도', person_name: name, member_id: null, sort_order: 2 }) });
-    if (r.ok) committeeRows = committeeRows.filter(a => !(a.service_date === date && a.role === '대표기도')).concat([{ service_date: date, role: '대표기도', person_name: name }]);
+    const now = fromPage().committee;
+    await data.pushRoster(baseCommittee, now, t);
+    baseCommittee = now;
   }
   function songsText() {
     // Keep slots this editor has no field for (입례·회개·말씀·파송찬송 synced
@@ -412,7 +417,8 @@
       const reading = $('scripture').value.trim();
       if (reading) bulletin.order = { ...(current.bulletin && current.bulletin.order), [READING]: reading };
       bulletin.prayer = $('prayer').value.trim();
-      try { await savePrayerToRoster(bulletin.prayer); applyCommittee(); } catch { /* 예배위원 배정 저장 실패는 주보 저장을 막지 않음 */ }
+      let rosterNote = '';
+      try { await savePrayerToRoster(bulletin.prayer); } catch { rosterNote = ' 다만 사이트관리 예배위원에는 저장하지 못했습니다.'; }
       putPrayer(bulletin.prayer); bulletin.committee = fromPage().committee;
       delete bulletin._sync;
       const songs = songsText();
@@ -420,7 +426,7 @@
       current.bulletin = bulletin; current.songs = songs; current.exists = true;
       setEditing(true);
       data.render(bulletin, current.photo_url, songs);
-      say('저장했습니다. 공개하면 이 내용 그대로 보입니다.');
+      say('저장했습니다. 공개하면 이 내용 그대로 보입니다.' + rosterNote);
     } catch (error) { say(error.message || '저장에 실패했습니다.'); } finally { $('save').disabled = false; }
   });
   $('reload').addEventListener('click', async () => {

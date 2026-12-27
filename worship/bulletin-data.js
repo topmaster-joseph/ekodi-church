@@ -315,6 +315,47 @@
     // 예배순서 「대표기도」 맡은이 = 예배위원표의 이번 주 대표기도.
     const prayer = col > 0 ? String((committee.find(r => slot(r[0]) === '대표기도') || [])[col] || '').trim() : '';
     if (prayer && !/확인\s*필요/.test(prayer)) showPrayer(prayer);
+    if (date >= '2026-12-27' && col > 0) showStaff(role => { const v = String((committee.find(r => slot(r[0]) === role) || [])[col] || '').trim(); return /확인\s*필요/.test(v) ? '' : v; });
+  }
+  // 예배순서의 인도자(예배부름·교회소식)와 설교자(말씀선포)도 그 주일 예배위원 이름으로 보인다(2026-12-28 소유자 지시).
+  // 인도자는 빈 가운데 칸에 이름, 말씀선포는 가운데 칸이 설교 제목이라 오른쪽 칸에 이름.
+  function showStaff(nameOf) {
+    document.querySelectorAll('.bp-order table tr').forEach(tr => {
+      const detail = tr.querySelector('.bp-detail');
+      const last = tr.children[tr.children.length - 1];
+      if (!detail || !last || last === detail) return;
+      if (last.textContent.trim() === '인도자' && (!detail.textContent.trim() || detail.dataset.staff)) {
+        const name = nameOf('예배인도');
+        if (name) { detail.textContent = name; detail.dataset.staff = '1'; }
+      } else if (last.dataset.staff || last.textContent.trim() === '설교자') {
+        const name = nameOf('말씀선포');
+        if (name) { last.textContent = name; last.dataset.staff = '1'; }
+      }
+    });
+  }
+  // 주보 표에서 사람이 고친 칸(before → after)만 사이트관리 예배위원 배정에도 저장한다. 저장된 칸 수를 돌려준다.
+  const ROSTER_API = SUPABASE_URL + '/functions/v1/church-pastor-api?table=church_worship_committee';
+  const ROSTER_ROLES = ['예배안내', '예배인도', '대표기도', '말씀선포', '식사준비', '경배찬양'];
+  function committeeChanges(before, after) {
+    const cells = t => { const m = new Map(); const h = (t && t[0]) || []; (t || []).slice(1).forEach(r => r.forEach((v, i) => { if (i && /^\d{1,2}\/\d{1,2}$/.test(String(h[i] || '').trim())) m.set(slot(r[0]) + '|' + String(h[i]).trim(), String(v || '').trim()); })); return m; };
+    const old = cells(before), out = [];
+    cells(after).forEach((name, k) => {
+      const [role, md] = k.split('|');
+      if (!ROSTER_ROLES.includes(role) || !name || /확인\s*필요/.test(name) || old.get(k) === name) return;
+      const [m, d] = md.split('/').map(Number), month = Number(date.slice(5, 7));
+      const year = Number(date.slice(0, 4)) + (m + 6 < month ? 1 : m > month + 6 ? -1 : 0);
+      out.push({ service_date: year + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'), role, person_name: name, member_id: null, sort_order: ROSTER_ROLES.indexOf(role) });
+    });
+    return out;
+  }
+  async function pushRoster(before, after, bearer) {
+    let saved = 0;
+    for (const row of committeeChanges(before, after)) {
+      const r = await fetch(ROSTER_API, { method: 'POST', cache: 'no-store', headers: { authorization: 'Bearer ' + bearer, 'content-type': 'application/json' }, body: JSON.stringify(row) });
+      if (!r.ok) throw new Error('예배위원 배정 저장 실패 (' + r.status + ')');
+      saved++;
+    }
+    return saved;
   }
   function showPrayer(name) {
     const tr = [...document.querySelectorAll('.bp-order table tr')].find(r => slot(r.children[0] && r.children[0].textContent) === '대표기도');
@@ -432,7 +473,7 @@
     return row;
   }
   // The in-page editor (bulletin-editor.js, reviewers only) re-renders through this.
-  window.EkodiBulletinData = { date, render, load, parseSongs, fitColumns, showPrayer, allowedImage: ALLOWED_IMAGE };
+  window.EkodiBulletinData = { date, render, load, parseSongs, fitColumns, showPrayer, pushRoster, allowedImage: ALLOWED_IMAGE };
   // 예배준비실 (mypage/bulletin-sheet.js) loads it itself, after the sheets are in place.
   if (!(script && script.dataset.manual)) load().catch(() => { /* keep the prepared bulletin */ });
 })();
