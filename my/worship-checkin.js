@@ -7,8 +7,18 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(location.search);
-  const date = params.get('w') || '';
+  let date = params.get('w') || '';
   if (params.get('checkin') !== 'worship' || !/^20\d{2}-\d{2}-\d{2}$/.test(date)) return;
+  // 2026-12-27: 지난 주보(예: 12/20)의 QR이나 저장된 옛 주소로 들어와도 이번 주일(오늘이 주일이면 오늘) 출석으로 맞춘다.
+  {
+    const now = new Date(Date.now() + 9 * 3600e3);
+    const sunday = new Date(now); sunday.setUTCDate(now.getUTCDate() - now.getUTCDay());
+    const current = sunday.toISOString().slice(0, 10);
+    if (date < current) {
+      date = current; params.set('w', date);
+      try { history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); } catch { /* 주소 표시만 못 바꿈 */ }
+    }
+  }
   const panel = document.getElementById('panel-records');
   if (!panel) return;
 
