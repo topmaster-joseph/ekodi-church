@@ -32,8 +32,10 @@
     {
       "title": "Praise & Worship",
       "kicker": "경배찬양",
-      "lines": [],
-      "image": "./slides/02.webp",
+      "lines": [
+        "예수 피를 힘입어, 믿음으로 서리라"
+      ],
+      "image": "./slides/02.webp?v=1227",
       "sourcePage": 2
     },
     {
@@ -112,9 +114,9 @@
       "title": "Hymn before the Sermon",
       "kicker": "말씀찬송",
       "lines": [
-        "찬양곡: 확인필요"
+        "예수로 나의 구주 삼고"
       ],
-      "image": "./slides/10.webp",
+      "image": "./slides/10.webp?v=1227",
       "sourcePage": 19
     },
     {
@@ -300,8 +302,10 @@
     {
       "title": "Hymn of Commitment",
       "kicker": "결단찬송",
-      "lines": [],
-      "image": "./slides/21.webp",
+      "lines": [
+        "나의 갈 길 다 가도록"
+      ],
+      "image": "./slides/21.webp?v=1227",
       "sourcePage": 31
     },
     {
@@ -315,9 +319,9 @@
       "title": "Sending Hymn *",
       "kicker": "파송찬송",
       "lines": [
-        "이 땅의 황무함을 보소서"
+        "주 믿는 사람 일어나"
       ],
-      "image": "./slides/23.webp",
+      "image": "./slides/23.webp?v=1227",
       "sourcePage": 35
     },
     {

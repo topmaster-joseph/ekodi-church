@@ -100,17 +100,32 @@
     return say(KIND + ' 찬양곡 입력', '모임 날짜를 선택해 주세요.', el('div', { className: 'dates' }, ...buttons), people ? team(people) : null);
   }
 
+  // 날짜를 지정해 들어왔는데 로그인이 필요하면, 로그인하고 돌아온 뒤 그 날짜를 바로 연다(10분 안, 한 번만).
+  const WANT = 'ekodi:praise:want:' + SITE;
+  const keepDate = () => { try { const d = picked(); if (d) sessionStorage.setItem(WANT, JSON.stringify({ d, at: Date.now() })); } catch { /* 저장소가 막힌 브라우저 */ } };
+  const backDate = () => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(WANT) || 'null'); sessionStorage.removeItem(WANT);
+      return v && Date.now() - v.at < 6e5 && dates(SERVICE).includes(v.d) ? v.d : '';
+    } catch { return ''; }
+  };
+
   // 고정 주소로 들어왔을 때: 로그인·권한 확인 → 날짜 선택 → 그 날짜의 입력 토큰. 화면을 대신 그렸으면 ''.
   async function open() {
     const brand = document.getElementById('siteName'); if (brand) brand.textContent = ORG;
     document.title = '찬양설정 · ' + ORG + ' ' + KIND;
     // 로그인에서 돌아올 때 붙는 일회용 값은 쓰지 않고 지운다(같은 사이트에 저장된 로그인을 쓴다).
-    if (/ekodi_token=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (/ekodi_token=/.test(location.hash) || !picked()) {
+      const d = picked() || backDate();
+      history.replaceState(null, '', location.pathname + location.search + (d ? '#d=' + d : ''));
+    }
     try {
       const signed = typeof root.ekodiChurchToken === 'function' ? await root.ekodiChurchToken() : '';
+      if (!signed) keepDate();
       if (!signed) return say('로그인이 필요합니다', KIND + ' 찬양곡은 등록된 찬양 담당자나 운영관리자 계정으로 입력합니다.', login());
       const access = await rpc('worship_praise_dates', { p_service_type: SERVICE });
       if (!access?.allowed) {
+        keepDate();
         const who = signedAs();
         return say('다른 계정으로 로그인해 주세요', (who ? '지금은 「' + who + '」 상태입니다. ' : '') + '이 계정은 찬양 담당자로 등록되어 있지 않습니다. 등록된 계정으로 로그인하면 바로 입력할 수 있습니다.', login(true),
           el('p', { className: 'hint', textContent: '아직 등록되지 않았다면 사용하는 로그인 이메일을 목사님께 알려 주세요.' }));
