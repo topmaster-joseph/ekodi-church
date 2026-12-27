@@ -78,27 +78,39 @@ function renderTabs(){
 function show(id){
   saveSlotFromDom();
   active=id;renderTabs();
-  $('panelSlides').hidden=id!=='@slides';$('panelOrder').hidden=id!=='@order';$('panelSlot').hidden=id.startsWith('@');
-  if(id==='@order')renderOrder();
-  if(!id.startsWith('@'))renderSlot();
+  // 찬양 자리는 따로 화면을 바꾸지 않고 전체 순서의 그 줄 바로 아래에 펼친다(2026-12-27 소유자 지시).
+  $('panelSlides').hidden=id!=='@slides';$('panelOrder').hidden=id==='@slides';
+  renderOrder();
+  if(!id.startsWith('@')){renderSlot();$('panelSlot').scrollIntoView({block:'nearest'})}
   document.querySelector(`[data-tab="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest',inline:'center'});
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+// 펼쳐진 찬양 자리를 다시 누르면 접는다.
+function toggle(id,where){
+  show(id===active&&!id.startsWith('@')?'@order':id);
+  $(where).querySelector(`[data-tab="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)toggle(b.dataset.tab,'tabs')});
 
 // ── 전체 순서 ──────────────────────────────────────
 function renderOrder(){
-  $('orderList').innerHTML=orderRows.map(r=>{
+  // 입력칸(panelSlot)은 하나뿐이라, 목록을 다시 그리기 전에 밖으로 빼 두었다가 펼친 줄 아래에 넣는다.
+  const panel=$('panelSlot');panel.hidden=true;$('panelOrder').append(panel);
+  const extra=slots.filter(k=>!orderRows.some(r=>r.song&&r.name===k)).map(name=>({name,song:true}));
+  $('orderList').innerHTML=[...orderRows,...extra].map(r=>{
     if(!r.song)return `<li class="plain"><span>${esc(r.name)}${r.detail?` <small>${esc(r.detail)}</small>`:''}</span><em>${esc(r.who)}</em></li>`;
     const list=slotList(r.name).filter(s=>s.title||s.image_path||s.file);
     const songs=list.length?list.map(s=>`<span class="chip">${esc(s.title||'(제목 없음)')}${s.image_path||s.file?' <i>이미지</i>':''}</span>`).join(''):'<span class="empty">곡 미정</span>';
-    return `<li class="song-row"><button type="button" data-tab="${esc(r.name)}"><span><b>${esc(r.name)}</b><span class="chips">${songs}</span></span><em>입력 ›</em></button></li>`;
+    const open=r.name===active;
+    return `<li class="song-row${open?' open':''}"><button type="button" data-tab="${esc(r.name)}" aria-expanded="${open}" aria-controls="panelSlot"><span><b>${esc(r.name)}</b>${open?'':`<span class="chips">${songs}</span>`}</span><em>${open?'접기 ▴':'펼치기 ▾'}</em></button></li>`;
   }).join('');
+  const row=$('orderList').querySelector('.song-row.open');
+  if(row){row.append(panel);panel.hidden=false}
 }
-$('orderList').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+$('orderList').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)toggle(b.dataset.tab,'orderList')});
 
 // ── 찬양 자리 ──────────────────────────────────────
 function renderSlot(){
-  $('slotTitle').textContent=active;
+  $('panelSlot').setAttribute('aria-label',active+' 곡 입력');
   const list=$('songs');list.replaceChildren();
   const items=slotList(active);
   if(!items.length)items.push({title:'',note:'',image_path:null});
@@ -120,7 +132,7 @@ function saveSlotFromDom(){
 }
 function showThumb(li,url){const img=li.querySelector('.thumb');img.src=url;img.hidden=false;li.querySelector('.clear-image').hidden=false;li.querySelector('.saved-image').hidden=true}
 function clearThumb(li){li.querySelector('.saved-image').hidden=true;const img=li.querySelector('.thumb');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src');img.hidden=true;li.querySelector('.clear-image').hidden=true;li.dataset.image='';li._file=null;li.querySelector('.file-input').value=''}
-function updateCount(){const n=$('songs').children.length;$('slotCount').textContent=n?n+'곡':'';saveSlotFromDom();$('addSong').disabled=total()>=MAX_SONGS;renderTabs()}
+function updateCount(){saveSlotFromDom();$('addSong').disabled=total()>=MAX_SONGS;renderTabs()}
 
 $('addSong').addEventListener('click',()=>{
   saveSlotFromDom();if(total()>=MAX_SONGS){setState('찬양은 모두 합쳐 최대 '+MAX_SONGS+'곡까지 넣을 수 있습니다.');return}
