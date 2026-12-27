@@ -264,7 +264,7 @@
 (() => {
   if (new URLSearchParams(location.search).get('view') !== 'operator' || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/presenter.js?v=2026122803';
+  s.src = '/ekodichurch/worship/presenter.js?v=2026122804';
   s.defer = true;
   document.head.appendChild(s);
 })();
@@ -273,7 +273,7 @@
 (() => {
   if (!/^(operator|stage|vertical)$/.test(new URLSearchParams(location.search).get('view') || '') || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/camera-overlay.js?v=2026122801';
+  s.src = '/ekodichurch/worship/camera-overlay.js?v=2026122802';
   s.defer = true;
   document.head.appendChild(s);
 })();
