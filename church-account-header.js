@@ -146,18 +146,28 @@
   }
   function shortName(value) {
     const normalized = String(value || '').replace(/\s+/g, ' ').trim();
-    const chars = Array.from(normalized || 'EKODI 회원');
+    const chars = Array.from(normalized);
     return chars.length > 12 ? chars.slice(0, 12).join('') + '…' : chars.join('');
   }
   function safeName(profile, user) {
     const metadata = user?.user_metadata || {};
     // Never expose the email address, database UUID, access token or provider alias.
     return String(profile?.profile?.display_name || metadata.display_name ||
-      metadata.full_name || metadata.name || 'EKODI 회원').replace(/\s+/g, ' ').trim();
+      metadata.full_name || metadata.name || '').replace(/\s+/g, ' ').trim();
+  }
+  // CHURCH-HEADER-NAME-001 (2026-12-27): 이름을 확인하는 동안이나 확인이 늦을 때 「EKODI 회원」으로 바뀌어 보이지 않게,
+  // 이 탭에서 이미 확인한 같은 계정의 이름을 쓴다. 이름이 없는 계정은 「내 정보」로 보인다.
+  const NAME_KEY = 'ekodi-church-account-name-v1';
+  function knownName(id) {
+    try { const saved = JSON.parse(sessionStorage.getItem(NAME_KEY) || 'null'); return saved?.id === id ? String(saved.name || '') : ''; } catch { return ''; }
+  }
+  function keepName(id, value) {
+    try { if (value) sessionStorage.setItem(NAME_KEY, JSON.stringify({ id, name: value })); else sessionStorage.removeItem(NAME_KEY); } catch { /* 저장하지 못해도 이름 표시는 그대로다. */ }
   }
   function member(value) {
-    name.textContent = shortName(value);
-    name.title = shortName(value) + ' · 마이페이지';
+    const label = shortName(value) || '내 정보';
+    name.textContent = label;
+    name.title = label + ' · 마이페이지';
     name.setAttribute('aria-label', name.title);
     login.hidden = true;
     signed.hidden = false;
@@ -220,7 +230,7 @@
       const user = await response.json();
       if (version !== generation || !user?.id || user.id !== read().session?.user?.id ||
           read().token !== token) return;
-      member(safeName(null, user));
+      member(knownName(user.id) || safeName(null, user));
       void showAdmin(token, version);
       // The server-owned Person display name overrides optional provider metadata.
       try {
@@ -229,7 +239,11 @@
         });
         if (!profileResponse.ok) return;
         const profile = await profileResponse.json();
-        if (version === generation && read().token === token) member(safeName(profile, user));
+        if (version === generation && read().token === token) {
+          const verified = safeName(profile, user);
+          keepName(user.id, verified);
+          member(verified);
+        }
       } catch { /* Verified provider display name remains visible. */ }
     } catch {
       if (version === generation) guest();
@@ -252,6 +266,7 @@
     } catch { /* Local sign-out must still work without network access. */ }
     try {
       if (read().token === previous.token) localStorage.removeItem(KEY);
+      keepName('', '');
     } catch {}
     window.dispatchEvent(new Event('ekodi:auth-state'));
     window.dispatchEvent(new Event('ekodi:auth-logout'));
