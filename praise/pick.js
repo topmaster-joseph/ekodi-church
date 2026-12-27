@@ -87,17 +87,13 @@
     draw(people);
     return el('section', { className: 'team-box' }, el('h2', { textContent: ORG + ' 찬양 담당자' }), el('p', { className: 'hint', textContent: '여기 등록된 계정은 ' + ORG + ' ' + KIND + ' 찬양곡만 입력할 수 있습니다.' }), list, form, flash);
   }
-  function choose(rows, people) {
-    const list = dates(SERVICE);
+  // 날짜 선택박스(2026-12-27 소유자 지시): 목록 화면을 거치지 않고, 고르면 그 날짜의 순서가 바로 보인다.
+  function choices(rows) {
     const at = Object.fromEntries(rows.map(r => [r.service_date, r]));
-    const buttons = list.map((d, i) => {
+    return dates(SERVICE).map((d, i) => {
       const n = ORDER.parseSongs(at[d]?.songs).filter(s => s.title && !/확인\s*필요/.test(s.title)).length;
-      const b = el('button', { type: 'button', onclick: () => { location.hash = 'd=' + d; } },
-        el('b', { textContent: day(d) + (i === 0 ? ' 이번 주' : i === 1 ? ' 다음 주' : '') }), el('span', { textContent: at[d]?.title || '' }), el('em', { textContent: n ? n + '곡 입력' : '아직 없음' }));
-      b.dataset.date = d;
-      return b;
+      return { date: d, label: day(d) + (i === 0 ? ' 이번 주' : i === 1 ? ' 다음 주' : '') + ' · ' + (n ? n + '곡' : '아직 없음') };
     });
-    return say(KIND + ' 찬양곡 입력', '모임 날짜를 선택해 주세요.', el('div', { className: 'dates' }, ...buttons), people ? team(people) : null);
   }
 
   // 날짜를 지정해 들어왔는데 로그인이 필요하면, 로그인하고 돌아온 뒤 그 날짜를 바로 연다(10분 안, 한 번만).
@@ -130,14 +126,18 @@
         return say('다른 계정으로 로그인해 주세요', (who ? '지금은 「' + who + '」 상태입니다. ' : '') + '이 계정은 찬양 담당자로 등록되어 있지 않습니다. 등록된 계정으로 로그인하면 바로 입력할 수 있습니다.', login(true),
           el('p', { className: 'hint', textContent: '아직 등록되지 않았다면 사용하는 로그인 이메일을 목사님께 알려 주세요.' }));
       }
-      date = picked();
-      if (!date) return choose(access.rows || [], access.admin === true ? access.contributors || [] : null);
+      // 날짜를 정하지 않고 들어오면 가장 가까운 모임을 바로 연다.
+      date = picked() || dates(SERVICE)[0];
+      if (!picked()) history.replaceState(null, '', location.pathname + location.search + '#d=' + date);
       row = (access.rows || []).find(r => r.service_date === date) || null;
       const link = await rpc('worship_praise_issue_link', { p_service_type: SERVICE, p_service_date: date, p_rotate: false });
       if (!link?.token) throw new Error('입력 화면을 열지 못했습니다.');
       api.direct = true;
       api.admin = access.admin === true;
       api.name = text(access.name);
+      api.date = date;
+      api.choices = choices(access.rows || []);
+      api.team = api.admin ? team(access.contributors || []) : null;
       return link.token;
     } catch (error) {
       return say('잠시 연결할 수 없습니다', error.message, error.login ? login() : el('button', { type: 'button', textContent: '다시 시도', onclick: () => location.reload() }));
