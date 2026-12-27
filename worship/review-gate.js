@@ -269,6 +269,15 @@
   document.head.appendChild(s);
 })();
 
+// 발표 화면 위 카메라 영상(2026-12-27 소유자 지시): 진행화면에서 켜면 스크린·9:16 창에도 같은 자리에 나온다.
+(() => {
+  if (!/^(operator|stage|vertical)$/.test(new URLSearchParams(location.search).get('view') || '') || !/\/worship\/\d{4}-\d{2}-\d{2}\/$/.test(location.pathname)) return;
+  const s = document.createElement('script');
+  s.src = '/ekodichurch/worship/camera-overlay.js?v=2026122801';
+  s.defer = true;
+  document.head.appendChild(s);
+})();
+
 // 「예배 준비」 접기 메뉴 없애기(2026-12-26 소유자 지시): 진행자 · 현장·방송 16:9 · 인스타 9:16 을 같은 줄 탭으로 바로 보인다.
 (() => {
   'use strict';
