@@ -115,10 +115,32 @@
     if (!praiseOnly && !bar.querySelector('[data-church-presenter]')) {
       const go = document.createElement('button');
       go.type = 'button'; go.className = 'ekodi-admin-hub__group'; go.dataset.churchPresenter = '1'; go.textContent = '진행화면';
+      // 2026-12-27 소유자 지시: 새 창 대신 마이페이지 디자인을 유지한 채 메뉴 아래에 3단 진행화면(원고 · PPT · 방송화면)을 연다.
       go.addEventListener('click', () => {
         const d = new Date(Date.now() + 9 * 3600e3); d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7)); // 이번 주일(오늘이 주일이면 오늘)
-        window.open('/ekodichurch/worship/' + d.toISOString().slice(0, 10) + '/?view=operator', '_blank', 'noopener');
+        const src = '/ekodichurch/worship/' + d.toISOString().slice(0, 10) + '/?view=operator&embed=mypage';
+        let box = document.getElementById('church-presenter-inline');
+        if (!box) {
+          box = document.createElement('section');
+          box.id = 'church-presenter-inline'; box.className = 'church-presenter-inline';
+          box.innerHTML = '<div class="cpi-bar"><strong></strong><a target="_blank" rel="noopener">새 창으로 열기</a></div><iframe title="주일모임 진행화면" allow="camera; microphone; display-capture; autoplay; fullscreen"></iframe>';
+          (hubFrame || bar).after(box);
+          const st = document.createElement('style');
+          st.textContent = '.church-presenter-inline{margin:14px 0;border:1px solid #d9e1d9;border-radius:14px;background:#fff;overflow:hidden}'
+            + '.cpi-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #d9e1d9;font-size:14px}.cpi-bar a{color:#1d4836;font-weight:700}'
+            + '.church-presenter-inline iframe{display:block;width:100%;height:calc(100dvh - 120px);min-height:620px;border:0}';
+          document.head.append(st);
+        }
+        if (hubFrame) hubFrame.hidden = true;
+        box.hidden = false;
+        box.querySelector('strong').textContent = d.toISOString().slice(5, 10).replace('-', '/') + ' 주일모임 진행화면';
+        box.querySelector('a').href = src.replace('&embed=mypage', '');
+        const f = box.querySelector('iframe'); if (f.getAttribute('src') !== src) f.src = src;
+        bar.querySelectorAll('.ekodi-admin-hub__group').forEach(b => b.setAttribute('aria-selected', String(b === go)));
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      // 다른 메뉴를 누르면 진행화면을 접는다.
+      bar.addEventListener('click', e => { const t = e.target.closest('.ekodi-admin-hub__group'); if (t && t !== go) { const box = document.getElementById('church-presenter-inline'); if (box) box.hidden = true; } });
       bar.append(go);
     }
     categorize(host, bar);
