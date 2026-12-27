@@ -39,7 +39,7 @@ test('responsive layout centers header and footer; selected section hides oversi
  const html=await read('index.html');
  const css=await read('church-homepage-layout.css');
  const footer=await read('church-footer.css');
- assert.match(html,/<link rel="stylesheet" href="church-homepage-layout\.css">/);
+ assert.match(html,/<link rel="stylesheet" href="church-homepage-layout\.css(?:\?v=\w+)?">/);
  assert.match(css,/--church-content-width:1120px/);
  assert.match(css,/position:sticky!important/);
  assert.match(css,/background:#fbfaf6!important/);
