@@ -143,9 +143,13 @@ $('songs').addEventListener('change',e=>{
   updateCount();
 });
 $('slidesUrl').addEventListener('input',renderTabs);
-$('praiseForm').addEventListener('input',()=>{dirty=true});
+$('praiseForm').addEventListener('input',e=>{if(e.target.id!=='dateSelect')dirty=true});
 $('songs').addEventListener('click',e=>{if(e.target.closest('.remove,.up,.down,.clear-image'))dirty=true});
-$('changeDate').addEventListener('click',()=>{if(!dirty||confirm('저장하지 않은 내용이 있습니다. 다른 날짜로 갈까요?'))location.hash=''});
+// 날짜를 고르면 바로 그 날짜의 순서를 연다(pick.js가 # 뒤 날짜로 다시 불러온다).
+$('dateSelect').addEventListener('change',e=>{
+  if(dirty&&!confirm('저장하지 않은 내용이 있습니다. 다른 날짜로 갈까요?')){e.target.value=PICK.date;return}
+  location.hash='d='+e.target.value;
+});
 
 // ── 저장 ───────────────────────────────────────────
 $('praiseForm').addEventListener('submit',async e=>{
@@ -204,7 +208,13 @@ async function init(){
   for(const k of bySlot.keys())if(!slots.includes(k))slots.push(k);
   if(meeting.submitted_at)setState('마지막 저장: '+new Date(meeting.submitted_at).toLocaleString('ko-KR'),true);
   $('state').hidden=true;$('praiseForm').hidden=false;
-  $('changeDate').hidden=!PICK?.direct;
+  if(PICK?.direct){
+    // 날짜는 선택박스에 있으므로 제목에는 되풀이하지 않는다.
+    $('meetingTitle').textContent=kind+' 찬양';
+    $('dateSelect').replaceChildren(...PICK.choices.map(c=>new Option(c.label,c.date,false,c.date===PICK.date)));
+    $('dateSelect').hidden=false;$('praiseForm').classList.add('is-direct');
+    if(PICK.team){$('teamCard').append(PICK.team);$('teamCard').hidden=false}
+  }
   // 고정 주소에서는 바로 반영되므로 '확인 뒤 공개' 안내를, 관리자와 이름이 등록된 담당자에게는 이름 칸도 숨긴다.
   if(PICK?.direct)document.querySelectorAll(PICK.admin||PICK.name?'.intro .hint,.intro label':'.intro .hint').forEach(n=>{n.hidden=true});
   show(PICK?.direct?'@order':slots[0]||'@slides');
