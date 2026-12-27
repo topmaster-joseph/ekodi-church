@@ -171,11 +171,15 @@ $('praiseForm').addEventListener('submit',async e=>{
       const done=await PICK.apply(res.songs||'');
       setState(`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보와 PPT 화면'}에 반영되었습니다.${done.published?'':' 아직 비공개 자료입니다.'}`,true);
     }else setState(res.songs_applied?`저장했습니다 (${res.items}곡). ${meeting.site==='mission'?'순서지':'주보'} 초안의 찬양 칸에 반영되었습니다. 링크 기한 안에는 언제든 고칠 수 있습니다.`:`저장했습니다 (${res.items}곡). 이미 공개된 자료이거나 초안이 아직 없어, 목사님이 확인 후 반영합니다.`,true);
+    const lack=emptyNotice();if(lack){$('saveState').textContent+=lack;$('saveState').classList.remove('ok')}
     dirty=false;renderSlidesLink(slides);renderTabs();
   }catch(err){setState('저장하지 못했습니다: '+err.message)}
   finally{btn.disabled=false}
 });
 
+// 곡명 없이 슬라이드 링크만 넣으면 주보에 곡이 나오지 않는다. 비어 있는 자리를 저장 결과에 알려 준다.
+function emptySlots(){return slots.filter(k=>k!=='기타'&&!slotList(k).some(s=>s.title))}
+function emptyNotice(){const e=emptySlots();return e.length?` 아직 곡명이 없는 순서: ${e.join(', ')}. 곡명을 적어야 ${meeting.site==='mission'?'순서지':'주보'}에 나옵니다.`:''}
 function renderSlidesLink(url){const p=$('slidesOpen');const ok=/^https:\/\/(docs|drive)\.google\.com\//.test(url||'');p.hidden=!ok;if(ok)p.querySelector('a').href=url}
 function kDate(d){const t=new Date(d+'T00:00:00');return `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일(${'일월화수목금토'[t.getDay()]})`}
 

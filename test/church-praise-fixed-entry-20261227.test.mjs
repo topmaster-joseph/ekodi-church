@@ -23,9 +23,12 @@ test('the page names the signed-in account in plain words',()=>{
   assert.equal(P.accountName('team@example.org'),'team@example.org');
   assert.equal(P.accountName('identity+x.0@ekodi.kr'),'');
 });
-test('checklist opens the fixed praise address, never a dated one, and publishing stays untouched',()=>{
-  assert.match(read('my/worship-review.js'),/key === 'songs'\) return link\('입력', '\/church\/praise', true\)/);
+test('checklist opens the entry form of the Sunday being reviewed, and publishing stays untouched',()=>{
+  assert.match(read('my/worship-review.js'),/key === 'songs'\) return link\('입력', '\/church\/praise#d=' \+ data\.date, true\)/);
   const pick=read('praise/pick.js');
+  // 로그인하고 돌아와도 고른 날짜가 이어지고, 곡명이 빈 자리는 저장할 때 알려 준다.
+  assert.match(pick,/if \(!signed\) keepDate\(\);/);assert.match(pick,/picked\(\) \|\| backDate\(\)/);
+  assert.match(read('praise/app.js'),/아직 곡명이 없는 순서/);
   // 권한 판단과 저장은 데이터베이스 함수가 하고, 권한이 없으면 다른 계정 로그인 버튼을 준다.
   assert.match(pick,/if \(!access\?\.allowed\)/);
   assert.match(pick,/login\(true\)/);
