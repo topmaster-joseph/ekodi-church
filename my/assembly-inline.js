@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const BASE = '/ekodichurch/assembly/2026/';
-  const V = '20261224a';
+  const V = '20261227a';
   const panel = document.getElementById('panel-assembly');
   if (!panel) return;
   let loaded = false;

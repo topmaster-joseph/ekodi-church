@@ -266,13 +266,30 @@
     }
     return null;
   }
+  // 개회예배 「본문 확인필요」는 회의 당일의 에코디 공통본문(주일 예배자료 devotion)으로 채운다. 직접 적은 본문은 그대로 둔다.
+  const NEED_SCRIPTURE = '본문 확인필요';
+  let scripture = null;
+  async function fillScripture(d) {
+    const rows = d.agenda.filter(a => a.kind === '예배' && String(a.detail || '').includes(NEED_SCRIPTURE));
+    if (!rows.length || !/^\d{4}-\d{2}-\d{2}$/.test(d.meeting.date || '')) return d;
+    try {
+      if (!scripture) {
+        const m = await getJson('/ekodichurch/worship/' + d.meeting.date + '/materials.json');
+        const key = Number(d.meeting.date.slice(5, 7)) + '/' + Number(d.meeting.date.slice(8));
+        const found = m?.date === d.meeting.date && (m.devotion || []).find(x => x[0] === key)?.[1];
+        if (found && !found.includes('확인필요')) scripture = found;
+      }
+      if (scripture) for (const a of rows) a.detail = a.detail.replace(NEED_SCRIPTURE, '에코디 공통본문 ' + scripture);
+    } catch { /* 공통본문을 못 읽으면 확인필요를 그대로 보여 준다 */ }
+    return d;
+  }
   async function load() {
     let fromBoard = null;
     try { fromBoard = await loadBoard(); } catch { serverReady = false; }
-    if (fromBoard) { model = fromBoard.d; post = fromBoard.item; source = 'board'; return; }
+    if (fromBoard) { model = await fillScripture(fromBoard.d); post = fromBoard.item; source = 'board'; return; }
     const d = await getJson(STATIC);
     if (!valid(d)) throw new Error('invalid');
-    model = d; source = 'static';
+    model = await fillScripture(d); source = 'static';
   }
   // 저장된 최신 내용 따라가기(보기 화면): 같은 브라우저는 저장 즉시, 다른 기기는 화면을 다시 볼 때와 2분마다.
   let refreshing = false;
@@ -282,7 +299,7 @@
     try {
       const next = await loadBoard();
       if (next && (source !== 'board' || next.item.id !== post?.id || next.item.updatedAt !== post?.updatedAt)) {
-        model = next.d; post = next.item; source = 'board'; render();
+        model = await fillScripture(next.d); post = next.item; source = 'board'; render();
       }
     } catch { /* 연결이 끊겨도 보던 내용을 그대로 둔다 */ }
     finally { refreshing = false; }
