@@ -20,7 +20,16 @@
     pair('tab-roster', 'panel-roster'), pair('tab-assembly-edit', 'panel-assembly-edit')].filter(([b, p]) => b && p);
   let hubBar = null, hubFrame = null, praiseOnly = false;
   let catBar = null, catFrame = null, currentCat = '';
+  // 2026-12-28 소유자 신고: 진행화면도 다른 교회 화면과 서로 닫아 준다(방송설정과 동시에 열리거나 두 버튼이 함께 선택되지 않게).
+  let presenterOn = false;
+  function setPresenter(on) {
+    presenterOn = on;
+    hubBar?.querySelector('[data-church-presenter]')?.setAttribute('aria-selected', String(on));
+    const box = document.getElementById('church-presenter-inline');
+    if (box && !on) box.hidden = true;
+  }
   function select(btn) {
+    if (btn) setPresenter(false);
     tabs.forEach(([b, p]) => {
       const on = b === btn;
       p.hidden = !on;
@@ -78,6 +87,7 @@
     if (!hubBar || !hubFrame) return;
     for (const [b, p] of tabs) b.setAttribute('aria-selected', String(!p.hidden));
     for (const b of hubBar.querySelectorAll('[data-hub-item]')) b.setAttribute('aria-selected', String(!hubFrame.hidden && b.dataset.hubItem === hubFrame.dataset.hubItem));
+    hubBar.querySelector('[data-church-presenter]')?.setAttribute('aria-selected', String(presenterOn));
   }
   // 공통 사이트관리 버튼 줄이 그려지면 교회 버튼을 그 줄 맨 앞에, 교회 화면을 그 줄 바로 아래에 둔다.
   function merge() {
@@ -130,7 +140,9 @@
       let turn = 0;
       go.addEventListener('click', async () => {
         const mine = ++turn;
-        bar.querySelectorAll('.ekodi-admin-hub__group').forEach(b => b.setAttribute('aria-selected', String(b === go)));
+        select(null); // 열려 있던 방송설정·주보설정 등을 먼저 접는다.
+        if (hubFrame) hubFrame.hidden = true;
+        setPresenter(true); syncSelected();
         const opened = document.querySelector('#church-presenter-inline iframe');
         let busy = false; // 방송 설정이 열려 있으면 화면을 바꾸지 않는다(방송이 끊기지 않게).
         try { busy = Boolean(opened && opened.contentDocument.querySelector('.pz-studio iframe')); } catch { /* 아직 읽는 중 */ }
@@ -156,11 +168,11 @@
           box.querySelector('a').href = src.replace('&embed=mypage', '');
           const f = box.querySelector('iframe'); if (f.getAttribute('src') !== src) f.src = src;
         }
-        bar.querySelectorAll('.ekodi-admin-hub__group').forEach(b => b.setAttribute('aria-selected', String(b === go)));
+        syncSelected();
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       // 다른 메뉴를 누르면 진행화면을 접는다.
-      bar.addEventListener('click', e => { const t = e.target.closest('.ekodi-admin-hub__group'); if (t && t !== go) { turn += 1; const box = document.getElementById('church-presenter-inline'); if (box) box.hidden = true; } });
+      bar.addEventListener('click', e => { const t = e.target.closest('.ekodi-admin-hub__group'); if (t && t !== go) { turn += 1; setPresenter(false); } });
       bar.append(go);
     }
     categorize(host, bar);
@@ -186,7 +198,7 @@
     ['사역', ['일정', '사역 · 팀', '사역보고', '공동의회 수정']],
     ['재정', ['헌금관리', '수입지출 원장', '회계관리', '통장 · 이체', '지급 · 수령 확인', '기부금영수증']],
     ['소통', ['소식', '소식지 관리', '메일', '마케팅 AI']],
-    ['행정', ['업무', '전자문서 · 서명', '문서보관', '연혁관리']],
+    ['행정', ['업무', '전자문서 · 서명', '문서보관', '회의록', '연혁관리']],
     ['설정', ['사용자 · 권한', '서비스설정', '헤더 · 푸터', '사이트 디자인', '다국어']]
   ];
   // 2026-12-24 소유자 지시: 채널 설정은 「채널관리」 한 곳으로 모으고 방송설정 옆에 둔다.
