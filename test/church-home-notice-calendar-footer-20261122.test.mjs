@@ -39,9 +39,9 @@ test('five Church public footers remove business label but keep exact name and l
   const html=footer(read(path));
   assert.ok(html,path);
   assert.doesNotMatch(html,/사업자 소재지|운영주체\s*에코디교회|대표\s*정찬균/,path);
-  for(const text of ['에코디교회 정찬균','전남 무안군 청계면 백련동1길 17-4, 1층','고유번호 307-82-82097','ekodichurch@gmail.com'])assert.ok(html.includes(text),path+' '+text);
+  for(const text of ['에코디교회 정찬균','전남광주통합특별시 무안군 청계면 백련동1길 17-4, 1층','고유번호 307-82-82097','ekodichurch@gmail.com'])assert.ok(html.includes(text),path+' '+text);
  }
  assert.match(read('church-footer.css'),/church-footer-identity/);
  assert.match(read('church-life-hub-i18n.js'),/'에코디교회 정찬균'/);
- assert.doesNotMatch(read('church-life-hub-i18n.js'),/'사업자 소재지 전남 무안군/);
+ assert.doesNotMatch(read('church-life-hub-i18n.js'),/'사업자 소재지 전남광주통합특별시 무안군/);
 });
