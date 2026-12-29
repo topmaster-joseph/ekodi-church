@@ -83,7 +83,7 @@ test('January 3 bulletin keeps the Google original arrangement and never overlap
 
 test('1월 3일 주보가 1월 10일 엘림전원교회 연합예배를 알리고, 시간 미정 일정도 달력에 표시된다', () => {
   const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-  assert.match(read('worship/2027-01-03/index.html'), /1월 10일\(주일\) 예배는 엘림전원교회와 연합으로 드립니다/);
+  assert.match(read('worship/2027-01-03/index.html'), /1월 10일\(주일\) 오전 11시, 엘림전원교회와 연합예배를 드립니다\(장소: 엘림전원교회\)/);
   assert.match(read('church-shared-schedules.js'), /x\.time===''\|\|/);
   assert.match(read('church-public-updates.js'), /item\.time===''\|\|/);
 });
