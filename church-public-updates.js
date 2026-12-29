@@ -178,7 +178,7 @@
       throw new Error('federated_schedule_unavailable');
     const allowedUrl=url=>/^\/(?:ekodichurch|ekodimission)(?:\/|\?|$)/.test(String(url||''));
     return data.items.filter(item=>item&&['ekodichurch','ekodimission'].includes(item.source)&&
-      /^\d{4}-\d{2}-\d{2}$/.test(item.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time)&&
+      /^\d{4}-\d{2}-\d{2}$/.test(item.date)&&(item.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time))&&
       item.date>=localDay()&&allowedUrl(item.url)).map(item=>{
         const postId=item.source==='ekodichurch'?Number(String(item.url).match(/^\/ekodichurch\/board\/post\/(\d+)/)?.[1]||0):0;
         return {id:'shared-'+item.source+'-'+String(item.id||item.date),
