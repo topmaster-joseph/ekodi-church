@@ -227,7 +227,7 @@
         throw new Error('schedule_service_unavailable');
       const items=data.items.filter(x=>x&&['ekodichurch','ekodimission'].includes(x.source)&&
         /^\d{4}-\d{2}-\d{2}$/.test(x.date)&&x.date>=today()&&
-        /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)&&escUrl(x.url)&&
+        (x.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))&&escUrl(x.url)&&
         typeof x.title==='string'&&x.title.length<=160);
       const unique=new Map();
       for(const item of items){
