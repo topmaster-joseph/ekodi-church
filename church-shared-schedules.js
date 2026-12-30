@@ -185,6 +185,9 @@
       const button=add('button','church-calendar-day');
       button.append(add('span','church-calendar-number',String(day)));
       const dayEvents=entries.filter(item=>item.date===date);
+      // 칸에는 하나만 보이므로 특별 행사 → 정기모임 → 매일 심야기도회 순으로 앞세운다.
+      const weight=item=>item.kind==='recurring-prayer'?2:/^recurring-/.test(item.kind||'')?1:0;
+      dayEvents.sort((a,b)=>weight(a)-weight(b));
       if(dayEvents.length){
         const preview=markOriginal(add('span','church-calendar-preview',nameOf(dayEvents[0])||'일정'));
         preview.title=String(nameOf(dayEvents[0])||'일정').slice(0,160);
