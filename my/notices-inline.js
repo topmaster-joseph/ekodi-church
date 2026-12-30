@@ -59,14 +59,14 @@
       if (!Array.isArray(data?.items)) throw new Error('invalid_feed');
       const posts = data.items.filter(p => p?.categoryId === 'notice').map(p => ({ ...p, day: publishedDay(p) }))
         .sort((a, b) => b.day.localeCompare(a.day) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-      if (!posts.length) return message('등록된 공지사항이 없습니다.');
+      if (!posts.length) return message('등록된 공지가 없습니다.');
       root.replaceChildren(...posts.slice(0, LIMIT).map((post, index) => item(post, index === 0)));
     } catch {
       if (mine !== run) return;
       const retry = el('button', 'my-notice-retry', '다시 불러오기');
       retry.type = 'button';
-      retry.addEventListener('click', () => { message('공지사항을 불러오는 중입니다.'); void load(); });
-      message('공지사항을 불러오지 못했습니다.', retry);
+      retry.addEventListener('click', () => { message('공지를 불러오는 중입니다.'); void load(); });
+      message('공지를 불러오지 못했습니다.', retry);
     }
   }
   window.addEventListener('ekodi:auth-state', () => void load());

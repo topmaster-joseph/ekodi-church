@@ -19,7 +19,7 @@
     if(!roleHint)return;
     const korean=(document.documentElement.lang||'ko-KR').startsWith('ko');
     const messages=korean?{
-      unauthorized:'이 계정에는 교회 공지사항·일정 관리 권한이 없습니다. 게시판 운영자 승인이 필요합니다.',
+      unauthorized:'이 계정에는 교회 공지·일정 관리 권한이 없습니다. 게시판 운영자 승인이 필요합니다.',
       session:'교회 게시판에서 로그인 권한을 확인하지 못했습니다. 로그인 상태를 확인해 주세요.',
       error:'게시판 관리 권한 확인이 지연되고 있습니다. 다시 접속하면 재확인합니다.'
     }:{
@@ -113,11 +113,11 @@
     for(const root of notices){
       const limit=Math.max(1,Math.min(100,Number(root.dataset.limit)||3));
       root.replaceChildren();
-      if(!posts.length){failure(root,'등록된 공지사항이 없습니다.');continue;}
+      if(!posts.length){failure(root,'등록된 공지가 없습니다.');continue;}
       if(detail&&selectedId){
         const post=posts.find(x=>String(x.id)===selectedId);
         if(post){
-          const back=el('a','church-public-back','공지사항 목록으로');back.href='/ekodichurch/notices/';
+          const back=el('a','church-public-back','공지 목록으로');back.href='/ekodichurch/notices/';
           root.append(back);
           const item=el('article','church-public-notice-detail');
           item.append(el('h2','',post.title),el('time','',dateText(noticePublishedDay(post))));
@@ -133,14 +133,14 @@
           root.append(item);
           continue;
         }
-        failure(root,'해당 공지사항을 찾을 수 없습니다.');continue;
+        failure(root,'해당 공지를 찾을 수 없습니다.');continue;
       }
       for(const post of posts.slice(0,limit))root.append(noticeRow(post));
     }
     const managementList=manageRoot?.querySelector('[data-church-manage-notices]');
     if(managementList){
       managementList.replaceChildren();
-      if(!posts.length)failure(managementList,'등록된 공지사항이 없습니다.');
+      if(!posts.length)failure(managementList,'등록된 공지가 없습니다.');
       else for(const post of posts.slice(0,100))managementList.append(noticeRow(post));
     }
   }
@@ -182,7 +182,7 @@
       item.date>=localDay()&&allowedUrl(item.url)).map(item=>{
         const postId=item.source==='ekodichurch'?Number(String(item.url).match(/^\/ekodichurch\/board\/post\/(\d+)/)?.[1]||0):0;
         return {id:'shared-'+item.source+'-'+String(item.id||item.date),
-          postId,date:item.date,time:item.time,title:String(item.label||item.title||'주요일정'),
+          postId,date:item.date,time:item.time,title:String(item.label||item.title||'일정'),
           venue:String(item.venue||'에코디교회'),
           description:[item.sourceLabel,item.description].filter(Boolean).join(' · '),kind:String(item.kind||''),href:item.url,
           source:postId?'board':item.source};
@@ -232,7 +232,7 @@
     if(postsResult.status==='fulfilled'&&Array.isArray(postsResult.value?.items)){
       allPosts=postsResult.value.items;
     }else{
-      for(const root of notices)failure(root,'공지사항을 불러오지 못했습니다. 다시 시도해 주세요.');
+      for(const root of notices)failure(root,'공지를 불러오지 못했습니다. 다시 시도해 주세요.');
     }
     if(postsResult.status==='fulfilled')renderNotices();
     const today=localDay();
@@ -306,7 +306,7 @@
     if(kind==='schedule'){
       document.querySelector('[data-church-schedule]')?.removeAttribute('hidden');
     }
-    const heading=el('h2','',kind==='notices'?'공지사항 관리':'주요일정 관리');
+    const heading=el('h2','',kind==='notices'?'공지 관리':'일정 관리');
     const tip=el('p','','에코디교회 게시판 관리자에게만 편집 권한이 있습니다.');
     form=el('form','church-public-form');
     const field=(tag,name,label,attrs={})=>{

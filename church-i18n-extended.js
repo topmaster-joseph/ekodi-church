@@ -184,11 +184,11 @@ add("교회 일정","အသင်းတော် အစီအစဉ်","Htingnu
 add("선교회 일정","သာသနာအဖွဲ့ အစီအစဉ်","Mission hkring","Lịch Hội truyền giáo","Номлолын хуваарь","Jadwal misi");
 add("에코디 오늘의 매일묵상 →","EKODI ယနေ့ နေ့စဉ်ဆင်ခြင်ခြင်း →","EKODI Dai Ni Daily Devotion →","Suy niệm hôm nay của EKODI →","EKODI өнөөдрийн бясалгал →","Renungan harian EKODI hari ini →");
 add("에코디 오늘의 매일묵상 보기","EKODI ယနေ့ နေ့စဉ်ဆင်ခြင်ခြင်း ကြည့်ရန်","EKODI Dai Ni Daily Devotion yu u","Xem suy niệm hôm nay của EKODI","EKODI өнөөдрийн бясалгалыг үзэх","Lihat renungan harian EKODI hari ini");
-add("공지사항을 불러오는 중입니다.","အသိပေးချက်များ ဖွင့်နေသည်…","Shiga ni hpaw nga ai…","Đang tải thông báo…","Зар мэдээг ачаалж байна…","Memuat pengumuman…");
+add("공지를 불러오는 중입니다.","အသိပေးချက်များ ဖွင့်နေသည်…","Shiga ni hpaw nga ai…","Đang tải thông báo…","Зар мэдээг ачаалж байна…","Memuat pengumuman…");
 add("공개 일정을 확인하고 있습니다.","အစီအစဉ်များ စစ်ဆေးနေသည်…","Hkring ni yu nga ai…","Đang kiểm tra lịch công khai…","Нийтийн хуваарийг шалгаж байна…","Memeriksa jadwal publik…");
-add("공지사항을 불러오지 못했습니다. 다시 시도해 주세요.","အသိပေးချက်များ ဖွင့်၍ မရပါ။ ထပ်မံကြိုးစားပါ။","Shiga ni hpaw n lu ai. Bai galaw yu rit.","Không tải được thông báo. Vui lòng thử lại.","Зар мэдээг ачаалж чадсангүй. Дахин оролдоно уу.","Pengumuman tidak dapat dimuat. Silakan coba lagi.");
+add("공지를 불러오지 못했습니다. 다시 시도해 주세요.","အသိပေးချက်များ ဖွင့်၍ မရပါ။ ထပ်မံကြိုးစားပါ။","Shiga ni hpaw n lu ai. Bai galaw yu rit.","Không tải được thông báo. Vui lòng thử lại.","Зар мэдээг ачаалж чадсангүй. Дахин оролдоно уу.","Pengumuman tidak dapat dimuat. Silakan coba lagi.");
 add("현재 공유 일정을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.","မျှဝေထားသော အစီအစဉ်များ ဖွင့်၍ မရပါ။ ခဏနေမှ ပြန်ကြည့်ပါ။","Hkring ni hpaw n lu ai. Kaga ten bai yu rit.","Không tải được lịch chung. Vui lòng kiểm tra lại sau.","Хуваалцсан хуваарийг ачаалж чадсангүй. Түр хүлээгээд дахин шалгана уу.","Jadwal bersama tidak dapat dimuat. Silakan periksa lagi nanti.");
-add("등록된 공지사항이 없습니다.","အသိပေးချက် မရှိသေးပါ။","Shiga n nga ai.","Chưa có thông báo.","Зар мэдээ алга.","Belum ada pengumuman.");
+add("등록된 공지가 없습니다.","အသိပေးချက် မရှိသေးပါ။","Shiga n nga ai.","Chưa có thông báo.","Зар мэдээ алга.","Belum ada pengumuman.");
 add("공개된 주요 일정이 없습니다.","ထုတ်ပြန်ထားသော အစီအစဉ် မရှိသေးပါ။","Hkring n nga ai.","Chưa có lịch công khai.","Нийтэлсэн хуваарь алга.","Belum ada jadwal publik.");
 add("예정된 공개 일정이 없습니다.","လာမည့် အစီအစဉ် မရှိပါ။","Hpang de na hkring n nga ai.","Không có lịch công khai sắp tới.","Удахгүй болох нийтийн хуваарь алга.","Tidak ada jadwal publik mendatang.");
 add("선택한 날짜의 공개 일정이 없습니다.","ရွေးချယ်ထားသောနေ့တွင် အစီအစဉ် မရှိပါ။","Lata ai shani hta hkring n nga ai.","Không có lịch công khai vào ngày đã chọn.","Сонгосон өдөр нийтийн хуваарь алга.","Tidak ada jadwal publik pada tanggal yang dipilih.");
