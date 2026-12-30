@@ -28,7 +28,7 @@
     script.type = 'module';
     script.src = '/bible/devotion.js';
     script.onerror = () => {
-      slot.innerHTML = '<p class="member-note">오늘의 묵상을 불러오지 못했습니다. <a href="/ekodichurch/devotion/">매일묵상 페이지에서 보기 →</a></p>';
+      slot.innerHTML = '<p class="member-note">오늘의 묵상을 불러오지 못했습니다. <a href="/ekodichurch/devotion/">묵상 페이지에서 보기 →</a></p>';
     };
     document.body.append(script);
   }

@@ -66,7 +66,7 @@
     eventDetail.replaceChildren();
     eventDetail.hidden=false;
     eventDetail.append(add('span','church-schedule-origin church-schedule-origin-'+item.source,origin(item)));
-    eventDetail.append(markOriginal(add('h3','',nameOf(item)||'주요일정')));
+    eventDetail.append(markOriginal(add('h3','',nameOf(item)||'일정')));
     const facts=add('dl');
     appendFact(facts,'날짜',fmt(item.date));
     appendFact(facts,'시간',labelTime(item.time));
