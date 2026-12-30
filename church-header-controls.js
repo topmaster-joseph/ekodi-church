@@ -63,7 +63,7 @@ const SCHEDULE={
   ]
 };
 const FOCUS={
-  'ko-KR':{daily:'매일묵상',dailyFallback:'오늘의 말씀으로 하루를 시작합니다.',dailyCta:'오늘 묵상 보기 →',sermon:'주일설교',sermonFallback:'이번 주 주일설교를 바로 만나보세요.',sermonCta:'주일설교 보기 →'},
+  'ko-KR':{daily:'묵상',dailyFallback:'오늘의 말씀으로 하루를 시작합니다.',dailyCta:'오늘 묵상 보기 →',sermon:'주일설교',sermonFallback:'이번 주 주일설교를 바로 만나보세요.',sermonCta:'주일설교 보기 →'},
   en:{daily:'Daily Meditation',dailyFallback:'Begin today with Scripture.',dailyCta:'Open today’s meditation →',sermon:'Sunday Sermon',sermonFallback:'Go straight to this week’s Sunday sermon.',sermonCta:'Open Sunday sermon →'},
   'zh-CN':{daily:'每日默想',dailyFallback:'以今天的经文开始新的一天。',dailyCta:'查看今日默想 →',sermon:'主日讲道',sermonFallback:'直接进入本周主日讲道。',sermonCta:'查看主日讲道 →'},
   ja:{daily:'毎日の黙想',dailyFallback:'今日のみことばから一日を始めます。',dailyCta:'今日の黙想を見る →',sermon:'主日説教',sermonFallback:'今週の主日説教をすぐにご覧いただけます。',sermonCta:'主日説教を見る →'},

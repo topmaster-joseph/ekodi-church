@@ -28,7 +28,7 @@ test('five core navigations, devotional page and published Church/Mission schedu
   assert.match(home,/data-church-shared-schedules/);
   assert.match(home,/church-section-nav\.js/);
   assert.match(home,/church-compact-navigation\.css/);
-  assert.match(read('devotion/index.html'),/에코디 오늘의 매일묵상/);
+  assert.match(read('devotion/index.html'),/에코디 오늘의 묵상/);
 });
 
 test('Church and Mission public schedule feature remains wired and assets remain scoped',()=>{
