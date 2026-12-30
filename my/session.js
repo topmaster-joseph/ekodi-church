@@ -17,6 +17,11 @@
   function fresh(session) {
     return !!(session && session.access_token && Number(session.expires_at || 0) > Date.now() / 1000 + 30);
   }
+  // 같은 창에서는 storage 이벤트가 오지 않는다. 갱신을 알리지 않으면 만료된 토큰을 먼저 본 공통 탭
+  // (/shell/site-mypage.js: 마이페이지·사이트관리·플랫폼관리)이 로그아웃으로 알고 숨은 채 남는다(2026-12-30).
+  function announce() {
+    try { window.dispatchEvent(new CustomEvent('ekodi:auth-state', { detail: { signedIn: true, source: 'church-session' } })); } catch {}
+  }
   async function refresh(previous) {
     const response = await fetch(URL_ + '/auth/v1/token?grant_type=refresh_token', {
       method: 'POST', cache: 'no-store',
@@ -28,12 +33,17 @@
     if (!data || !data.access_token) return '';
     const latest = read();
     // Another tab or the header may already have refreshed, signed out or switched accounts.
-    if (latest.session?.access_token !== previous.session.access_token) return fresh(latest.session) ? latest.session.access_token : '';
+    if (latest.session?.access_token !== previous.session.access_token) {
+      if (!fresh(latest.session)) return '';
+      announce();
+      return latest.session.access_token;
+    }
     const next = { ...previous.session, ...data,
       expires_at: Number(data.expires_at) || Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600) };
     const value = previous.raw?.currentSession ? { ...previous.raw, currentSession: next }
       : previous.raw?.session ? { ...previous.raw, session: next } : { ...previous.raw, ...next };
     localStorage.setItem(KEY, JSON.stringify(value));
+    announce();
     return next.access_token;
   }
   async function token() {

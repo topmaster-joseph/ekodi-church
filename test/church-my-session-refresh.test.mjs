@@ -19,3 +19,25 @@ test('my page refreshes an expired login once before deciding role or showing �
   assert.equal(JSON.parse(store['sb-renzehysxirjilvdxacv-auth-token']).refresh_token,'r2');
   assert.equal(await ctx.window.ekodiChurchToken(),'new');assert.equal(calls,1);
 });
+
+test('a refreshed login is announced in the same window so the shared my-page tabs come back',async()=>{
+  const store={'sb-renzehysxirjilvdxacv-auth-token':JSON.stringify({access_token:'old',refresh_token:'r1',expires_at:1,user:{id:'u'}})};
+  const seen=[];let ok=true;
+  const ctx={localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}},Date,JSON,Number,Math,setTimeout,
+    CustomEvent:class{constructor(type,init){this.type=type;this.detail=init?.detail;}},
+    window:{dispatchEvent:e=>{seen.push([e.type,e.detail.signedIn,JSON.parse(store['sb-renzehysxirjilvdxacv-auth-token']).access_token]);}},
+    fetch:async()=>({ok,json:async()=>({access_token:'new',refresh_token:'r2',expires_in:3600})})};
+  runInNewContext(read('my/session.js'),ctx);
+  await Promise.all([ctx.window.ekodiChurchToken(),ctx.window.ekodiChurchToken()]);
+  await ctx.window.ekodiChurchToken();
+  assert.deepEqual(seen,[['ekodi:auth-state',true,'new']],'once, after the new token is stored');
+  store['sb-renzehysxirjilvdxacv-auth-token']=JSON.stringify({access_token:'old',refresh_token:'r1',expires_at:1});ok=false;
+  await new Promise(r=>setTimeout(r,5));
+  assert.equal(await ctx.window.ekodiChurchToken(),'');
+  assert.equal(seen.length,1,'a failed refresh is not announced');
+  // 머리글 등 같은 창의 다른 스크립트가 먼저 갱신해 저장한 경우에도 알린다.
+  ok=true;await new Promise(r=>setTimeout(r,5));
+  ctx.fetch=async()=>{store['sb-renzehysxirjilvdxacv-auth-token']=JSON.stringify({access_token:'other',refresh_token:'r3',expires_at:Date.now()/1000+3000});return {ok:true,json:async()=>({access_token:'late'})};};
+  assert.equal(await ctx.window.ekodiChurchToken(),'other');
+  assert.deepEqual(seen[1],['ekodi:auth-state',true,'other']);
+});
