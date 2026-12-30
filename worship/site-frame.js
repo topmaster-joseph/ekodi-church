@@ -7,7 +7,7 @@
   window.EkodiWorshipSiteFrame = true;
   const HOME = '/ekodichurch/';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const FALLBACK = [['공지사항', '/ekodichurch/notices/'], ['매일묵상', '/ekodichurch/devotion/'], ['예배·방송', '/ekodichurch/#worship'], ['주요일정', '/ekodichurch/schedule/'], ['함께하기', '/ekodichurch/#together']];
+  const FALLBACK = [['공지', '/ekodichurch/notices/'], ['묵상', '/ekodichurch/devotion/'], ['예배', '/ekodichurch/#worship'], ['일정', '/ekodichurch/schedule/'], ['동행', '/ekodichurch/#together']];
   function mount() {
     if (document.querySelector('.wsh-header')) return;
     const links = FALLBACK.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join('');

@@ -16,7 +16,7 @@ test('Church homepage has no header verse markup or script that can reinsert it'
 test('five core navigations, devotional page and published Church/Mission schedules survive',()=>{
   const home=read('index.html');
   const nav=home.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0]||'';
-  const labels=['연혁','공지사항','매일묵상','예배·방송','주요일정','함께하기'];
+  const labels=['연혁','공지','묵상','예배','일정','동행'];
   assert.equal((nav.match(/<a\b/g)||[]).length,6);
   let pos=-1;
   for(const label of labels){
@@ -24,7 +24,7 @@ test('five core navigations, devotional page and published Church/Mission schedu
     assert.ok(next>pos,'missing/out-of-order '+label);
     pos=next;
   }
-  assert.match(home,/<a href="\/ekodichurch\/devotion\/">매일묵상<\/a>/);
+  assert.match(home,/<a href="\/ekodichurch\/devotion\/">묵상<\/a>/);
   assert.match(home,/data-church-shared-schedules/);
   assert.match(home,/church-section-nav\.js/);
   assert.match(home,/church-compact-navigation\.css/);

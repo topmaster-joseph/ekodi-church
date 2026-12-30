@@ -20,11 +20,11 @@ if (headerBrandLink) headerBrandLink.setAttribute('aria-label', '에코디교회
 if (nav) {
   const items = [
     { href: '/ekodichurch/history', label: '연혁' },
-    { href: '/ekodichurch/notices/', label: '공지사항' },
-    { href: '/ekodichurch/devotion/', label: '매일묵상', className: 'nav-devotion' },
-    { href: '/ekodichurch/#worship', label: '예배·방송' },
-    { href: '/ekodichurch/schedule/', label: '주요일정' },
-    { href: '/ekodichurch/#together', label: '함께하기', className: 'nav-together' },
+    { href: '/ekodichurch/notices/', label: '공지' },
+    { href: '/ekodichurch/devotion/', label: '묵상', className: 'nav-devotion' },
+    { href: '/ekodichurch/#worship', label: '예배' },
+    { href: '/ekodichurch/schedule/', label: '일정' },
+    { href: '/ekodichurch/#together', label: '동행', className: 'nav-together' },
   ];
   const links = items.map((item) => {
     const link = document.createElement('a');

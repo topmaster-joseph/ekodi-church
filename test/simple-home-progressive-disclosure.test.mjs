@@ -35,8 +35,8 @@ test('church homepage starts simple while preserving every primary destination',
 
 test('daily devotion has one canonical main navigation link and an explicit EKODI heading', () => {
   const nav = html.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)?.[0] || '';
-  assert.match(nav, /href="\/ekodichurch\/devotion\/">매일묵상<\/a>/);
-  assert.equal((nav.match(/매일묵상/g) || []).length, 1, 'do not duplicate daily devotion in the main nav');
+  assert.match(nav, /href="\/ekodichurch\/devotion\/">묵상<\/a>/);
+  assert.equal((nav.match(/묵상/g) || []).length, 1, 'do not duplicate daily devotion in the main nav');
   assert.doesNotMatch(html, /<strong>오늘의 삶<\/strong>/);
   assert.match(devotion, /<h1>에코디 오늘의 매일묵상<\/h1>/);
 });
