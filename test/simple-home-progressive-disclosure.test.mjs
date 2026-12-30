@@ -9,11 +9,11 @@ const devotion = readFileSync(new URL('../devotion/index.html', import.meta.url)
 
 test('church homepage starts simple while preserving every primary destination', () => {
   const destinations = [
-    ['/ekodichurch/devotion/', '매일묵상'],
-    ['/ekodichurch/#worship', '예배·방송'],
-    ['/ekodichurch/notices/', '공지사항'],
-    ['/ekodichurch/schedule/', '주요일정'],
-    ['/ekodichurch/#together', '함께하기'],
+    ['/ekodichurch/devotion/', '묵상'],
+    ['/ekodichurch/#worship', '예배'],
+    ['/ekodichurch/notices/', '공지'],
+    ['/ekodichurch/schedule/', '일정'],
+    ['/ekodichurch/#together', '동행'],
     ['/qtin/church', '큐티인 신청'],
   ];
 
@@ -38,7 +38,7 @@ test('daily devotion has one canonical main navigation link and an explicit EKOD
   assert.match(nav, /href="\/ekodichurch\/devotion\/">묵상<\/a>/);
   assert.equal((nav.match(/묵상/g) || []).length, 1, 'do not duplicate daily devotion in the main nav');
   assert.doesNotMatch(html, /<strong>오늘의 삶<\/strong>/);
-  assert.match(devotion, /<h1>에코디 오늘의 매일묵상<\/h1>/);
+  assert.match(devotion, /<h1>에코디 오늘의 묵상<\/h1>/);
 });
 
 test('mobile hero is content-first instead of adding a viewport-height blank band', () => {

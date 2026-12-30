@@ -8,7 +8,7 @@ test('approved homepage gives dated worship its own first-class route without du
  const html=await read('index.html');
  const css=await read('church-homepage-layout.css');
  {const nav=await read('church-section-nav.js');for(const m of [/\['주보','#bulletin'\]/,/\['PPT','#slides'\]/,/\['유튜브 채널','#youtube'\]/])assert.match(nav,m);}
- assert.match(html,/href="\/ekodichurch\/#worship"><span>02<\/span><strong>예배·방송<\/strong>/);
+ assert.match(html,/href="\/ekodichurch\/#worship"><span>02<\/span><strong>예배<\/strong>/);
  assert.match(html,/data-church-weekly/);
  assert.equal((html.match(/data-church-worship-admin/g)||[]).length,1);
  assert.match(html,/data-weekly-editor hidden/);
@@ -32,7 +32,7 @@ test('Online view uses exactly YouTube worship and shared EKODI Live, not a redu
  assert.doesNotMatch(online,/devotion-card|meet\.jit\.si|EKODIChurchLive/);
  assert.doesNotMatch(html, /id="daily-devotion"/);
  assert.doesNotMatch(html, /id="life-reflection-form"/);
- assert.ok(html.includes('<a href="/ekodichurch/devotion/"><span>01</span><strong>매일묵상</strong>'));
+ assert.ok(html.includes('<a href="/ekodichurch/devotion/"><span>01</span><strong>묵상</strong>'));
 });
 
 test('responsive layout centers header and footer; selected section hides oversized hero',async()=>{

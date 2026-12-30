@@ -45,7 +45,7 @@ test('community and partner updates remain inside Together while QTIN lives in �
  assert.doesNotMatch(nav, /\/qtin\/church/);
  assert.match(html, /href="\/qtin\/church"/);
  assert.doesNotMatch(runtime,/label: '공동체'|label: '협력소식'/);
- assert.ok(html.includes('<strong>매일묵상</strong>'));
+ assert.ok(html.includes('<strong>묵상</strong>'));
  assert.doesNotMatch(nav,/오늘의 삶/);
 });
 
