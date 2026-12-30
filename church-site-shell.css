@@ -165,3 +165,14 @@ html[data-qtin-open] header.church-shell-header .church-shell-nav a[href="/qtin/
 @media (max-width:1023px){
   html[data-qtin-open] header.site-header #main-nav.open a[href="/qtin/church"]{justify-content:flex-start;border-radius:10px;padding:12px 14px!important;border-color:#c8a45d!important}
 }
+
+/* 2026-12-30 소유자 지시: 머리글·본문·바닥글의 가로폭과 좌우 여백을 똑같이 맞춘다(공지사항·주요일정). */
+[data-church-public-page]{--church-page-gutter:18px}
+@media(max-width:1023px){[data-church-public-page]{--church-page-gutter:14px}}
+[data-church-public-page] main.church-public-detail{
+  box-sizing:border-box;
+  width:min(var(--church-content-width,1120px),calc(100% - 2*var(--church-page-gutter)));
+  max-width:none;
+}
+[data-church-public-page] main .church-public-detail-head{padding-inline:0}
+[data-church-public-page] footer.site-footer.church-footer{padding-inline:var(--church-page-gutter)!important}

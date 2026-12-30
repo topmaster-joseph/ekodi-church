@@ -176,15 +176,15 @@
     const data=await getJson(BASE+'/shared-schedules',{signal:AbortSignal.timeout(9000)});
     if(data?.ok!==true||data.mode!=='published-read-only'||!Array.isArray(data.items))
       throw new Error('federated_schedule_unavailable');
-    const allowedUrl=url=>/^\/(?:ekodichurch|ekodimission)(?:\/|\?|$)/.test(String(url||''));
+    const allowedUrl=url=>/^\/(?:(?:ekodichurch|ekodimission)(?:\/|\?|$)|live\/church\/(?:\?|$))/.test(String(url||''));
     return data.items.filter(item=>item&&['ekodichurch','ekodimission'].includes(item.source)&&
       /^\d{4}-\d{2}-\d{2}$/.test(item.date)&&(item.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time))&&
       item.date>=localDay()&&allowedUrl(item.url)).map(item=>{
         const postId=item.source==='ekodichurch'?Number(String(item.url).match(/^\/ekodichurch\/board\/post\/(\d+)/)?.[1]||0):0;
         return {id:'shared-'+item.source+'-'+String(item.id||item.date),
-          postId,date:item.date,time:item.time,title:String(item.title||'주요일정'),
+          postId,date:item.date,time:item.time,title:String(item.label||item.title||'주요일정'),
           venue:String(item.venue||'에코디교회'),
-          description:String(item.sourceLabel||''),href:item.url,
+          description:[item.sourceLabel,item.description].filter(Boolean).join(' · '),kind:String(item.kind||''),href:item.url,
           source:postId?'board':item.source};
       });
   }
@@ -241,7 +241,11 @@
     const Saturday=saturdayResult.status==='fulfilled'?saturdayResult.value:null;
     const regularSunday={id:'regular-sunday',date:sunday(),time:'11:00',title:'주일모임',venue:'에코디교회',description:'매주 일요일 정기 예배',href:'/ekodichurch/#worship',source:'regular'};
     const shared=federatedResult.status==='fulfilled'?federatedResult.value:null;
-    const upcoming=[...(Array.isArray(shared)?shared:churchEvents),...published,
+    // 공유 일정에 이미 있는 정기모임(같은 날 주일모임·토요모임)은 공개 예배자료에서 다시 넣지 않는다(2026-12-30 소유자 지시).
+    const regular=item=>/sunday$/.test(item.id)?/주일|연합예배/:/토요/;
+    const extra=Array.isArray(shared)?published.filter(item=>!shared.some(x=>x.date===item.date&&
+      (x.kind===(/sunday$/.test(item.id)?'recurring-worship':'recurring-meeting')||(x.time===item.time&&regular(item).test(x.title))))):published;
+    const upcoming=[...(Array.isArray(shared)?shared:churchEvents),...extra,
       ...(Array.isArray(shared)?[]:(Saturday?[Saturday]:[]))];
     if(!upcoming.some(item=>item.date===regularSunday.date&&item.title.includes('주일')))upcoming.push(regularSunday);
     const unique=new Map();
