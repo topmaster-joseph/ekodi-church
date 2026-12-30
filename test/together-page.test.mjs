@@ -62,3 +62,11 @@ test('every church page shares the homepage header/footer and a fixed header', (
   assert.match(devotion, /\/ekodichurch\/church-shell\.js/);
   new Function(shell);
 });
+
+test('함께하기: header, body and footer share the 1120px church width (2026-12-30 owner)',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const css=await readFile(new URL('../together/together.css',import.meta.url),'utf8');
+  assert.match(css,/--tg-w:1120px;--tg-gutter:18px/);
+  assert.match(css,/max-width:1023px\)\{:root\{--tg-gutter:14px\}\}/);
+  assert.match(css,/footer\.site-footer\.church-footer\{padding-inline:var\(--tg-gutter\)!important\}/);
+});
