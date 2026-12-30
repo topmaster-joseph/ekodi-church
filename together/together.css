@@ -1,5 +1,5 @@
 /* 함께하기 — one shared measure for header, hero and every section; centered copy. */
-:root{--tg-w:1040px;--tg-gutter:24px;--tg-line:#e3ddcf;--tg-card:#fffdf8;--tg-muted:#5f6b66}
+:root{--tg-w:1120px;--tg-gutter:18px;--tg-line:#e3ddcf;--tg-card:#fffdf8;--tg-muted:#5f6b66}
 
 /* Header: brand and menu sit on the same edges as the content below. */
 body[data-ekodi-church-together] .site-header{position:sticky;top:0;background:rgba(18,49,43,.94);backdrop-filter:saturate(140%) blur(10px);-webkit-backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(200,166,107,.28);padding:0 max(var(--tg-gutter),calc((100% - var(--tg-w)) / 2))!important;height:76px}
@@ -10,6 +10,10 @@ body[data-ekodi-church-together] .site-header nav a[aria-current=page]::after{co
 
 .together-main{background:var(--paper);text-align:center}
 .together-wrap{width:min(var(--tg-w),100% - var(--tg-gutter) * 2);margin:0 auto}
+
+/* 2026-12-30 소유자 지시: 머리글·본문·바닥글의 가로폭과 좌우 여백을 똑같이 맞춘다. */
+@media(max-width:1023px){:root{--tg-gutter:14px}}
+body[data-ekodi-church-together] footer.site-footer.church-footer{padding-inline:var(--tg-gutter)!important}
 
 /* Hero */
 .together-hero{position:relative;overflow:hidden;color:#fff;padding:120px 0 110px;background:radial-gradient(120% 90% at 50% 0%,#24584b 0%,var(--deep) 58%,#0c241f 100%)}
@@ -80,8 +84,7 @@ body[data-ekodi-church-together] .site-header nav a[aria-current=page]::after{co
 #together-form-status[data-state=error]{color:#a33a2a}
 
 @media(max-width:800px){
-  :root{--tg-gutter:16px}
-  body[data-ekodi-church-together] .site-header{height:70px;padding:0 16px!important}
+  body[data-ekodi-church-together] .site-header{height:70px;padding:0 var(--tg-gutter)!important}
   body[data-ekodi-church-together] .site-header nav{background:var(--deep);padding:22px 16px;align-items:center}
   .together-hero{padding:96px 0 84px}
   .together-ways,.together-give,.together-join{padding:72px 0}
@@ -99,3 +102,6 @@ body[data-ekodi-church-together] .site-header nav a[aria-current=page]::after{co
 .together-way p{line-height:1.7;color:#4c5b55}
 .together-way-go{display:inline-block;margin-top:8px;font-size:14px;color:#12312b}
 .together-pray{padding:56px 0}
+/* 밝은 바탕에서는 흰 글씨 버튼이 보이지 않으므로 진한 글씨로 바꾼다. */
+.together-pray .button.text{color:var(--ink);border-color:var(--gold)}
+.together-pray .button.text:hover{color:var(--green);border-color:var(--green)}
