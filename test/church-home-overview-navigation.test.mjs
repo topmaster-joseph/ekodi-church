@@ -26,7 +26,7 @@ test('QTIN group-order page stays reachable from 함께하기 (not the header, 2
   const { readFile: rf } = await import('node:fs/promises');
   const html = await rf(new URL('../index.html', import.meta.url), 'utf8');
   const nav = html.slice(html.indexOf('<nav id="main-nav"'), html.indexOf('</nav>', html.indexOf('<nav id="main-nav"')));
-  assert.ok(nav.includes('href="/ekodichurch/#together">함께하기</a>'));
+  assert.ok(nav.includes('href="/ekodichurch/#together">동행</a>'));
   assert.doesNotMatch(nav,/\/qtin\/church/);
   assert.doesNotMatch(nav,/공동체|협력소식/);
   const nested=await rf(new URL('../church-section-nav.js', import.meta.url),'utf8');
@@ -35,7 +35,7 @@ test('QTIN group-order page stays reachable from 함께하기 (not the header, 2
 
 test('the runtime header (script.js) drops the QTIN link (now in 마이페이지 바로가기); its label stays translated', () => {
   const script = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
-  assert.ok(script.includes("{ href: '/ekodichurch/#together', label: '함께하기'"));
+  assert.ok(script.includes("{ href: '/ekodichurch/#together', label: '동행'"));
   assert.doesNotMatch(script,/\{ href: '\/qtin\/church', label: '큐티인 신청'/);
   const ext = readFileSync(new URL('../church-i18n-extended.js', import.meta.url), 'utf8');
   assert.ok(ext.includes("add('큐티인 신청',"));

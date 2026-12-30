@@ -36,6 +36,10 @@ add('교회소개','အသင်းတော် အကြောင်း','Hting
 add('참여·후원','ပါဝင်ရန်နှင့် ထောက်ပံ့ရန်','Woi hte baw','Tham gia và hỗ trợ','Оролцох ба дэмжих','Partisipasi dan dukungan');
 add('선택한 메뉴의 세부 항목','ရွေးချယ်ထားသော မီနူး','Menu lamang','Mục của menu đã chọn','Сонгосон цэс','Rincian menu terpilih');
 add('오늘의 매일묵상','ယနေ့ နေ့စဉ်ဆင်ခြင်ခြင်း','Dai Ni Daily Devotion','Suy niệm hôm nay','Өнөөдрийн бясалгал','Renungan hari ini');
+// 상단 메뉴 짧은 이름(2026-12-31 소유자 지시)
+add('공지','အသိပေးချက်များ','Shiga ni','Thông báo','Зар мэдээ','Pengumuman');
+add('일정','အစီအစဉ်များ','Hkring ni','Lịch','Хуваарь','Jadwal');
+add('동행','အတူပါဝင်ရန်','Rau Lawm U','Cùng đồng hành','Хамтдаа','Bergabung');
 add('공지사항','အသိပေးချက်များ','Shiga ni','Thông báo','Зар мэдээ','Pengumuman');
 add('연혁','သမိုင်း','Labau','Lịch sử','Түүх','Sejarah');
 add('주요일정','အဓိက အစီအစဉ်များ','Hkring ni','Lịch chính','Гол хуваарь','Jadwal utama');
