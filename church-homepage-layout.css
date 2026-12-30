@@ -213,3 +213,12 @@ body:has(main :target) .hero-photo{display:none}
   body:not(:has(main :target)) main > .hero .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   body:not(:has(main :target)) .hero h1{font-size:clamp(30px,2.5vw,36px)!important}
 }
+
+/* CHURCH-BUILDING-PHOTO-001 (2026-12-30 owner): the building photo helps visitors find the church in 오시는 길. */
+.visit-building-photo{margin:0 auto 48px;width:min(520px,calc(100% - 28px))}
+.visit-building-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 14px 36px rgba(4,22,18,.18)}
+@media(min-width:1000px){
+  .community-visit:has(>.visit-building-photo){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:32px;width:min(1180px,calc(100% - 48px));margin-inline:auto}
+  .community-visit>.community-visit-copy{width:100%!important;margin:0!important}
+  .community-visit>.visit-building-photo{margin:0;width:100%}
+}
