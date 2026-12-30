@@ -67,8 +67,7 @@
 .church-schedule-page .church-shared-calendar,
 .church-schedule-page .church-schedule-day{
   grid-column:1;
-  width:min(100%,840px);
-  margin-inline:auto;
+  width:100%;
 }
 .church-schedule-hint{margin:0 0 12px;color:#53685e;font-size:.88rem;line-height:1.65}
 .church-schedule-page .church-schedule-day li.church-schedule-event{padding:0;background:#fff;border:1px solid #dde6db;border-radius:10px;overflow:hidden}

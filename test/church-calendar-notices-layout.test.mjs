@@ -19,7 +19,7 @@ test('public event title is rendered under its date with published-only payload'
   const css=await source('church-shared-calendar.css');
   assert.match(js,/const dayEvents=entries\.filter\(item=>item\.date===date\)/);
   assert.match(js,/class|church-calendar-preview/);
-  assert.match(js,/dayEvents\[0\]\.title/);
+  assert.match(js,/nameOf\(dayEvents\[0\]\)/);
   assert.match(js,/data-church-event-detail/);
   assert.match(js,/data\.mode!=='published-read-only'/);
   assert.match(css,/\.church-calendar-preview/);
@@ -42,4 +42,22 @@ test('notice and schedule pages share church shell, footer and visit instrumenta
   }
   const schedule=await source('schedule/index.html');
   assert.doesNotMatch(schedule,/href="\/ekodichurch\/board\?category=schedule"/);
+});
+
+test('one meeting shows once, past days stay readable and midnight prayer is listed (2026-12-30 owner)',async()=>{
+  const cal=await source('church-shared-schedules.js'),list=await source('church-public-updates.js');
+  assert.match(cal,/calendar&&Array\.isArray\(data\.past\)/);
+  assert.match(cal,/item\.label\|\|item\.title/);
+  assert.match(list,/const extra=Array\.isArray\(shared\)\?published\.filter/);
+  const guard=cal.match(/const escUrl=value=>[^\n]+/)[0].replace('const escUrl=','').replace(/;\s*$/,'');
+  const check=new Function('return ('+guard+');')();
+  assert.equal(check('/live/church/'),'/live/church/');
+  for(const bad of ['/live/other/','/live/church/../../admin','//live/church/'])assert.equal(check(bad),'');
+});
+test('header, body and footer share one width on notices and schedule',async()=>{
+  const shell=await source('church-site-shell.css'),cal=await source('church-shared-calendar.css');
+  assert.match(shell,/\[data-church-public-page\] main\.church-public-detail\{[^}]*var\(--church-content-width,1120px\)/);
+  assert.match(shell,/\[data-church-public-page\] footer\.site-footer\.church-footer\{padding-inline:var\(--church-page-gutter\)/);
+  assert.doesNotMatch(cal,/840px/);
+  for(const page of ['notices/index.html','schedule/index.html'])assert.match(await source(page),/church-site-shell\.css/);
 });

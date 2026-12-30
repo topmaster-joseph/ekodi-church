@@ -7,7 +7,7 @@
   if(!list)return;
   const calendar=root.querySelector('[data-church-shared-calendar]');
   const upcoming=root.querySelector('[data-church-upcoming-list]');
-  const escUrl=value=>/^\/(?:ekodichurch|ekodimission)(?:\/|\?|$)/.test(value||'')?value:'';
+  const escUrl=value=>/^\/(?:(?:ekodichurch|ekodimission)(?:\/|\?|$)|live\/church\/(?:\?|$))/.test(value||'')?value:'';
   const add=(tag,cls='',text='')=>{
     const item=document.createElement(tag);
     if(cls)item.className=cls;
@@ -38,6 +38,8 @@
     const [h,m]=String(value||'').split(':').map(Number);
     return Number.isInteger(h)&&Number.isInteger(m)?(h>=12?'오후 ':'오전 ')+(h%12||12)+':'+String(m).padStart(2,'0'):'';
   };
+  // 정기모임은 표시 이름(주일모임·토요모임)을, 나머지는 등록된 제목을 쓴다.
+  const nameOf=item=>String(item.label||item.title||'');
   let entries=[],month=today().slice(0,7),selected=today();
   const error=(message)=>{
     list.replaceChildren(add('li','church-shared-empty',message));
@@ -64,7 +66,7 @@
     eventDetail.replaceChildren();
     eventDetail.hidden=false;
     eventDetail.append(add('span','church-schedule-origin church-schedule-origin-'+item.source,origin(item)));
-    eventDetail.append(markOriginal(add('h3','',item.title||'주요일정')));
+    eventDetail.append(markOriginal(add('h3','',nameOf(item)||'주요일정')));
     const facts=add('dl');
     appendFact(facts,'날짜',fmt(item.date));
     appendFact(facts,'시간',labelTime(item.time));
@@ -136,7 +138,7 @@
         button.dataset.eventKey=eventKey(event);
         button.setAttribute('aria-controls','church-schedule-event-detail');
         button.setAttribute('aria-expanded',String(eventKey(event)===selectedEventKey));
-        const title=markOriginal(add('strong','',event.title||'일정 보기'));
+        const title=markOriginal(add('strong','',nameOf(event)||'일정 보기'));
         const sub=markOriginal(add('span','church-schedule-event-meta',meta));
         button.append(badge,title,sub);
         button.addEventListener('click',()=>{
@@ -146,7 +148,7 @@
         });
         row.append(button);
       }else{
-        const link=markOriginal(add('a','church-shared-link',event.title||'일정 보기'));
+        const link=markOriginal(add('a','church-shared-link',nameOf(event)||'일정 보기'));
         link.href=escUrl(event.url);
         const subtitle=markOriginal(add('span','church-shared-meta',meta));
         row.append(badge,link,subtitle);
@@ -184,8 +186,8 @@
       button.append(add('span','church-calendar-number',String(day)));
       const dayEvents=entries.filter(item=>item.date===date);
       if(dayEvents.length){
-        const preview=markOriginal(add('span','church-calendar-preview',dayEvents[0].title||'일정'));
-        preview.title=String(dayEvents[0].title||'일정').slice(0,160);
+        const preview=markOriginal(add('span','church-calendar-preview',nameOf(dayEvents[0])||'일정'));
+        preview.title=String(nameOf(dayEvents[0])||'일정').slice(0,160);
         button.append(preview);
         if(dayEvents.length>1)button.append(add('span','church-calendar-more','+'+(dayEvents.length-1)));
       }
@@ -207,13 +209,14 @@
   }
   function paint(items){
     entries=items;
+    const coming=entries.filter(item=>item.date>=today());
     if(calendar){
       if(selectedEventKey&&!entries.some(item=>eventKey(item)===selectedEventKey&&item.date===selected))clearEventDetail();
       calendarForMonth();
       paintRows(list,entries.filter(item=>item.date===selected),100,'선택한 날짜의 공개 일정이 없습니다.');
-      paintRows(upcoming,entries,Math.min(5,Math.max(1,Number(root.dataset.limit)||3)),'예정된 공개 일정이 없습니다.');
+      paintRows(upcoming,coming,Math.min(5,Math.max(1,Number(root.dataset.limit)||3)),'예정된 공개 일정이 없습니다.');
     }else{
-      paintRows(list,entries,Math.min(7,Math.max(1,Number(root.dataset.limit)||7)),'예정된 공개 일정이 없습니다.');
+      paintRows(list,coming,Math.min(7,Math.max(1,Number(root.dataset.limit)||7)),'예정된 공개 일정이 없습니다.');
     }
   }
   async function load(){
@@ -225,8 +228,10 @@
       const data=response.ok?await response.json().catch(()=>null):null;
       if(data?.ok!==true||data.mode!=='published-read-only'||!Array.isArray(data.items))
         throw new Error('schedule_service_unavailable');
-      const items=data.items.filter(x=>x&&['ekodichurch','ekodimission'].includes(x.source)&&
-        /^\d{4}-\d{2}-\d{2}$/.test(x.date)&&x.date>=today()&&
+      // 지난 일정(past)은 달력에서 되돌아볼 때만 쓴다. 목록은 다가올 일정만 보인다.
+      const past=calendar&&Array.isArray(data.past)?data.past:[];
+      const items=[...past,...data.items].filter(x=>x&&['ekodichurch','ekodimission'].includes(x.source)&&
+        /^\d{4}-\d{2}-\d{2}$/.test(x.date)&&(calendar||x.date>=today())&&
         (x.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time))&&escUrl(x.url)&&
         typeof x.title==='string'&&x.title.length<=160);
       const unique=new Map();
@@ -235,7 +240,7 @@
         if(!unique.has(key))unique.set(key,item);
       }
       paint([...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)||a.source.localeCompare(b.source)));
-      const saturday=items.find(x=>x.source==='ekodimission'&&x.kind==='recurring-meeting');
+      const saturday=items.find(x=>x.source==='ekodimission'&&x.kind==='recurring-meeting'&&x.date>=today());
       if(saturday){
         const target=document.querySelector('#worship .schedule>div:nth-child(2) strong');
         if(target)target.textContent='이번 주 토요일 '+labelTime(saturday.time);
