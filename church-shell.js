@@ -61,7 +61,10 @@
   // attach these two scripts; check the actual DOM to avoid duplicate beacons.
   function mountNativeVisitSummary() {
     if (!document.querySelector('footer[data-ekodi-service-footer]')) return;
-    if (/^\/ekodichurch\/(?:admin|my)(?:\/|$)/.test(location.pathname)) return;
+    if (/^\/ekodichurch\/admin(?:\/|$)/.test(location.pathname)) return;
+    // SITE-CHROME-UNIFY-002 (2026-12-31 소유자 지시: 마이페이지 푸터도 사이트 푸터와 동일하게): 개인 화면은 공개 집계를
+    // 보여 주기만 하고, 방문 기록(beacon)은 남기지 않는다.
+    const personal = /^\/ekodichurch\/my(?:\/|$)/.test(location.pathname);
     // The shared footer summary and beacon only run on a declared public
     // surface; Church pages must declare it or the footer stays blank.
     const html = document.documentElement;
@@ -76,7 +79,7 @@
     footer.src = 'https://ekodi.kr/shell/user-ui-footer.js';
     footer.defer = true;
     footer.dataset.churchNativeFooter = 'site';
-    document.head.append(beacon, footer);
+    document.head.append(...(personal ? [footer] : [beacon, footer]));
   }
   mountNativeVisitSummary();
 
