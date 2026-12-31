@@ -44,6 +44,10 @@
     else {
       const text = el('p', 'my-notice-text', String(post.body || '').trim() || '내용이 없습니다.'); text.lang = 'ko'; text.translate = false;
       body.append(text);
+      // 사진과 공유(BOARD-POST-SHARE-001): 버튼은 이미 공유된 글이나 공유 권한이 있는 관리자에게만 나온다. 화면 모듈은 플랫폼 공용이다.
+      for (const extra of [window.EKODIPostShare?.photos(post.photos), window.EKODIPostShare?.control(post, token, '/ekodichurch/board')]) {
+        if (extra) { extra.translate = false; body.append(extra); }
+      }
     }
     box.append(head, body);
     return box;

@@ -475,3 +475,14 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .worship-review-main{line-height:1.35}
 .worship-review-foot{margin-top:6px}.worship-review p.worship-review-note{margin-top:4px}
 @media(max-width:620px){.worship-review{padding:8px 10px}.worship-review :is(button,a),.worship-hub-card dd :is(a,button){min-height:36px}.worship-hub-toggle{min-height:42px}}
+/* BOARD-POST-SHARE-001: 공지 사진과 공유 */
+.post-photos{display:grid;gap:12px;margin:14px 0}
+.post-photos figure{margin:0}
+.post-photos img{display:block;width:100%;height:auto;border-radius:12px}
+.post-photos figcaption{margin-top:5px;color:#64756b;font-size:12px}
+.post-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.post-share-button,.post-share-stop{min-height:44px;padding:0 18px;border:1px solid #1b5240;border-radius:999px;background:#1b5240;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.post-share-stop{background:#fff;color:#1b5240}
+.post-share-stop[hidden]{display:none}
+.my-notice-body .post-share-status{flex:1 0 100%;color:#64756b;font-size:12px;overflow-wrap:anywhere}
+.post-share-status:empty{display:none}
