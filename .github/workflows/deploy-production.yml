@@ -112,7 +112,11 @@ jobs:
           grep -Fq "church_worship_materials" mypage/app.js
           grep -Fq "current_site_access" mypage/app.js
           grep -Fq "metadata:{service:" live/live.js
-          grep -Fq "syncPublishedWorship" script.js
+          # Owner 2026-12-31 「토요모임 중복」: dated materials are not injected into the worship guide.
+          if grep -Eq "syncPublishedWorship|ekodiPublishedWorship" script.js; then
+            echo 'Worship guide must list each regular gathering once.'
+            exit 1
+          fi
           # The public navigation now opens QTIN directly; the member workspace remains a protected page.
           # Owner 2026-12-19: 큐티인 신청 moved from the header into 마이페이지 바로가기 (still in 함께하기 cards).
           grep -Fq 'class="member-tab-link" href="/qtin/church"' my/index.html
