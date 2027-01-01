@@ -41,6 +41,16 @@
     return true;
   }
 
+  // 핵심 이미지(worship/key-images.js). 원고가 원본으로 바뀌어도 다시 넣는다.
+  function keyImages() {
+    const put = () => window.EkodiKeyImages && window.EkodiKeyImages.place(main, 'h2', { date, service: 'sunday' }).catch(() => { /* text stays */ });
+    if (window.EkodiKeyImages) return put();
+    const tag = document.createElement('script');
+    tag.src = '/ekodichurch/worship/key-images.js?v=20270101';
+    tag.onload = put;
+    document.head.appendChild(tag);
+  }
+
   async function load() {
     const key = token();
     const url = `${SUPABASE_URL}/rest/v1/church_worship_materials?select=sermon&service_type=eq.sunday&service_date=eq.${date}&limit=1`;
@@ -50,6 +60,6 @@
     const row = Array.isArray(list) ? list[0] : null;
     if (row) render(row.sermon);
   }
-  window.EkodiSermonData = { date, render, load };
-  load().catch(() => { /* keep the prepared sermon text */ });
+  window.EkodiSermonData = { date, render, load, keyImages };
+  load().catch(() => { /* keep the prepared sermon text */ }).then(keyImages);
 })();

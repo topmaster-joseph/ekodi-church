@@ -611,6 +611,8 @@ async function renderSheet(date,{row,page,src}={}){
     <div class="sheet-actions">${canApply?`<button type="button" data-praise-apply="${esc(date)}">받은 찬양을 ${DOC_NAME}에 반영</button>`:''}${praise?`<button type="button" data-praise-rotate="${esc(date)}">새 링크로 바꾸기</button><button type="button" data-praise-revoke="${esc(date)}">링크 끄기</button>`:''}</div>
   </div>`;
   box.querySelectorAll('[data-img]').forEach(a=>void praiseSign(a.dataset.img).then(u=>{if(u){a.href=u;a.querySelector('img').src=u}}));
+  // 나눔원고 본문 요약 다음에 핵심 이미지(worship/key-images.js). 못 읽으면 글만 보인다.
+  if(SITE==='mission')void window.EkodiKeyImages?.place(box.querySelector('.sheet-doc'),'h4',{date,service:'saturday',passage:row?.scripture}).catch(()=>{});
   box._apply={text,date};
 }
 function refreshSheet(date){return renderSheet(date,{row:sheetCtx.rows?.[date],page:sheetCtx.pages?.[date]||'',src:sheetCtx.src?.[date]})}

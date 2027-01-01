@@ -1,0 +1,56 @@
+{
+  "schema": "ekodi.worship.key-images.v1",
+  "meetings": {
+    "2027-01-02-saturday": {
+      "passage": "열왕기상 1:11-21",
+      "images": [
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-02-saturday-1.png",
+          "after": "본문 요약",
+          "alt": "등불이 켜진 방에서 밧세바가 늙은 다윗 왕 앞에 무릎을 꿇고 손을 내밀고, 뒤쪽 문가에 나단이 서 있다.",
+          "caption": "밧세바가 맹세를 붙들고 왕 앞에 나아갑니다."
+        },
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-02-saturday-2.png",
+          "after": "본문 요약",
+          "alt": "밤 골짜기에는 아도니야의 잔치 불빛이 가득하고, 언덕 위 왕궁에는 창문 하나에만 등불이 켜져 있다.",
+          "caption": "골짜기는 잔치로 시끄러운데, 왕은 아직 그 일을 모릅니다."
+        }
+      ]
+    },
+    "2027-01-03-sunday": {
+      "passage": "열왕기상 1:22-31",
+      "images": [
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-03-sunday-1.png",
+          "after": "본문 내용 요약",
+          "alt": "빛이 들어오는 높은 문 앞에 나단과 밧세바가 나란히 서서 왕의 방으로 들어가려 한다.",
+          "caption": "두 사람이 같은 약속을 들고 왕 앞에 섭니다. (22–27절)"
+        },
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-03-sunday-2.png",
+          "after": "둘째",
+          "alt": "캄캄한 골짜기를 지팡이를 든 사람이 홀로 지나가고, 골짜기 끝에서 새벽빛이 비친다.",
+          "caption": "모든 환난에서 내 생명을 건지신 하나님을 기억합니다. (28–29절)"
+        },
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-03-sunday-3.png",
+          "after": "셋째",
+          "alt": "아침 해가 떠오르는 창가에 왕관과 기름 뿔이 놓여 있고, 창밖으로 예루살렘 성이 보인다.",
+          "caption": "맹세한 대로, 오늘 이루리라. (30절)"
+        }
+      ]
+    },
+    "2027-01-09-saturday": {
+      "passage": "열왕기상 2:28-35",
+      "images": [
+        {
+          "src": "/ekodichurch/worship/key-images/2027-01-09-saturday-1.png",
+          "after": "본문 요약",
+          "alt": "네 귀퉁이에 뿔이 솟은 놋 제단이 장막 앞에 서 있고, 제단 불빛이 땅에 긴 그림자를 드리운다.",
+          "caption": "제단 뿔을 붙잡아도 숨길 수 없는 것이 있습니다."
+        }
+      ]
+    }
+  }
+}
