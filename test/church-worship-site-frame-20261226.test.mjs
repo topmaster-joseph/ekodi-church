@@ -9,5 +9,5 @@ test('2026-12-26: 주보·말씀나눔 화면만 교회 사이트 머리글·바
   assert.match(js, /@media print\{\.wsh-header,\.wsh-footer\{display:none!important\}\}/);
   const gate = read('worship/review-gate.js');
   assert.match(gate, /if \(!\(\(weekly && view === 'bulletin'\) \|\| sermon\)/);
-  assert.match(gate, /\/ekodichurch\/worship\/site-frame\.js\?v=2026122601/);
+  assert.match(gate, /\/ekodichurch\/worship\/site-frame\.js\?v=2027010101/);
 });
