@@ -73,7 +73,7 @@ test('manager creates notice and loses editor on logout',async({page})=>{
   await form.locator('[name="title"]').fill('새 공지 수정');
   await form.locator('button[type="submit"]').click();
   await expect.poll(()=>page.evaluate(()=>window.__mutations.some(x=>x.method==='PATCH'))).toBeTruthy();
-  await page.locator('[data-church-manage-notices] .church-public-item').filter({hasText:'새 공지 수정'}).getByRole('button',{name:'수정'}).click();
+  await page.locator('[data-church-manage-notices] .church-public-item').filter({hasText:'새 공지 수정'}).getByRole('button',{name:'수정',exact:true}).click();
   page.on('dialog',dialog=>dialog.accept());
   await form.locator('.church-public-delete').click();
   await expect.poll(()=>page.evaluate(()=>window.__mutations.some(x=>x.method==='DELETE'))).toBeTruthy();

@@ -91,6 +91,24 @@
     if(valid.getUTCFullYear()!==year||valid.getUTCMonth()!==mm-1||valid.getUTCDate()!==dd)return created;
     return [year,String(mm).padStart(2,'0'),String(dd).padStart(2,'0')].join('-');
   }
+  // 글 옆에서 바로 지운다(2027-01-01 소유자 지시). 편집 양식을 먼저 열지 않아도 된다. 권한은 게시판 서버가 다시 확인한다.
+  function removeButton(post,label='삭제'){
+    const button=el('button','church-public-edit church-public-delete',label);
+    button.type='button';
+    button.setAttribute('aria-label',post.title+' 삭제');
+    button.addEventListener('click',async()=>{
+      if(!managerToken||!window.confirm('「'+post.title+'」 글을 삭제하시겠습니까?'))return;
+      button.disabled=true;
+      try{
+        await mutation('/posts/'+post.id,'DELETE',{});
+        if(currentEdit?.id===post.id)form?.querySelector('.church-public-reset')?.click();
+        if(detail&&new URLSearchParams(location.search).has('post'))history.replaceState(null,'','/ekodichurch/notices/');
+        if(status)status.textContent='삭제했습니다.';
+        document.dispatchEvent(new Event('church:public-content-updated'));
+      }catch(error){button.disabled=false;window.alert('삭제하지 못했습니다. 로그인과 게시판 관리 권한을 확인해 주세요.');}
+    });
+    return button;
+  }
   function noticeRow(post){
     const row=el('article','church-public-item church-public-notice');
     const line=el('div','church-public-notice-line');
@@ -100,7 +118,7 @@
     if(managerToken&&kind==='notices'&&(detail||!manageRoot?.hidden)){
       const edit=el('button','church-public-edit','수정');
       edit.type='button';edit.addEventListener('click',()=>editRecord(post));
-      line.append(edit);
+      line.append(edit,removeButton(post));
     }
     const time=el('time','',dateText(noticePublishedDay(post)));
     line.append(time);
@@ -128,7 +146,9 @@
             const edit=el('button','church-public-edit','이 공지 수정');
             edit.type='button';
             edit.addEventListener('click',()=>editRecord(post));
-            item.append(edit);
+            const actions=el('div','church-public-actions');
+            actions.append(edit,removeButton(post,'이 공지 삭제'));
+            item.append(actions);
           }
           root.append(item);
           continue;
