@@ -48,6 +48,12 @@
       for (const extra of [window.EKODIPostShare?.photos(post.photos), window.EKODIPostShare?.control(post, token, '/ekodichurch/board')]) {
         if (extra) { extra.translate = false; body.append(extra); }
       }
+      // 마이페이지에서는 고치지 않는다. 관리자에게만 수정·삭제 버튼이 있는 공지 화면으로 가는 링크를 보인다.
+      if (post.canShare) {
+        const edit = el('a', 'my-notice-edit', '수정 · 삭제');
+        edit.href = '/ekodichurch/notices/?post=' + encodeURIComponent(post.id);
+        body.append(edit);
+      }
     }
     box.append(head, body);
     return box;

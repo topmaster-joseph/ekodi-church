@@ -167,3 +167,11 @@
  .church-public-panels .church-calendar-day{min-height:36px;font-size:12px}
 }
 .church-public-locked{margin:8px 0 0;padding:10px 12px;border:1px dashed #b9c8bf;border-radius:10px;background:#f6f9f6;color:#34493f;font-size:14px;line-height:1.6}.church-public-locked a,.church-public-login{color:#1f5b4a;font-weight:700;text-decoration:underline}
+
+/* 관리자 공지 글 옆 수정·삭제(2027-01-01). 휴대폰에서는 제목 아래 줄로 내려 제목이 눌리지 않게 한다. */
+.church-public-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media (max-width:760px){
+  .church-public-notice .church-public-notice-line:has(>.church-public-edit){display:flex;flex-wrap:wrap}
+  .church-public-notice .church-public-notice-line:has(>.church-public-edit)>.church-public-link{flex:1 0 100%}
+  .church-public-notice .church-public-notice-line:has(>.church-public-edit)>time{margin-left:auto}
+}

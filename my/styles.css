@@ -365,6 +365,7 @@ body .ekodi-admin-hub__group{min-height:34px!important;padding:5px 13px!importan
 .my-notice-body{padding:2px 16px 16px;font-size:14px;color:#2c4438}
 .my-notice-body p{margin:0}
 .my-notice-body a,.my-notice-empty a{color:#1b5240;font-weight:700}
+.my-notice-edit{display:inline-flex;align-items:center;min-height:44px}
 .my-notice-text{white-space:pre-wrap;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
 .my-notice-empty{margin:0;padding:16px;font-size:14px;color:#64756b}
 .my-notice-retry{min-height:34px;padding:4px 12px;border:1px solid #b9cdbd;border-radius:999px;background:#fff;color:#1b4433;font:inherit;font-weight:700;cursor:pointer}
