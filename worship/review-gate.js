@@ -312,7 +312,7 @@
   if (!((weekly && view === 'bulletin') || sermon) || new URLSearchParams(location.search).get('screen')) return;
   if (window.top !== window) return; // 마이페이지 안 보기 창에서는 마이페이지 머리글이 이미 있다.
   const s = document.createElement('script');
-  s.src = '/ekodichurch/worship/site-frame.js?v=2026122601';
+  s.src = '/ekodichurch/worship/site-frame.js?v=2027010101';
   s.defer = true;
   document.head.appendChild(s);
 })();

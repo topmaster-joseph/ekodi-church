@@ -36,3 +36,6 @@ test('주일 원고는 원본을 다시 읽은 뒤에도, 토요모임은 나눔
   assert.match(read('mypage/app.js'),/EkodiKeyImages\?\.place\(box\.querySelector\('\.sheet-doc'\),'h4'/);
   assert.match(read('mypage/index.html'),/worship\/key-images\.js\?v=/);
 });
+test('예배자료 바닥글은 여백을 포함해 화면 너비 안에 들어온다',()=>{
+  assert.match(read('worship/site-frame.js'),/\.wsh-footer\{box-sizing:border-box;max-width:100%\}/);
+});
