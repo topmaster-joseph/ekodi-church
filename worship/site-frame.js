@@ -46,6 +46,8 @@
     + '.wsh-nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.wsh-nav a{padding:8px 12px;border-radius:999px;color:#1d3b30;font-weight:700;font-size:14.5px;text-decoration:none}.wsh-nav a:hover{background:#eaf1ec}'
     + '.wsh-menu{display:none;margin-left:auto;width:44px;height:40px;border:1px solid #d3dcd5;border-radius:10px;background:#fff;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px}.wsh-menu span{display:block;width:20px;height:2px;background:#173b2d}'
     + 'html.wsh-on .topbar .identity{display:none!important}html.wsh-on .topbar{position:static!important;top:auto!important;border-bottom:1px solid #e1e6df}'
+    // church-footer.css의 좌우 여백이 너비에 더해져 원고 화면이 옆으로 밀리던 문제(2027-01-01)
+    + '.wsh-footer{box-sizing:border-box;max-width:100%}'
     + '@media(max-width:760px){.wsh-menu{display:flex}.wsh-nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:8px 14px 14px;background:#faf9f5;border-bottom:1px solid #e1e6df}.wsh-header.is-open .wsh-nav{display:flex}}'
     + '@media print{.wsh-header,.wsh-footer{display:none!important}}';
   document.head.appendChild(css);
